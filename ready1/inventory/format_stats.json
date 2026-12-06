@@ -1,0 +1,26 @@
+{
+  "files": 678,
+  "bytes": 183615480,
+  "by_class": {
+    "bmp": {
+      "count": 89,
+      "bytes": 79367042
+    },
+    "jpeg": {
+      "count": 130,
+      "bytes": 12572232
+    },
+    "wav": {
+      "count": 39,
+      "bytes": 22950010
+    },
+    "ogg": {
+      "count": 401,
+      "bytes": 19187594
+    },
+    "mp3": {
+      "count": 19,
+      "bytes": 49538602
+    }
+  }
+}

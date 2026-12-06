@@ -1,0 +1,182 @@
+{
+  "archive": {
+    "files": 678,
+    "base": 18074,
+    "index_end": 18074,
+    "index_bytes": 18074,
+    "archive_bytes": 120717589,
+    "index_ratio": 0.015,
+    "stored_total": 120699515,
+    "decoded_total": 183615518
+  },
+  "per_dir": {
+    "tui2": {
+      "files": 28,
+      "bytes": 41707930,
+      "stored": 9907686,
+      "bytes_mib": 39.78,
+      "stored_mib": 9.45
+    },
+    "bgm": {
+      "files": 15,
+      "bytes": 41035224,
+      "stored": 41035224,
+      "bytes_mib": 39.13,
+      "stored_mib": 39.13
+    },
+    "se": {
+      "files": 39,
+      "bytes": 22950010,
+      "stored": 22950010,
+      "bytes_mib": 21.89,
+      "stored_mib": 21.89
+    },
+    "w": {
+      "files": 401,
+      "bytes": 19187594,
+      "stored": 19187594,
+      "bytes_mib": 18.3,
+      "stored_mib": 18.3
+    },
+    "yobi": {
+      "files": 11,
+      "bytes": 15840594,
+      "stored": 2073985,
+      "bytes_mib": 15.11,
+      "stored_mib": 1.98
+    },
+    "sys": {
+      "files": 16,
+      "bytes": 14519636,
+      "stored": 4269738,
+      "bytes_mib": 13.85,
+      "stored_mib": 4.07
+    },
+    "tui": {
+      "files": 11,
+      "bytes": 14329578,
+      "stored": 8047914,
+      "bytes_mib": 13.67,
+      "stored_mib": 7.68
+    },
+    "e": {
+      "files": 130,
+      "bytes": 12572232,
+      "stored": 12572232,
+      "bytes_mib": 11.99,
+      "stored_mib": 11.99
+    },
+    "yobi/system": {
+      "files": 26,
+      "bytes": 1460340,
+      "stored": 652860,
+      "bytes_mib": 1.39,
+      "stored_mib": 0.62
+    },
+    ".": {
+      "files": 1,
+      "bytes": 12342,
+      "stored": 2272,
+      "bytes_mib": 0.01,
+      "stored_mib": 0.0
+    }
+  },
+  "per_class": {
+    "bmp": {
+      "files": 89,
+      "bytes": 79367042,
+      "stored": 16451077,
+      "dims": {
+        "800x600": 54,
+        "996x23": 14,
+        "150x100": 1,
+        "460x30": 12,
+        "532x23": 1,
+        "444x12": 2,
+        "128x32": 1,
+        "200x12": 1,
+        "140x12": 1,
+        "68x12": 2
+      },
+      "bytes_mib": 75.69,
+      "stored_mib": 15.69,
+      "ratio": 4.82
+    },
+    "jpeg": {
+      "files": 130,
+      "bytes": 12572232,
+      "stored": 12572232,
+      "dims": {
+        "800x600": 130
+      },
+      "bytes_mib": 11.99,
+      "stored_mib": 11.99,
+      "ratio": 1.0
+    },
+    "mp3": {
+      "files": 19,
+      "bytes": 49538602,
+      "stored": 49538602,
+      "dims": {},
+      "bytes_mib": 47.24,
+      "stored_mib": 47.24,
+      "ratio": 1.0
+    },
+    "ogg": {
+      "files": 401,
+      "bytes": 19187594,
+      "stored": 19187594,
+      "dims": {},
+      "bytes_mib": 18.3,
+      "stored_mib": 18.3,
+      "ratio": 1.0
+    },
+    "wav": {
+      "files": 39,
+      "bytes": 22950010,
+      "stored": 22950010,
+      "dims": {},
+      "bytes_mib": 21.89,
+      "stored_mib": 21.89,
+      "ratio": 1.0
+    }
+  },
+  "spb": {
+    "files": 89,
+    "stored": 16451077,
+    "decoded": 79367080,
+    "ratio": 4.82
+  },
+  "script_refs": {
+    "unique_files": 625,
+    "existing_in_archive": 622,
+    "missing": [
+      "sys\\spec_sample_bg.bmp",
+      "sys\\spec_sample_bg2.bmp",
+      "sys\\spec_sample_on.bmp"
+    ],
+    "unreferenced_count": 56,
+    "unreferenced_sample": [
+      "bgm\\3_1.mp3",
+      "bgm\\e013.mp3",
+      "bgm\\sen03.mp3",
+      "cursor0.bmp",
+      "e\\c02b.jpg",
+      "e\\c043.jpg",
+      "e\\c043_h.jpg",
+      "e\\hiki_kosoku.jpg",
+      "sys\\load.bmp",
+      "sys\\save.bmp",
+      "sys\\sound_off.bmp",
+      "sys\\sound_on.bmp",
+      "sys\\title_off.bmp",
+      "sys\\title_on.bmp",
+      "tui2\\c048.bmp",
+      "tui2\\cat03.bmp",
+      "tui2\\e013.mp3",
+      "tui\\cur.bmp",
+      "tui\\cur2.bmp",
+      "tui\\e013.mp3"
+    ]
+  }
+}

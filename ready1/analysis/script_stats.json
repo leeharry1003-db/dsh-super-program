@@ -1,0 +1,502 @@
+{
+  "lines": 25528,
+  "labels": [
+    "define",
+    "start",
+    "title",
+    "mini_title",
+    "mini_title_clear",
+    "game_end",
+    "tc1",
+    "tc12",
+    "ns01",
+    "ns02",
+    "ns03",
+    "ns04",
+    "nsgp",
+    "nsha",
+    "ns05",
+    "introduction",
+    "image",
+    "honpen2",
+    "honpen3",
+    "honpen4",
+    "honpen5",
+    "honpen6",
+    "honpen7",
+    "honpen8",
+    "honpen9",
+    "image_voice",
+    "honpen2_voice",
+    "honpen3_voice",
+    "honpen4_voice",
+    "honpen5_voice",
+    "honpen6_voice",
+    "honpen7_voice",
+    "honpen8_voice",
+    "honpen9_voice",
+    "text_lb",
+    "textbtnloop",
+    "end_textbtn",
+    "customsel",
+    "customsel_loop",
+    "systemmenu",
+    "systemmenu_loop",
+    "end_systemmenu",
+    "reset_yesno",
+    "reset_yesno_loop",
+    "end_reset_yesno",
+    "quit_yesno",
+    "quit_yesno_loop",
+    "end_quit_yesno",
+    "config",
+    "config_loop",
+    "end_config",
+    "config_exbtnmake",
+    "config_barload",
+    "saveload",
+    "saveload_loop",
+    "end_saveload",
+    "saveload_yesno",
+    "saveload_yesno_loop",
+    "end_saveload_yesno",
+    "saveload_spload",
+    "saveload_spload_next",
+    "saveload_spclear",
+    "num2str",
+    "soundmode",
+    "soundmode_loop",
+    "end_soundmode",
+    "soundmode_playing",
+    "mini_title_voice",
+    "mini_title_clear_voice"
+  ],
+  "comments": 5963,
+  "comment_chars": 110025,
+  "text_lines": 5903,
+  "text_chars": 262153,
+  "directives": {
+    "!sd": 125,
+    "!s80": 29,
+    "!w800": 4,
+    "!s100": 18,
+    "!s90": 23,
+    "!s85": 53,
+    "!w300": 10,
+    "!w200": 3,
+    "!w500": 14,
+    "!s75": 34,
+    "!w600": 2,
+    "!w400": 2,
+    "!w700": 2,
+    "!s70": 5,
+    "!s65": 3,
+    "!s120": 6,
+    "!s130": 1,
+    "!w1700": 20,
+    "!w1500": 2,
+    "!w100": 1
+  },
+  "commands": {
+    "spi": 2,
+    "caption": 1,
+    "versionstr": 1,
+    "effect": 5,
+    "windoweffect": 1,
+    "clickstr": 1,
+    "savenumber": 1,
+    "menusetwindow": 1,
+    "nsa": 1,
+    "mode_ext": 1,
+    "defaultspeed": 1,
+    "killmenu": 2,
+    "rmenu": 1,
+    "selectcolor": 1,
+    "cdfadeout": 1,
+    "kidokuskip": 1,
+    "mode_wave_demo": 1,
+    "globalon": 1,
+    "defvoicevol": 1,
+    "defsevol": 1,
+    "defmp3vol": 1,
+    "windowback": 1,
+    "textgosub": 1,
+    "usewheel": 1,
+    "numalias": 38,
+    "intlimit": 2,
+    "game": 1,
+    "mov": 77,
+    "lsph": 1,
+    "erasetextwindow": 24,
+    "dwaveloop": 5,
+    "bg": 827,
+    "btndef": 17,
+    "btn": 28,
+    "btnwait": 11,
+    "if": 230,
+    "jumpb": 4,
+    "lsp": 29,
+    "cellcheckspbtn": 20,
+    "gosub": 6,
+    "csp": 52,
+    "return": 15,
+    "mesbox": 1,
+    "end": 1,
+    "mp3fadeout": 75,
+    "stop": 76,
+    "mp3loop": 65,
+    "setwindow": 22,
+    "dwavestop": 1619,
+    "csel": 1,
+    "": 7,
+    "goto": 36,
+    "wait": 10,
+    "dwave": 642,
+    "click": 18,
+    "mp3": 2,
+    "textclear": 1,
+    "ispage": 1,
+    "getcursorpos": 2,
+    "vsp": 4,
+    "textbtnwait": 1,
+    "texec": 1,
+    "print": 8,
+    "saveon": 1,
+    "getcselnum": 1,
+    "cselbtn": 1,
+    "selectbtnwait": 1,
+    "texthide": 1,
+    "spbtn": 18,
+    "textshow": 4,
+    "isfull": 2,
+    "exbtn_d": 2,
+    "exbtn": 42,
+    "barclear": 1,
+    "getvoicevol": 1,
+    "bar": 4,
+    "getbgmvol": 1,
+    "getsevol": 1,
+    "savefileexist": 1,
+    "for": 2,
+    "savetime": 1,
+    "add": 8,
+    "next": 2,
+    "repaint": 1
+  },
+  "other": 0,
+  "separators": 4,
+  "num_labels": 69,
+  "command_total": 4106,
+  "command_distinct": 84,
+  "avg_chars_per_text_line": 44.4,
+  "scenes": {
+    "bg": 827
+  },
+  "top_commands": [
+    [
+      "dwavestop",
+      1619
+    ],
+    [
+      "bg",
+      827
+    ],
+    [
+      "dwave",
+      642
+    ],
+    [
+      "if",
+      230
+    ],
+    [
+      "mov",
+      77
+    ],
+    [
+      "stop",
+      76
+    ],
+    [
+      "mp3fadeout",
+      75
+    ],
+    [
+      "mp3loop",
+      65
+    ],
+    [
+      "csp",
+      52
+    ],
+    [
+      "exbtn",
+      42
+    ],
+    [
+      "numalias",
+      38
+    ],
+    [
+      "goto",
+      36
+    ],
+    [
+      "lsp",
+      29
+    ],
+    [
+      "btn",
+      28
+    ],
+    [
+      "erasetextwindow",
+      24
+    ],
+    [
+      "setwindow",
+      22
+    ],
+    [
+      "cellcheckspbtn",
+      20
+    ],
+    [
+      "click",
+      18
+    ],
+    [
+      "spbtn",
+      18
+    ],
+    [
+      "btndef",
+      17
+    ],
+    [
+      "return",
+      15
+    ],
+    [
+      "btnwait",
+      11
+    ],
+    [
+      "wait",
+      10
+    ],
+    [
+      "print",
+      8
+    ],
+    [
+      "add",
+      8
+    ],
+    [
+      "",
+      7
+    ],
+    [
+      "gosub",
+      6
+    ],
+    [
+      "effect",
+      5
+    ],
+    [
+      "dwaveloop",
+      5
+    ],
+    [
+      "jumpb",
+      4
+    ],
+    [
+      "vsp",
+      4
+    ],
+    [
+      "textshow",
+      4
+    ],
+    [
+      "bar",
+      4
+    ],
+    [
+      "spi",
+      2
+    ],
+    [
+      "killmenu",
+      2
+    ],
+    [
+      "intlimit",
+      2
+    ],
+    [
+      "mp3",
+      2
+    ],
+    [
+      "getcursorpos",
+      2
+    ],
+    [
+      "isfull",
+      2
+    ],
+    [
+      "exbtn_d",
+      2
+    ],
+    [
+      "for",
+      2
+    ],
+    [
+      "next",
+      2
+    ],
+    [
+      "caption",
+      1
+    ],
+    [
+      "versionstr",
+      1
+    ],
+    [
+      "windoweffect",
+      1
+    ],
+    [
+      "clickstr",
+      1
+    ],
+    [
+      "savenumber",
+      1
+    ],
+    [
+      "menusetwindow",
+      1
+    ],
+    [
+      "nsa",
+      1
+    ],
+    [
+      "mode_ext",
+      1
+    ]
+  ],
+  "top_labels_by_chars": [
+    [
+      "honpen3",
+      21935
+    ],
+    [
+      "honpen3_voice",
+      20707
+    ],
+    [
+      "honpen4_voice",
+      17871
+    ],
+    [
+      "honpen4",
+      17660
+    ],
+    [
+      "honpen6",
+      16968
+    ],
+    [
+      "honpen6_voice",
+      16566
+    ],
+    [
+      "honpen2",
+      16057
+    ],
+    [
+      "honpen8_voice",
+      14780
+    ],
+    [
+      "honpen2_voice",
+      14624
+    ],
+    [
+      "honpen8",
+      14451
+    ],
+    [
+      "honpen7",
+      13583
+    ],
+    [
+      "honpen5",
+      13349
+    ],
+    [
+      "honpen7_voice",
+      12985
+    ],
+    [
+      "honpen5_voice",
+      11965
+    ],
+    [
+      "image_voice",
+      7489
+    ],
+    [
+      "image",
+      7453
+    ],
+    [
+      "honpen9_voice",
+      6178
+    ],
+    [
+      "honpen9",
+      5501
+    ],
+    [
+      "ns02",
+      2960
+    ],
+    [
+      "nsha",
+      2516
+    ],
+    [
+      "nsgp",
+      2514
+    ],
+    [
+      "ns01",
+      1494
+    ],
+    [
+      "ns04",
+      1349
+    ],
+    [
+      "ns03",
+      1129
+    ],
+    [
+      "tc1",
+      69
+    ]
+  ],
+  "scene_commands": {
+    "bg": 827
+  }
+}
