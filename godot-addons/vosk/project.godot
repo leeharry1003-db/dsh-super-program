@@ -1,0 +1,15 @@
+; Engine configuration file.
+; Self-contained headless test project for the Vosk GDExtension.
+; Run scripts/run_tests.ps1 to import the project and execute tests/run_tests.gd.
+
+config_version=5
+
+[application]
+
+config/name="Vosk GDExtension Test"
+config/features=PackedStringArray("4.3")
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

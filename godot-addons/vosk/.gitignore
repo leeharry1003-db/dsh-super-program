@@ -1,0 +1,16 @@
+# Downloaded dependencies (scripts/fetch_deps.ps1) and the 39 MB model.
+third_party/
+build/
+models/vosk-model-*/
+# Godot import/cache state and SCons intermediates.
+.godot/
+.sconsign.dblite
+*.os
+*.obj
+__pycache__/
+*.pyc
+# MSVC import/export side files produced next to the DLL.
+bin/*.exp
+bin/*.lib
+bin/*.pdb
+*.import
