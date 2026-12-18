@@ -146,7 +146,10 @@ if (-not $SkipModel) {
         $modelZip = Join-Path $Downloads "vosk-model-small-en-us-0.15.zip"
         Get-CheckedDownload -Url $ModelUrl -Dest $modelZip -ExpectedSha256 $ModelSha
         New-Item -ItemType Directory -Force -Path $ModelRoot | Out-Null
-        Expand-ZipTo -Zip $modelZip -Dest $ModelRoot -Clean
+        # Only replace the model directory itself; keep models/.gdignore (tracked).
+        if (Test-Path $modelDir) { Remove-Item -Recurse -Force $modelDir }
+        Expand-ZipTo -Zip $modelZip -Dest $ModelRoot
+        Set-Content -Path (Join-Path $ModelRoot ".gdignore") -Value "" -Encoding ASCII
         if (-not (Test-Path $modelMarker)) { throw "Model extraction failed: $modelMarker missing" }
     } else {
         Write-Host "  already present: $modelDir"
