@@ -1,0 +1,424 @@
+[
+  {
+    "id": "bus_card",
+    "name": "公交月卡",
+    "name_en": "Bus Pass",
+    "category": "通勤",
+    "category_en": "Transit",
+    "state": "rent",
+    "slot": "gear",
+    "axis": "transit",
+    "price": 30,
+    "monthly_fee": 30,
+    "icon": "巴",
+    "color": "#7c9a86",
+    "desc": "月卡覆盖 12km 内公交线路，不能接深夜的酒吧班。",
+    "desc_en": "Covers bus routes within 12km; no late-night bar shifts.",
+    "countable": "通勤半径 2→12km；但末班车后去不了酒吧",
+    "countable_en": "Commute radius 2→12km; no bar after the last bus",
+    "effects": {
+      "radius_km": 12,
+      "can_night": false
+    },
+    "excludes": [],
+    "unlock": {
+      "min_day": 1,
+      "min_month": 1
+    }
+  },
+  {
+    "id": "bike",
+    "name": "二手自行车",
+    "name_en": "Used Bicycle",
+    "category": "通勤",
+    "category_en": "Transit",
+    "state": "buyout",
+    "slot": "gear",
+    "axis": "transit",
+    "price": 180,
+    "monthly_fee": 0,
+    "icon": "车",
+    "color": "#c98b5e",
+    "desc": "买断。半径 5km，能骑去便利店和小餐馆，夜里也能骑。",
+    "desc_en": "Permanent. 5km radius, reaches the store and restaurant, usable at night.",
+    "countable": "通勤半径 2→5km；解锁便利店、小餐馆、公交总站",
+    "countable_en": "Radius 2→5km; unlocks store, restaurant, bus terminal",
+    "effects": {
+      "radius_km": 5,
+      "can_night": true
+    },
+    "excludes": [],
+    "unlock": {
+      "min_day": 1,
+      "min_month": 1
+    }
+  },
+  {
+    "id": "ebike",
+    "name": "二手电单车",
+    "name_en": "Used E-bike",
+    "category": "通勤",
+    "category_en": "Transit",
+    "state": "buyout",
+    "slot": "gear",
+    "axis": "transit",
+    "price": 1300,
+    "monthly_fee": 80,
+    "icon": "电",
+    "color": "#b94b45",
+    "desc": "买断，月养车费 ¥80。半径 8km，能接酒吧夜班；与地铁月卡互斥。",
+    "desc_en": "Permanent, ¥80/month upkeep. 8km radius, night shifts; excludes subway pass.",
+    "countable": "通勤半径 2→8km；解锁图书馆、电影院、酒吧夜班",
+    "countable_en": "Radius 2→8km; unlocks library, cinema and bar night shifts",
+    "effects": {
+      "radius_km": 8,
+      "can_night": true
+    },
+    "excludes": [
+      "subway_card"
+    ],
+    "unlock": {
+      "min_day": 1,
+      "min_month": 1
+    }
+  },
+  {
+    "id": "subway_card",
+    "name": "地铁月卡",
+    "name_en": "Subway Pass",
+    "category": "通勤",
+    "category_en": "Transit",
+    "state": "rent",
+    "slot": "gear",
+    "axis": "transit",
+    "price": 120,
+    "monthly_fee": 120,
+    "icon": "铁",
+    "color": "#5e7a9a",
+    "desc": "月租。全城 25km 可达，包括医院和酒吧；与电单车互斥。",
+    "desc_en": "Monthly. 25km citywide, includes hospital and bar; excludes e-bike.",
+    "countable": "通勤半径 2→25km；解锁全部地点（含医院、酒吧）",
+    "countable_en": "Radius 2→25km; unlocks every location incl. hospital and bar",
+    "effects": {
+      "radius_km": 25,
+      "can_night": true
+    },
+    "excludes": [
+      "ebike"
+    ],
+    "unlock": {
+      "min_day": 1,
+      "min_month": 1
+    }
+  },
+  {
+    "id": "shoes",
+    "name": "防滑工鞋",
+    "name_en": "Work Shoes",
+    "category": "个人装备",
+    "category_en": "Gear",
+    "state": "buyout",
+    "slot": "gear",
+    "axis": "body",
+    "price": 260,
+    "monthly_fee": 0,
+    "icon": "鞋",
+    "color": "#9b7358",
+    "desc": "买断。体力上限 +5，每单体力消耗 -15%。",
+    "desc_en": "Permanent. Max energy +5, order energy cost -15%.",
+    "countable": "体力上限 100→105；每单消耗 22→约 19",
+    "countable_en": "Max energy 100→105; order cost 22→~19",
+    "effects": {
+      "energy_max_bonus": 5,
+      "energy_cost_mult": 0.85
+    },
+    "excludes": [],
+    "unlock": {
+      "min_day": 1,
+      "min_month": 1
+    }
+  },
+  {
+    "id": "earphones",
+    "name": "降噪耳机",
+    "name_en": "Noise-Cancelling Earphones",
+    "category": "个人装备",
+    "category_en": "Gear",
+    "state": "buyout",
+    "slot": "gear",
+    "axis": "focus",
+    "price": 600,
+    "monthly_fee": 0,
+    "icon": "耳",
+    "color": "#6f7d8c",
+    "desc": "买断。流利度判定 +0.06，不降低标准；与词卡口袋本互斥。",
+    "desc_en": "Permanent. Fluency +0.06 without lowering the standard; excludes word cards.",
+    "countable": "流利度分 +0.06（机器噪声层）",
+    "countable_en": "Fluency score +0.06 (machine-noise layer)",
+    "effects": {
+      "fluency_bonus": 0.06
+    },
+    "excludes": [
+      "flashcards"
+    ],
+    "unlock": {
+      "min_day": 3,
+      "min_month": 1
+    }
+  },
+  {
+    "id": "flashcards",
+    "name": "词卡口袋本",
+    "name_en": "Pocket Word Cards",
+    "category": "个人装备",
+    "category_en": "Gear",
+    "state": "consume",
+    "slot": "gear",
+    "axis": "focus",
+    "price": 60,
+    "monthly_fee": 0,
+    "icon": "词",
+    "color": "#d9a441",
+    "desc": "一次性，本月底用完。每单免费重录次数 +1；与降噪耳机互斥。",
+    "desc_en": "Consumable, expires at month end. +1 free retry per order; excludes earphones.",
+    "countable": "每单免费重录 1→2 次",
+    "countable_en": "Free retries per order 1→2",
+    "effects": {
+      "extra_free_retries": 1
+    },
+    "excludes": [
+      "earphones"
+    ],
+    "unlock": {
+      "min_day": 1,
+      "min_month": 1
+    }
+  },
+  {
+    "id": "notepad",
+    "name": "点单速记板",
+    "name_en": "Order Notepad",
+    "category": "个人装备",
+    "category_en": "Gear",
+    "state": "buyout",
+    "slot": "gear",
+    "axis": "tool",
+    "price": 120,
+    "monthly_fee": 0,
+    "icon": "记",
+    "color": "#b49b7b",
+    "desc": "买断。自动跳过杂务拍，一单少做一个可数动作。",
+    "desc_en": "Permanent. Auto-skips chore beats, one fewer action per order.",
+    "countable": "每单自动跳过 1 个杂务拍",
+    "countable_en": "Auto-skips 1 chore beat per order",
+    "effects": {
+      "skip_chores": true
+    },
+    "excludes": [],
+    "unlock": {
+      "min_day": 1,
+      "min_month": 1
+    }
+  },
+  {
+    "id": "review_desk",
+    "name": "复盘台",
+    "name_en": "Review Desk",
+    "category": "个人装备",
+    "category_en": "Gear",
+    "state": "buyout",
+    "slot": "gear",
+    "axis": "tool",
+    "price": 350,
+    "monthly_fee": 0,
+    "icon": "复",
+    "color": "#7f8a96",
+    "desc": "买断。熟练度获取 ×1.2（仍受每日 12 点上限约束）。",
+    "desc_en": "Permanent. Proficiency gain ×1.2 (still capped at 12/day).",
+    "countable": "清晰档熟练度 +3→约 +4",
+    "countable_en": "Clear-grade proficiency +3→~4",
+    "effects": {
+      "skill_gain_mult": 1.2
+    },
+    "excludes": [],
+    "unlock": {
+      "min_day": 3,
+      "min_month": 1
+    }
+  },
+  {
+    "id": "health_cert",
+    "name": "健康证",
+    "name_en": "Health Certificate",
+    "category": "资质证件",
+    "category_en": "Credential",
+    "state": "buyout",
+    "slot": "identity",
+    "axis": "",
+    "price": 110,
+    "monthly_fee": 0,
+    "icon": "健",
+    "color": "#6f9fa6",
+    "desc": "买断。解锁小餐馆；餐饮类（咖啡店/小餐馆/酒吧）单拍基础价 +10%。也可在医院体检剧情中获得。",
+    "desc_en": "Permanent. Unlocks restaurant; food venues +10% base pay. Also obtainable at hospital.",
+    "countable": "解锁小餐馆；餐饮单拍基础价 +10%",
+    "countable_en": "Unlocks restaurant; food venue base pay +10%",
+    "effects": {
+      "base_price_mult": {
+        "cafe": 1.1,
+        "restaurant": 1.1,
+        "bar": 1.1
+      },
+      "unlock_venues": [
+        "restaurant"
+      ]
+    },
+    "excludes": [],
+    "unlock": {
+      "min_day": 1,
+      "min_month": 1
+    }
+  },
+  {
+    "id": "barista_cert",
+    "name": "咖啡师证",
+    "name_en": "Barista Certificate",
+    "category": "资质证件",
+    "category_en": "Credential",
+    "state": "buyout",
+    "slot": "identity",
+    "axis": "",
+    "price": 600,
+    "monthly_fee": 0,
+    "icon": "咖",
+    "color": "#c98b5e",
+    "desc": "买断。咖啡店单拍基础价 +25%；需要咖啡店熟练度 ≥30、第 10 天起。",
+    "desc_en": "Permanent. Cafe base pay +25%; requires cafe proficiency ≥30 and day 10+.",
+    "countable": "咖啡店单拍基础价 +25%",
+    "countable_en": "Cafe base pay +25%",
+    "effects": {
+      "base_price_mult": {
+        "cafe": 1.25
+      }
+    },
+    "excludes": [],
+    "unlock": {
+      "min_day": 10,
+      "min_month": 1,
+      "skill": {
+        "cafe": 30
+      }
+    }
+  },
+  {
+    "id": "multi_store",
+    "name": "多店兼职合同",
+    "name_en": "Multi-Store Contract",
+    "category": "资质证件",
+    "category_en": "Credential",
+    "state": "buyout",
+    "slot": "identity",
+    "axis": "",
+    "price": 150,
+    "monthly_fee": 0,
+    "icon": "兼",
+    "color": "#8a8f9a",
+    "desc": "买断。一天可在两家不同打工店打工（时段仍为 3 个）。",
+    "desc_en": "Permanent. Work at up to two different venues per day (still 3 periods).",
+    "countable": "同日打工店数 1→2 家",
+    "countable_en": "Distinct work venues per day 1→2",
+    "effects": {
+      "extra_work_venues": 2
+    },
+    "excludes": [],
+    "unlock": {
+      "min_day": 5,
+      "min_month": 1
+    }
+  },
+  {
+    "id": "cafe_share",
+    "name": "咖啡店份额 20%",
+    "name_en": "20% Cafe Share",
+    "category": "店铺份额",
+    "category_en": "Ownership",
+    "state": "buyout",
+    "slot": "identity",
+    "axis": "",
+    "price": 800,
+    "monthly_fee": 0,
+    "icon": "股",
+    "color": "#b94b45",
+    "desc": "第 15 天起、方姐好感 ≥50 可谈。参与月度分红与亏损；第二个月需追加 ¥500 或退出。",
+    "desc_en": "Day 15+, Fang affinity ≥50. Monthly profit/loss; month 2 requires ¥500 add-on or exit.",
+    "countable": "取得咖啡店 20% 份额；月底参与分红",
+    "countable_en": "Gain 20% cafe share; monthly dividend",
+    "effects": {
+      "share": true,
+      "monthly_dividend": 0.2
+    },
+    "excludes": [],
+    "unlock": {
+      "min_day": 15,
+      "min_month": 1,
+      "affinity": {
+        "fang": 50
+      }
+    }
+  },
+  {
+    "id": "pronunciation_course",
+    "name": "发音课",
+    "name_en": "Pronunciation Course",
+    "category": "自我投资",
+    "category_en": "Self-investment",
+    "state": "consume",
+    "slot": "none",
+    "axis": "",
+    "price": 200,
+    "monthly_fee": 0,
+    "icon": "音",
+    "color": "#d9a441",
+    "desc": "一次性。永久提升流利度分 +0.04。",
+    "desc_en": "One-time. Permanent fluency bonus +0.04.",
+    "countable": "流利度分永久 +0.04",
+    "countable_en": "Permanent fluency +0.04",
+    "effects": {
+      "fluency_bonus": 0.04
+    },
+    "excludes": [],
+    "unlock": {
+      "min_day": 2,
+      "min_month": 1
+    }
+  },
+  {
+    "id": "intonation_course",
+    "name": "语调课",
+    "name_en": "Intonation Course",
+    "category": "自我投资",
+    "category_en": "Self-investment",
+    "state": "consume",
+    "slot": "none",
+    "axis": "",
+    "price": 400,
+    "monthly_fee": 0,
+    "icon": "调",
+    "color": "#c8553d",
+    "desc": "一次性。需先上过发音课；永久提升流利度分 +0.06。",
+    "desc_en": "One-time. Requires Pronunciation Course; permanent fluency +0.06.",
+    "countable": "流利度分永久 +0.06",
+    "countable_en": "Permanent fluency +0.06",
+    "effects": {
+      "fluency_bonus": 0.06
+    },
+    "excludes": [],
+    "unlock": {
+      "min_day": 5,
+      "min_month": 1,
+      "requires_consumed": [
+        "pronunciation_course"
+      ]
+    }
+  }
+]

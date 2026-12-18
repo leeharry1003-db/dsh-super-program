@@ -1,0 +1,120 @@
+{
+  "version": "0.1.0",
+  "title": "这座城市的时薪",
+  "title_en": "The Hourly Wage of This City",
+  "subtitle": "城市交流物语",
+  "subtitle_en": "City Talk Stories",
+  "start_cash": 120,
+  "start_energy": 100,
+  "energy_cost_per_order": 22,
+  "story_energy_cost": 4,
+  "daily_skill_cap": 12,
+  "beat_pay_divisor": 16.0,
+  "rent_month1": 1500,
+  "rent_month2": 1800,
+  "share_addon": 500,
+  "share_dividend_base": 1200,
+  "proficiency_max": 100,
+  "rent_buffer_mid_affinity": 30,
+  "rent_buffer_high_affinity": 60,
+  "proficiency_tiers": [
+    {
+      "min": 90,
+      "coef": 1.4
+    },
+    {
+      "min": 60,
+      "coef": 1.25
+    },
+    {
+      "min": 50,
+      "coef": 1.15
+    },
+    {
+      "min": 20,
+      "coef": 1.05
+    }
+  ],
+  "tier_thresholds": {
+    "clear": 0.85,
+    "basic": 0.6,
+    "fuzzy": 0.4,
+    "gate": 0.45
+  },
+  "tier_ratio": {
+    "clear": 1.0,
+    "basic": 0.75,
+    "fuzzy": 0.5,
+    "fail": 0.0
+  },
+  "tier_skill": {
+    "clear": 3,
+    "basic": 1,
+    "fuzzy": 1,
+    "fail": 0
+  },
+  "difficulties": {
+    "choice": {
+      "name": "只选选项",
+      "name_en": "Choice Only",
+      "mult": 0.6,
+      "tag": "×0.6 · 不开口也能活，但时薪上限低",
+      "desc": "从三个候选句里点一个。不给熟练度，不能获得熟练度加薪。",
+      "desc_en": "Pick one of three sentences. No proficiency growth and no proficiency bonus."
+    },
+    "read": {
+      "name": "朗读预设句",
+      "name_en": "Read Aloud",
+      "mult": 1.0,
+      "tag": "×1.0 · 主玩法",
+      "desc": "看着英文句子，把你要说的话输入/念出来，按清晰度拿钱。",
+      "desc_en": "Read the target sentence and type/speak it. Your clarity decides the pay."
+    },
+    "memorize": {
+      "name": "背诵",
+      "name_en": "Memorize",
+      "mult": 1.5,
+      "tag": "×1.5 · 高能力上限",
+      "desc": "只给中文提示，自己组织英文句子，回报最高。",
+      "desc_en": "Only the Chinese prompt is shown. Produce the English yourself for 1.5× pay."
+    }
+  },
+  "periods": [
+    {
+      "id": 0,
+      "name": "上午",
+      "name_en": "Morning"
+    },
+    {
+      "id": 1,
+      "name": "下午",
+      "name_en": "Afternoon"
+    },
+    {
+      "id": 2,
+      "name": "晚上",
+      "name_en": "Evening"
+    }
+  ],
+  "starting_affinity": {
+    "lin": 10,
+    "fang": 25,
+    "zhou": 25,
+    "wang": 5,
+    "chen": 5,
+    "alan": 0,
+    "leo": 0,
+    "xiaotang": 0,
+    "liu": 0,
+    "laozheng": 0,
+    "xiaomei": 0,
+    "qiangge": 0,
+    "xiaoxu": 0,
+    "laoma": 0,
+    "xiaozhou": 0,
+    "he": 0,
+    "chenyi": 0
+  },
+  "proficiency_start": 0,
+  "wheel_radius_start": 2.0
+}

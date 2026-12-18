@@ -1,0 +1,372 @@
+[
+  {
+    "id": "bankrupt",
+    "priority": 60,
+    "title": "这个月没撑过去",
+    "title_en": "The Month Didn't Hold",
+    "lines": [
+      "房租逾期，缓冲天数也用完了。",
+      "房东收回了钥匙，你把行李装进两个袋子。",
+      "你站在楼下，听见楼上的灯一盏盏熄灭。"
+    ],
+    "quote": "熟练度还在。下一局，接着练。",
+    "month": "any",
+    "condition": {}
+  },
+  {
+    "id": "second_branch",
+    "priority": 58,
+    "title": "你多了一家店",
+    "title_en": "One More Store",
+    "lines": [
+      "第二个月，你成了便利店和咖啡店之间跑得最熟的人。",
+      "多店合同被你用成了两条收入线，王姐开始让你带新人。",
+      "你不再只算时薪，也开始算下个月的班表。"
+    ],
+    "quote": "城市没变，只是你多了一扇能推开的门。",
+    "month": "month2",
+    "condition": {
+      "month_min": 2,
+      "owned_any": [
+        "multi_store"
+      ],
+      "min_skill": {
+        "convenience": 30
+      }
+    }
+  },
+  {
+    "id": "second_mentor",
+    "priority": 57,
+    "title": "你开始带人",
+    "title_en": "You Start Training Others",
+    "lines": [
+      "第二个月，强哥把一个新人塞到你手里。",
+      "你教他先擦杯子，再记酒名，最后才学怎么跟客人说话。",
+      "新人问你怕不怕被超过，你说先把今晚过去。"
+    ],
+    "quote": "你终于成了别人嘴里那个“带我的师傅”。",
+    "month": "month2",
+    "condition": {
+      "month_min": 2,
+      "min_skill": {
+        "bar": 40
+      }
+    }
+  },
+  {
+    "id": "second_share_kept",
+    "priority": 56,
+    "title": "第二个月也撑住了",
+    "title_en": "Held Through Month Two",
+    "lines": [
+      "你把五百块追加款放在桌上，方姐数了两遍。",
+      "这个月账上没剩多少，但店还开着，排班表上还有你的名字。",
+      "方姐说：下个月再一起看账。"
+    ],
+    "quote": "份额不是股份，是一张继续坐下来的椅子。",
+    "month": "month2",
+    "condition": {
+      "month_min": 2,
+      "flags_all": [
+        "share_extra_paid"
+      ]
+    }
+  },
+  {
+    "id": "second_share_exited",
+    "priority": 55,
+    "title": "你退了份额",
+    "title_en": "You Sold Your Share",
+    "lines": [
+      "你没有补那五百块。",
+      "方姐把账本合上，说：“那就按说好的来。”",
+      "你走出店门，第一次觉得这条街和自己没那么有关系了。"
+    ],
+    "quote": "退出不是失败，是承认自己现在只能顾一头。",
+    "month": "month2",
+    "condition": {
+      "month_min": 2,
+      "flags_all": [
+        "share_exited"
+      ]
+    }
+  },
+  {
+    "id": "second_small_room",
+    "priority": 54,
+    "title": "搬到了没窗的房间",
+    "title_en": "A Room Without a Window",
+    "lines": [
+      "第二个月交完房租，你只剩不到一百五十块。",
+      "你退掉了有窗的那间，搬到走廊尽头，白天也要开灯。",
+      "墙很薄，但至少钥匙还在自己手里。"
+    ],
+    "quote": "没窗的房间也能睡。明天还要上班。",
+    "month": "month2",
+    "condition": {
+      "month_min": 2,
+      "max_cash": 149
+    }
+  },
+  {
+    "id": "second_ordinary",
+    "priority": 53,
+    "title": "第二个月普通地过完",
+    "title_en": "An Ordinary Second Month",
+    "lines": [
+      "第二个月也这样过完了。",
+      "你交上了房租，认识了几个人的名字，学会了几句更顺口的话。",
+      "城市没有记住你，但也没有把你赶走。"
+    ],
+    "quote": "普通地过完，也是一种撑住。",
+    "month": "month2",
+    "condition": {
+      "month_min": 2
+    }
+  },
+  {
+    "id": "combo_lin_leo",
+    "priority": 45,
+    "title": "你们两个人都在",
+    "title_en": "Both of You Stayed",
+    "lines": [
+      "咖啡店和酒吧在同一条街，你两头跑。",
+      "林留下了，Leo 的铺子也开起来了。",
+      "你两头都欠着人情，两头都不好意思迟到。"
+    ],
+    "quote": "这条街不大，刚好装下两个没走的人。",
+    "month": "month1",
+    "condition": {
+      "flags_all": [
+        "lin_stayed",
+        "leo_shop"
+      ]
+    }
+  },
+  {
+    "id": "combo_alan_fang",
+    "priority": 44,
+    "title": "歌和账",
+    "title_en": "Songs and Ledgers",
+    "lines": [
+      "一个在台上唱自己的歌，一个在柜台后算这个月的账。",
+      "阿岚唱了中文，方姐把店撑到了月底。",
+      "你在中间，替两个人递过话筒，也递过计算器。"
+    ],
+    "quote": "有人负责唱，有人负责让灯继续亮着。",
+    "month": "month1",
+    "condition": {
+      "flags_all": [
+        "alan_sang"
+      ],
+      "owned_any": [
+        "cafe_share"
+      ]
+    }
+  },
+  {
+    "id": "combo_lin_alan",
+    "priority": 43,
+    "title": "留下来的人",
+    "title_en": "Those Who Stayed",
+    "lines": [
+      "林没有上车，阿岚唱了一首自己的歌。",
+      "两个人都不是因为你才留下。",
+      "你只是刚好在场，刚好听见，刚好没有走。"
+    ],
+    "quote": "留下来的人，有时候只需要一个在场的证人。",
+    "month": "month1",
+    "condition": {
+      "flags_all": [
+        "lin_stayed",
+        "alan_sang"
+      ]
+    }
+  },
+  {
+    "id": "combo_qiang_leo",
+    "priority": 42,
+    "title": "两个人一起走",
+    "title_en": "Two Left Together",
+    "lines": [
+      "你和 Leo 都离开了酒吧。",
+      "强哥后来招了三个新人，没有一个干满一个月。",
+      "你偶尔路过那条街，还能听见台上的歌。"
+    ],
+    "quote": "走的人不欠解释，留下的人继续招人。",
+    "month": "month1",
+    "condition": {
+      "flags_all": [
+        "qiang_left",
+        "leo_shop"
+      ]
+    }
+  },
+  {
+    "id": "combo_fang_qiang",
+    "priority": 41,
+    "title": "两个老板",
+    "title_en": "Two Bosses",
+    "lines": [
+      "你在咖啡店占了份，在酒吧替强哥稳过场。",
+      "方姐说你算半个自己人，强哥说你还算能用。",
+      "两种“自己人”，你都没完全当上。"
+    ],
+    "quote": "老板的“自己人”，从来不是白叫的。",
+    "month": "month1",
+    "condition": {
+      "flags_all": [
+        "qiang_saved"
+      ],
+      "owned_any": [
+        "cafe_share"
+      ]
+    }
+  },
+  {
+    "id": "three_lines",
+    "priority": 40,
+    "title": "你哪条线都没放下",
+    "title_en": "All Lines Held",
+    "lines": [
+      "林、阿岚、Leo、方姐、强哥——至少三条线在你手里还连着。",
+      "下个月会很忙，人情会互相撞车。",
+      "但你暂时哪一个都不想放。"
+    ],
+    "quote": "哪条线都没放下，也是一种选择。",
+    "month": "month1",
+    "condition": {
+      "min_line_flags": 3,
+      "line_flags": [
+        "lin_stayed",
+        "alan_sang",
+        "leo_shop",
+        "share_owned",
+        "qiang_saved"
+      ]
+    }
+  },
+  {
+    "id": "lin_stayed",
+    "priority": 30,
+    "title": "她留下了",
+    "title_en": "She Stayed",
+    "lines": [
+      "林把去外地的车票退了。",
+      "她没有说是因为你，只说这座城市的公园还没逛完。",
+      "第二天早班，她照常把杯子摆得很整齐。"
+    ],
+    "quote": "她不是不想走，她只是想有人留她。",
+    "month": "month1",
+    "condition": {
+      "flags_all": [
+        "lin_stayed"
+      ]
+    }
+  },
+  {
+    "id": "lin_left",
+    "priority": 29,
+    "title": "她走了",
+    "title_en": "She Left",
+    "lines": [
+      "林上了周日的车。",
+      "她发来一条消息：窗外的城市像被谁按了静音。",
+      "咖啡店早班少了一个人，方姐把排班表改了又改。"
+    ],
+    "quote": "她不是想离开这座城市，她是想有人记得她在这儿待过。",
+    "month": "month1",
+    "condition": {
+      "flags_all": [
+        "lin_left"
+      ]
+    }
+  },
+  {
+    "id": "alan_sang",
+    "priority": 25,
+    "title": "她唱了中文",
+    "title_en": "She Sang in Chinese",
+    "lines": [
+      "阿岚在酒吧唱了那首写了三年的中文歌。",
+      "台下有人放下手机，强哥在吧台后没有催下一瓶酒。",
+      "唱完她只说了一句：今天不算别人的歌。"
+    ],
+    "quote": "她唱英文不是崇洋，是躲。现在她不躲了。",
+    "month": "month1",
+    "condition": {
+      "flags_all": [
+        "alan_sang"
+      ]
+    }
+  },
+  {
+    "id": "leo_shop",
+    "priority": 20,
+    "title": "店开了",
+    "title_en": "The Shop Opened",
+    "lines": [
+      "Leo 盘下了隔壁铺子，招牌还没想好。",
+      "第一晚只来了四桌客人，其中两桌是你带来的。",
+      "他擦着杯子说：这杯还是没名字，但店先有了。"
+    ],
+    "quote": "他调的酒都有名字，只有给自己的那杯没有。",
+    "month": "month1",
+    "condition": {
+      "flags_all": [
+        "leo_shop"
+      ]
+    }
+  },
+  {
+    "id": "share_kept",
+    "priority": 15,
+    "title": "份额还在",
+    "title_en": "The Share Holds",
+    "lines": [
+      "月底算账，咖啡店没赚多少，但也没亏。",
+      "方姐把百分之二十的分红推到你面前：拿着，下个月还要一起扛。",
+      "你第一次在一张纸上看见自己的名字和这家店写在一起。"
+    ],
+    "quote": "这店她一个人撑了九年，现在她想试试两个人撑。",
+    "month": "month1",
+    "condition": {
+      "flags_all": [
+        "share_owned"
+      ]
+    }
+  },
+  {
+    "id": "player_left",
+    "priority": 10,
+    "title": "你走了",
+    "title_en": "You Left",
+    "lines": [
+      "你上了那班车，没有告诉太多人。",
+      "窗外的高架、菜市场、酒吧招牌一格一格退后。",
+      "手机里还有几条没回的消息，其中一条问：明天早班你还来吗？"
+    ],
+    "quote": "你也可以走。只是走了以后，这座城市仍然在亮。",
+    "month": "month1",
+    "condition": {
+      "flags_all": [
+        "player_left"
+      ]
+    }
+  },
+  {
+    "id": "ordinary",
+    "priority": 0,
+    "title": "普通的一个月",
+    "title_en": "An Ordinary Month",
+    "lines": [
+      "三十天过完了，房租交上了。",
+      "你没有留下谁，也没有被谁留下；学会了几句更顺口的话。",
+      "下个月的排班表还没贴出来，但天已经亮了。"
+    ],
+    "quote": "不是每个月都要发生大事。活着，交上房租，也算。",
+    "month": "month1",
+    "condition": {}
+  }
+]

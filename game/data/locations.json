@@ -1,0 +1,199 @@
+[
+  {
+    "id": "home",
+    "name": "出租屋",
+    "name_en": "Rental Room",
+    "district": "老城",
+    "distance": 0,
+    "kind": "home",
+    "base_price": 0,
+    "periods": [
+      0,
+      1,
+      2
+    ],
+    "accent": "#c88a5a",
+    "desc": "周叔的楼，你的床位。看账单、休息、听邻居的脚步声。",
+    "desc_en": "Mr. Zhou's building. Check the rent, rest, and listen to the neighbors."
+  },
+  {
+    "id": "cafe",
+    "name": "咖啡店",
+    "name_en": "Cafe",
+    "district": "老城",
+    "distance": 0.5,
+    "kind": "work",
+    "base_price": 60,
+    "periods": [
+      0,
+      1
+    ],
+    "accent": "#c98b5e",
+    "desc": "方姐的店，林在这里带新人。早高峰永远缺一双手。",
+    "desc_en": "Fang's cafe. Lin trains the new hires. The morning rush always needs hands."
+  },
+  {
+    "id": "market",
+    "name": "菜市场",
+    "name_en": "Wet Market",
+    "district": "老城",
+    "distance": 1.5,
+    "kind": "life",
+    "base_price": 0,
+    "periods": [
+      0,
+      1
+    ],
+    "accent": "#8fa36b",
+    "desc": "收摊前的降价、鱼摊的水声、周叔挑菜的背影。",
+    "desc_en": "Markdowns before closing, the fish stall, and Mr. Zhou picking vegetables."
+  },
+  {
+    "id": "park",
+    "name": "公园",
+    "name_en": "Park",
+    "district": "老城",
+    "distance": 2,
+    "kind": "story",
+    "base_price": 0,
+    "periods": [
+      0,
+      1
+    ],
+    "accent": "#6f9a78",
+    "desc": "长椅、树影、周末的狗。城市在这里慢半拍。",
+    "desc_en": "Benches, tree shade, weekend dogs. The city slows down here."
+  },
+  {
+    "id": "community",
+    "name": "社区中心",
+    "name_en": "Community Center",
+    "district": "老城",
+    "distance": 2.5,
+    "kind": "study",
+    "base_price": 0,
+    "periods": [
+      0,
+      1
+    ],
+    "accent": "#7d8fc4",
+    "desc": "免费口语角、低价课程、贴在公告栏上的晚间班。",
+    "desc_en": "A free speaking corner, cheap classes, and evening course notices on the board."
+  },
+  {
+    "id": "convenience",
+    "name": "便利店",
+    "name_en": "Convenience Store",
+    "district": "商业区",
+    "distance": 3,
+    "kind": "work",
+    "base_price": 90,
+    "periods": [
+      0,
+      1,
+      2
+    ],
+    "accent": "#e08b4f",
+    "desc": "王姐的店。关东煮、夜班、永远响个不停的收银机。",
+    "desc_en": "Wang's store. Oden, night shifts, and a cash register that never stops."
+  },
+  {
+    "id": "restaurant",
+    "name": "小餐馆",
+    "name_en": "Small Restaurant",
+    "district": "商业区",
+    "distance": 4.5,
+    "kind": "work",
+    "base_price": 100,
+    "periods": [
+      0,
+      1,
+      2
+    ],
+    "accent": "#c65f4a",
+    "desc": "陈姨的午市和晚市。后厨很忙，盘子很烫。需要健康证。",
+    "desc_en": "Aunt Chen's lunch and dinner rush. The kitchen is busy and the plates are hot. Health certificate required.",
+    "requires_upgrade": "health_cert"
+  },
+  {
+    "id": "bus_station",
+    "name": "公交总站",
+    "name_en": "Bus Terminal",
+    "district": "商业区",
+    "distance": 5,
+    "kind": "transport",
+    "base_price": 0,
+    "periods": [
+      0,
+      1,
+      2
+    ],
+    "accent": "#8a8f9a",
+    "desc": "老马的车、线路图、末班车。有人在这里来，也有人从这里走。",
+    "desc_en": "Lao Ma's bus, route maps, the last bus. People arrive and leave here."
+  },
+  {
+    "id": "library",
+    "name": "图书馆",
+    "name_en": "Library",
+    "district": "学区",
+    "distance": 6,
+    "kind": "study",
+    "base_price": 0,
+    "periods": [
+      0,
+      1
+    ],
+    "accent": "#6b88b5",
+    "desc": "小唐的真题、安静的自习室、可以续借的书。",
+    "desc_en": "Xiaotang's test papers, quiet study rooms, and books you can renew."
+  },
+  {
+    "id": "cinema",
+    "name": "电影院",
+    "name_en": "Cinema",
+    "district": "商业区",
+    "distance": 7,
+    "kind": "life",
+    "base_price": 0,
+    "periods": [
+      1,
+      2
+    ],
+    "accent": "#7a5e98",
+    "desc": "小周的检票口、散场后的人群、周末夜场。",
+    "desc_en": "Xiaozhou's ticket gate, the crowd after the credits, weekend night shows."
+  },
+  {
+    "id": "bar",
+    "name": "酒吧",
+    "name_en": "Bar",
+    "district": "商业区",
+    "distance": 8,
+    "kind": "work",
+    "base_price": 140,
+    "periods": [
+      2
+    ],
+    "night_only": true,
+    "accent": "#9c576f",
+    "desc": "强哥的场子，Leo 调酒，阿岚唱歌。只有晚上开。",
+    "desc_en": "Qiang's bar. Leo mixes drinks, Alan sings. Open only at night."
+  },
+  {
+    "id": "hospital",
+    "name": "医院",
+    "name_en": "Hospital",
+    "district": "医疗区",
+    "distance": 12,
+    "kind": "service",
+    "base_price": 0,
+    "periods": [
+      0,
+      1
+    ],
+    "accent": "#6f9fa6",
+    "desc": "办健康证、体检、拿结果。何护士长在这里。",
+    "desc_en": "Health certificates, checkups, test results. Head Nurse He works here."
+  }
+]

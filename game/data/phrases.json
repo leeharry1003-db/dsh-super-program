@@ -1,0 +1,478 @@
+{
+  "pools": {
+    "cafe": [
+      {
+        "id": "c01",
+        "en": "Good morning, what can I get for you?",
+        "zh": "早上好，您想喝点什么？"
+      },
+      {
+        "id": "c02",
+        "en": "Would you like that with oat milk?",
+        "zh": "要加燕麦奶吗？"
+      },
+      {
+        "id": "c03",
+        "en": "Your total is six dollars and fifty cents.",
+        "zh": "一共六块五。"
+      },
+      {
+        "id": "c04",
+        "en": "Sorry, the milk is running low today.",
+        "zh": "抱歉，今天牛奶不多了。"
+      },
+      {
+        "id": "c05",
+        "en": "I'm sorry for the delay, we are busy.",
+        "zh": "抱歉让您久等，我们有点忙。"
+      },
+      {
+        "id": "c06",
+        "en": "Please take a seat and I'll bring it over.",
+        "zh": "请先坐，我给您端过去。"
+      },
+      {
+        "id": "c07",
+        "en": "Would you like it hot or iced?",
+        "zh": "您要热的还是冰的？"
+      },
+      {
+        "id": "c08",
+        "en": "Can I get a name for the order?",
+        "zh": "请问订单写什么名字？"
+      },
+      {
+        "id": "c09",
+        "en": "The machine is broken this morning.",
+        "zh": "今天早上机器坏了。"
+      },
+      {
+        "id": "c10",
+        "en": "I'll make that again for you right away.",
+        "zh": "我马上给您重做。"
+      },
+      {
+        "id": "c11",
+        "en": "Here is your latte, enjoy!",
+        "zh": "您的拿铁好了，请慢用。"
+      },
+      {
+        "id": "c12",
+        "en": "The muffin is fresh out of the oven.",
+        "zh": "松饼刚出炉。"
+      },
+      {
+        "id": "c13",
+        "en": "We have a new seasonal drink today.",
+        "zh": "我们今天有新款季节饮品。"
+      },
+      {
+        "id": "c14",
+        "en": "Would you like a receipt with that?",
+        "zh": "需要小票吗？"
+      },
+      {
+        "id": "c15",
+        "en": "Sorry, we're out of that today.",
+        "zh": "抱歉，今天那个卖完了。"
+      },
+      {
+        "id": "c16",
+        "en": "It will be ready in about five minutes.",
+        "zh": "大概五分钟就好。"
+      },
+      {
+        "id": "c17",
+        "en": "Thanks for waiting, here you go.",
+        "zh": "谢谢等待，给您。"
+      },
+      {
+        "id": "c18",
+        "en": "Have a nice day, see you tomorrow!",
+        "zh": "祝您一天顺利，明天见！"
+      },
+      {
+        "id": "c19",
+        "en": "Let me check the back for you.",
+        "zh": "我去后面帮您看看。"
+      },
+      {
+        "id": "c20",
+        "en": "That will be twelve dollars in total.",
+        "zh": "总共十二块。"
+      }
+    ],
+    "convenience": [
+      {
+        "id": "n01",
+        "en": "Welcome in! How can I help you today?",
+        "zh": "欢迎光临！需要点什么？"
+      },
+      {
+        "id": "n02",
+        "en": "Do you need a bag for that?",
+        "zh": "需要袋子吗？"
+      },
+      {
+        "id": "n03",
+        "en": "That comes to twelve dollars and thirty cents.",
+        "zh": "一共十二块三。"
+      },
+      {
+        "id": "n04",
+        "en": "Here is your change, have a good night.",
+        "zh": "找您的零钱，晚安。"
+      },
+      {
+        "id": "n05",
+        "en": "The hot food is fresh right now.",
+        "zh": "热食刚做好。"
+      },
+      {
+        "id": "n06",
+        "en": "We're out of that flavor tonight.",
+        "zh": "今晚那个口味卖完了。"
+      },
+      {
+        "id": "n07",
+        "en": "Do you have a membership card?",
+        "zh": "您有会员卡吗？"
+      },
+      {
+        "id": "n08",
+        "en": "Would you like me to heat it up?",
+        "zh": "需要我帮您加热吗？"
+      },
+      {
+        "id": "n09",
+        "en": "Sorry, the card reader is not working.",
+        "zh": "抱歉，刷卡机坏了。"
+      },
+      {
+        "id": "n10",
+        "en": "Could you show me your ID, please?",
+        "zh": "请出示一下证件好吗？"
+      },
+      {
+        "id": "n11",
+        "en": "The night shift starts at ten.",
+        "zh": "夜班十点开始。"
+      },
+      {
+        "id": "n12",
+        "en": "I can check the back room for you.",
+        "zh": "我去仓库帮您看看。"
+      },
+      {
+        "id": "n13",
+        "en": "Please put the basket over there.",
+        "zh": "请把篮子放那边。"
+      },
+      {
+        "id": "n14",
+        "en": "We close in ten minutes.",
+        "zh": "我们十分钟后关门。"
+      },
+      {
+        "id": "n15",
+        "en": "Would you like a receipt?",
+        "zh": "需要小票吗？"
+      },
+      {
+        "id": "n16",
+        "en": "The noodles are in aisle three.",
+        "zh": "面条在三号货架。"
+      },
+      {
+        "id": "n17",
+        "en": "I'm sorry, we only take cash today.",
+        "zh": "抱歉，今天只收现金。"
+      },
+      {
+        "id": "n18",
+        "en": "Thanks, come again soon.",
+        "zh": "谢谢，欢迎再来。"
+      },
+      {
+        "id": "n19",
+        "en": "Let me scan that for you.",
+        "zh": "我帮您扫一下。"
+      },
+      {
+        "id": "n20",
+        "en": "Is there anything else you need?",
+        "zh": "还需要别的吗？"
+      }
+    ],
+    "restaurant": [
+      {
+        "id": "r01",
+        "en": "Welcome! How many people in your party?",
+        "zh": "欢迎！请问几位？"
+      },
+      {
+        "id": "r02",
+        "en": "Are you ready to order?",
+        "zh": "可以点菜了吗？"
+      },
+      {
+        "id": "r03",
+        "en": "Today's special is braised beef noodles.",
+        "zh": "今天的特色是红烧牛肉面。"
+      },
+      {
+        "id": "r04",
+        "en": "Would you like it spicy or mild?",
+        "zh": "您要辣一点还是清淡一点？"
+      },
+      {
+        "id": "r05",
+        "en": "Your food will be ready in ten minutes.",
+        "zh": "您的菜十分钟就好。"
+      },
+      {
+        "id": "r06",
+        "en": "Sorry, that dish is sold out today.",
+        "zh": "抱歉，今天那道菜卖完了。"
+      },
+      {
+        "id": "r07",
+        "en": "Can I get you something to drink?",
+        "zh": "需要来点喝的吗？"
+      },
+      {
+        "id": "r08",
+        "en": "I'll bring the soup right away.",
+        "zh": "汤马上给您端来。"
+      },
+      {
+        "id": "r09",
+        "en": "Please be careful, the plate is hot.",
+        "zh": "请小心，盘子很烫。"
+      },
+      {
+        "id": "r10",
+        "en": "Would you like to pack the rest to go?",
+        "zh": "剩下的需要打包吗？"
+      },
+      {
+        "id": "r11",
+        "en": "The kitchen is very busy right now.",
+        "zh": "后厨现在很忙。"
+      },
+      {
+        "id": "r12",
+        "en": "I'm sorry for the wait, here is your order.",
+        "zh": "抱歉久等，您的菜来了。"
+      },
+      {
+        "id": "r13",
+        "en": "Would you like rice or noodles with that?",
+        "zh": "配米饭还是面条？"
+      },
+      {
+        "id": "r14",
+        "en": "We close the kitchen at nine thirty.",
+        "zh": "厨房九点半停止点单。"
+      },
+      {
+        "id": "r15",
+        "en": "Let me refill your tea.",
+        "zh": "我给您续点茶。"
+      },
+      {
+        "id": "r16",
+        "en": "That will be forty-eight dollars in total.",
+        "zh": "一共四十八块。"
+      },
+      {
+        "id": "r17",
+        "en": "Please check if everything is all right.",
+        "zh": "请看看合不合口味。"
+      },
+      {
+        "id": "r18",
+        "en": "Sorry, I brought you the wrong dish.",
+        "zh": "抱歉，上错菜了。"
+      },
+      {
+        "id": "r19",
+        "en": "Thank you for waiting so patiently.",
+        "zh": "谢谢您耐心等待。"
+      },
+      {
+        "id": "r20",
+        "en": "Hope to see you again tomorrow.",
+        "zh": "希望明天再见到您。"
+      }
+    ],
+    "bar": [
+      {
+        "id": "b01",
+        "en": "Good evening, what can I get for you?",
+        "zh": "晚上好，想喝点什么？"
+      },
+      {
+        "id": "b02",
+        "en": "Would you like something sweet or strong?",
+        "zh": "您想喝甜一点还是烈一点？"
+      },
+      {
+        "id": "b03",
+        "en": "This one is on the house tonight.",
+        "zh": "今晚这杯我请。"
+      },
+      {
+        "id": "b04",
+        "en": "We have live music at nine.",
+        "zh": "九点有现场演出。"
+      },
+      {
+        "id": "b05",
+        "en": "Would you like to close your tab now?",
+        "zh": "现在结账吗？"
+      },
+      {
+        "id": "b06",
+        "en": "The band is about to start.",
+        "zh": "乐队马上开始。"
+      },
+      {
+        "id": "b07",
+        "en": "Can I see your ID, please?",
+        "zh": "请出示一下证件好吗？"
+      },
+      {
+        "id": "b08",
+        "en": "Sorry, the ice machine is broken.",
+        "zh": "抱歉，制冰机坏了。"
+      },
+      {
+        "id": "b09",
+        "en": "I'll make you something off the menu.",
+        "zh": "我给您调一杯菜单外的。"
+      },
+      {
+        "id": "b10",
+        "en": "Please keep the glass away from the stage.",
+        "zh": "请把酒杯拿离舞台。"
+      },
+      {
+        "id": "b11",
+        "en": "Last call is at eleven thirty.",
+        "zh": "十一点半最后点单。"
+      },
+      {
+        "id": "b12",
+        "en": "That will be eighteen dollars.",
+        "zh": "一共十八块。"
+      },
+      {
+        "id": "b13",
+        "en": "Do you want to start a tab?",
+        "zh": "要开个账单吗？"
+      },
+      {
+        "id": "b14",
+        "en": "The singer will be back in five minutes.",
+        "zh": "歌手五分钟后回来。"
+      },
+      {
+        "id": "b15",
+        "en": "I'm sorry, we don't have that wine.",
+        "zh": "抱歉，我们没有那款酒。"
+      },
+      {
+        "id": "b16",
+        "en": "Take your time, no rush.",
+        "zh": "不着急，慢慢看。"
+      },
+      {
+        "id": "b17",
+        "en": "Thank you for listening tonight.",
+        "zh": "谢谢今晚来听歌。"
+      },
+      {
+        "id": "b18",
+        "en": "Would you like a glass of water?",
+        "zh": "要来杯水吗？"
+      },
+      {
+        "id": "b19",
+        "en": "We're closing in twenty minutes.",
+        "zh": "我们二十分钟后打烊。"
+      },
+      {
+        "id": "b20",
+        "en": "See you next Friday night.",
+        "zh": "下周五晚见。"
+      }
+    ]
+  },
+  "distractors": {
+    "home": [
+      "The rent is due at the end of the month.",
+      "I already paid the electricity bill.",
+      "The water pipe is leaking again.",
+      "Can I borrow a ladder from you?",
+      "I'll be home before ten tonight.",
+      "The room is small but quiet."
+    ],
+    "market": [
+      "These tomatoes look fresh today.",
+      "How much is one kilo of potatoes?",
+      "I'll take half a kilo, please.",
+      "Do you have any change for ten dollars?",
+      "The fish is cheaper in the afternoon.",
+      "I'll cook noodles for dinner tonight."
+    ],
+    "park": [
+      "The weather is nice this afternoon.",
+      "I like to walk here after work.",
+      "The dog is running after a ball.",
+      "There is a new bench near the lake.",
+      "I'm learning English in my free time.",
+      "Let's meet again next weekend."
+    ],
+    "community": [
+      "The class starts at seven in the evening.",
+      "You can sign up at the front desk.",
+      "We practice speaking for one hour.",
+      "The teacher is very patient with beginners.",
+      "Is this seat free for the workshop?",
+      "I'll come to the speaking corner next week."
+    ],
+    "bus_station": [
+      "The next bus leaves in ten minutes.",
+      "Please wait behind the yellow line.",
+      "You need to transfer at the city center.",
+      "The last bus is at eleven thirty.",
+      "This bus stops near the hospital.",
+      "Keep your ticket until you arrive."
+    ],
+    "library": [
+      "Please keep your voice down in the library.",
+      "You can borrow up to five books at a time.",
+      "The book you want is on the second floor.",
+      "This table is for reading only.",
+      "I need to return these books by Friday.",
+      "The study room is open until nine."
+    ],
+    "cinema": [
+      "The movie starts at eight o'clock.",
+      "Please turn off your phone during the film.",
+      "Would you like popcorn or a drink?",
+      "Show me your ticket at the door.",
+      "The exit is on the left side.",
+      "This film is based on a true story."
+    ],
+    "hospital": [
+      "Please fill out this form first.",
+      "The doctor will see you in ten minutes.",
+      "You need to come back for the test results.",
+      "Take this medicine twice a day.",
+      "The pharmacy is on the first floor.",
+      "Please wait in the waiting room."
+    ]
+  }
+}
