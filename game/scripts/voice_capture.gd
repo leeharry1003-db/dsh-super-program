@@ -1,18 +1,18 @@
 class_name VoiceCapture
 extends RefCounted
 ## 按住说话的 16kHz 单声道 s16le PCM 缓冲：
-## 0.5s 预录环形缓冲（按下即说也能录到句首）、松开结束、静音 2.5s 自动停；
-## 最长录音按句子长度自适应（12s 起，最长 24s），避免长句还没说完就被截断。
+## 1.0s 预录环形缓冲（按下即说也能录到句首）、松开结束、静音 4.0s 自动停；
+## 最长录音按句子长度自适应（20s 起，最长 60s），给慢速朗读与句中停顿留足时间。
 
 const SAMPLE_RATE := 16000
 const BYTES_PER_SEC := 32000
-const PREROLL_SEC := 0.5
-const SILENCE_SEC := 2.5
-const MAX_SEC := 12.0
-const MAX_SEC_CAP := 24.0
-const BASE_SEC := 10.0
-const SEC_PER_WORD := 1.0
-const SILENCE_RMS := 0.012
+const PREROLL_SEC := 1.0
+const SILENCE_SEC := 4.0
+const MAX_SEC := 20.0
+const MAX_SEC_CAP := 60.0
+const BASE_SEC := 20.0
+const SEC_PER_WORD := 2.0
+const SILENCE_RMS := 0.006
 const WINDOW_BYTES := 640  # 20ms @ 16k mono s16le
 
 var _ring := PackedByteArray()
@@ -31,7 +31,7 @@ func elapsed() -> float:
 func silence_seconds() -> float:
 	return _silence_sec
 
-## 按目标句子词数为录音留足时间：基础 10s + 每词 1s，限制在 12–24s。
+## 按目标句子词数为录音留足时间：基础 20s + 每词 2s，限制在 20–60s。
 static func max_seconds_for_text(text: String) -> float:
 	var words := 0
 	for tok in text.split(" ", false):

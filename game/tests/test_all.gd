@@ -30,7 +30,7 @@ func near(actual: float, expected: float, tol: float, msg: String) -> void:
 		print("  FAIL: %s (expected %.4f, got %.4f)" % [msg, expected, float(actual)])
 
 func _init() -> void:
-	print("=== 城市交流物语 v0.3 无头测试 ===")
+	print("=== 城市交流物语 v0.4 无头测试 ===")
 	_test_content()
 	_test_judge()
 	_test_schedule()

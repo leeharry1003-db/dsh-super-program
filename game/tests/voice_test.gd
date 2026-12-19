@@ -179,38 +179,39 @@ func _run() -> void:
 	var penalty_res := VoiceJudge.score_grammar(target, target, exact_words, 2.2, {"coverage_penalty": 0.2})
 	check(float(penalty_res["coverage"]) < 1.0, "覆盖率惩罚生效")
 	# ---------------------------------------------------- 采集缓冲 / 预录 / 静音 / 最长
-	print("[4] 采集缓冲（0.5s 预录 / 静音 2.5s / 最长 12s 起按句自适应 / 松开）")
+	print("[4] 采集缓冲（1.0s 预录 / 静音 4.0s / 最长 20s 起按句自适应到 60s / 松开）")
 	var latte_pcm: PackedByteArray = wavs["target_latte.wav"]
+	var pre_bytes := int(VoiceCapture.PREROLL_SEC * float(VoiceCapture.BYTES_PER_SEC))
 	var cap := VoiceCapture.new()
-	cap.feed(latte_pcm.slice(0, 28800))  # 0.9s 预录，环形只留最后 0.5s
+	var pre_feed := pre_bytes + 12800  # 1.4s 预录，环形只留最后 1.0s
+	cap.feed(latte_pcm.slice(0, pre_feed))
 	check(cap.is_recording() == false, "按下前只滚动预录，不开始录音")
 	cap.begin()
 	check(cap.is_recording(), "按下开始录音")
-	var expected_prefix := latte_pcm.slice(12800, 28800)
-	var _r1 := cap.feed(latte_pcm.slice(28800, 48000))
+	var _r1 := cap.feed(latte_pcm.slice(pre_feed, pre_feed + 19200))
 	var got := cap.take_pcm()
-	var expected := latte_pcm.slice(12800, 48000)
-	check(got.size() == expected.size(), "预录缓冲：输出 0.5s+0.6s=1.1s PCM（实际 %d bytes）" % got.size())
-	check(got == expected, "预录缓冲：按下前的 0.5s 句首被完整保留")
+	var expected := latte_pcm.slice(12800, pre_feed + 19200)
+	check(got.size() == expected.size(), "预录缓冲：输出 1.0s+0.6s=1.6s PCM（实际 %d bytes）" % got.size())
+	check(got == expected, "预录缓冲：按下前的 1.0s 句首被完整保留")
 	check(str(cap.release()) == "released", "松开结束返回 released")
 	check(not cap.is_recording(), "松开后停止录音")
 	var size_after_release := cap.take_pcm().size()
-	cap.feed(latte_pcm.slice(48000, 60000))
+	cap.feed(latte_pcm.slice(pre_feed + 19200, pre_feed + 32000))
 	check(cap.take_pcm().size() == size_after_release, "松开后继续输入的音频不进入本次录音")
-	# 静音 2.5s 自动停（比原 1.5s 更长，给句中停顿留时间）
+	# 静音 4.0s 自动停，给句中停顿留时间
 	var cap_silence := VoiceCapture.new()
-	cap_silence.feed(_make_capture_pcm(0.5, 0))
+	cap_silence.feed(_make_capture_pcm(VoiceCapture.PREROLL_SEC, 0))
 	cap_silence.begin()
 	var silence_reason := ""
 	var fed := 0
 	while silence_reason == "" and fed < 6000:
 		silence_reason = cap_silence.feed(_make_capture_pcm(0.02, 0))
 		fed += 1
-	check(silence_reason == "silence", "静音 2.5s 自动停（返回 %s）" % silence_reason)
-	near(cap_silence.silence_seconds(), 2.5, 0.05, "静音累计约 2.5s 自动停")
-	near(cap_silence.elapsed(), 3.0, 0.05, "含 0.5s 预录共 3.0s")
+	check(silence_reason == "silence", "静音 4.0s 自动停（返回 %s）" % silence_reason)
+	near(cap_silence.silence_seconds(), 4.0, 0.05, "静音累计约 4.0s 自动停")
+	near(cap_silence.elapsed(), 5.0, 0.05, "含 1.0s 预录共 5.0s")
 	check(not cap_silence.is_recording(), "静音自动停后结束录音")
-	# 最长 12s（默认），长句可自适应到 24s
+	# 最长 20s（默认），长句可自适应到 60s
 	var cap_max := VoiceCapture.new()
 	cap_max.begin()
 	var loud_chunk := latte_pcm.slice(3200, 3840)  # 20ms 语音片段
@@ -219,14 +220,14 @@ func _run() -> void:
 	while max_reason == "" and chunks < 3000:
 		max_reason = cap_max.feed(loud_chunk)
 		chunks += 1
-	check(max_reason == "max", "默认最长 12s 自动停（返回 %s）" % max_reason)
-	near(cap_max.elapsed(), 12.0, 0.03, "默认最长 12s 截断")
+	check(max_reason == "max", "默认最长 20s 自动停（返回 %s）" % max_reason)
+	near(cap_max.elapsed(), 20.0, 0.03, "默认最长 20s 截断")
 	# 长句：录音上限随词数增长，避免没说完就被截断
 	var short_max := VoiceCapture.max_seconds_for_text("Hello there")
 	var long_line := "You don't have to stop if you still care about it."
 	var long_max := VoiceCapture.max_seconds_for_text(long_line)
-	near(short_max, 12.0, 0.01, "短句录音上限保底 12s")
-	check(long_max >= 20.0 and long_max <= 24.0, "11 词长句录音上限约 21s（实际 %.1f）" % long_max)
+	near(short_max, 24.0, 0.01, "2 词短句录音上限 24s（20s 保底 + 2s/词）")
+	check(long_max >= 40.0 and long_max <= 60.0, "11 词长句录音上限约 42s（实际 %.1f）" % long_max)
 	var cap_long := VoiceCapture.new()
 	cap_long.begin(long_max)
 	near(cap_long.max_seconds(), long_max, 0.01, "采集缓冲采用长句上限")
@@ -237,7 +238,19 @@ func _run() -> void:
 		long_chunks += 1
 	check(long_reason == "max", "长句按自适应上限停止（返回 %s）" % long_reason)
 	near(cap_long.elapsed(), long_max, 0.03, "长句录音时长达到自适应上限")
-	check(long_max > 12.0, "长句录音比默认 12s 更久")
+	check(long_max > 20.0, "长句录音比默认 20s 更久")
+	var very_long := "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty one two three four"
+	near(VoiceCapture.max_seconds_for_text(very_long), 60.0, 0.01, "超长句录音上限封顶 60s")
+	# 轻声朗读（高于新阈值 0.006）不再被当成静音提前结束
+	var cap_quiet := VoiceCapture.new()
+	cap_quiet.begin()
+	var quiet_chunk := _make_capture_pcm(0.02, 262)  # 约 0.008 RMS
+	var quiet_reason := ""
+	var quiet_chunks := 0
+	while quiet_reason == "" and quiet_chunks < 300:
+		quiet_reason = cap_quiet.feed(quiet_chunk)
+		quiet_chunks += 1
+	check(quiet_reason == "", "轻声朗读 6s 不会触发静音自动停")
 	# 真实语音不会被静音阈值提前停掉
 	var cap_speech := VoiceCapture.new()
 	cap_speech.feed(latte_pcm.slice(0, 3200))
