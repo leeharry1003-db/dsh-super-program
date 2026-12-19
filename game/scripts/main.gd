@@ -660,7 +660,7 @@ func show_title() -> void:
 		b.pressed.connect(item[1])
 		menu.add_child(b)
 		first = false
-	var ver := UiKit.vn_label("v0.2", 12, Color(0.957, 0.918, 0.851, 0.4), false, HORIZONTAL_ALIGNMENT_RIGHT, false)
+	var ver := UiKit.vn_label("v0.3", 12, Color(0.957, 0.918, 0.851, 0.4), false, HORIZONTAL_ALIGNMENT_RIGHT, false)
 	ver.position = Vector2(990, 722)
 	ver.size = Vector2(80, 18)
 	root.add_child(ver)
@@ -920,7 +920,6 @@ func show_hub() -> void:
 	root.add_child(row)
 	var items := [
 		[Loc.t("map"), func(): sfx.click(); show_map()],
-		[Loc.t("shop"), func(): sfx.click(); show_shop()],
 		[Loc.t("characters"), func(): sfx.click(); show_characters()],
 		[Loc.t("save_load"), func(): sfx.click(); show_slots("manage", "hub")],
 		[Loc.t("end_day"), func(): sfx.click(); _end_day_early()],
@@ -954,6 +953,7 @@ func _kind_label(kind: String) -> String:
 		"transport": return "交通"
 		"life": return "生活/剧情"
 		"service": return "办事"
+		"shop": return "商店"
 	return kind
 
 func _kind_color(kind: String) -> Color:
@@ -962,6 +962,7 @@ func _kind_color(kind: String) -> Color:
 		"study": return Color("#6f8cc4")
 		"service": return Color("#4f8a86")
 		"transport": return Color("#8a8f99")
+		"shop": return Color("#c9a24a")
 	return UiKit.GOLD_DARK
 
 func show_map() -> void:
@@ -1023,8 +1024,8 @@ func _make_map_hotspot(loc: Dictionary, access: Dictionary, map_view: StageMapVi
 	b.focus_mode = Control.FOCUS_ALL
 	b.flat = true
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.size = Vector2(48, 48)
-	b.position = map_view.point_for(lid) - Vector2(24, 24)
+	b.size = Vector2(66, 66)
+	b.position = map_view.point_for(lid) - Vector2(33, 33)
 	for state_name in ["normal", "hover", "pressed", "focus", "disabled"]:
 		b.add_theme_stylebox_override(state_name, StyleBoxEmpty.new())
 	for color_name in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
@@ -1064,16 +1065,19 @@ func _update_map_detail(loc_id: String) -> void:
 	else:
 		map_detail_box.add_child(UiKit.vn_label(Loc.t("present_here") + " · " + _names_join(present), 15, Color("#d9c9b4"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
 	if bool(access.get("ok", false)):
-		var cards := state.get_available_cards(loc_id)
-		var avail_txt := ("可触发 %d 张场景" % cards.size()) if Loc.lang == "zh" else ("%d scene(s) available" % cards.size())
-		if cards.is_empty():
-			avail_txt = Loc.t("no_cards")
-		map_detail_box.add_child(UiKit.vn_label(avail_txt, 14, UiKit.GOLD, false, HORIZONTAL_ALIGNMENT_LEFT, true))
+		if str(loc.get("kind", "")) == "shop":
+			map_detail_box.add_child(UiKit.vn_label("购买道具与装备 · 每次购买占用 1 个时段" if Loc.lang == "zh" else "Upgrades and gear · each purchase costs one time slot", 14, UiKit.GOLD, false, HORIZONTAL_ALIGNMENT_LEFT, true))
+		else:
+			var cards := state.get_available_cards(loc_id)
+			var avail_txt := ("可触发 %d 张场景" % cards.size()) if Loc.lang == "zh" else ("%d scene(s) available" % cards.size())
+			if cards.is_empty():
+				avail_txt = Loc.t("no_cards")
+			map_detail_box.add_child(UiKit.vn_label(avail_txt, 14, UiKit.GOLD, false, HORIZONTAL_ALIGNMENT_LEFT, true))
 		map_detail_box.add_child(_make_map_enter_button(loc_id, access, name_txt))
 	else:
 		map_detail_box.add_child(UiKit.vn_label(str(access.get("reason", "")), 14, Color("#f0b6a6"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
 	map_detail_box.add_child(UiKit.spacer())
-	map_detail_box.add_child(UiKit.vn_label("点地图上的地点进入" if Loc.lang == "zh" else "Pick a place on the map", 12, Color(0.957, 0.918, 0.851, 0.4), false, HORIZONTAL_ALIGNMENT_LEFT, false))
+	map_detail_box.add_child(UiKit.vn_label("悬浮建筑查看信息，点击进入" if Loc.lang == "zh" else "Hover a building for details, click to enter", 12, Color(0.957, 0.918, 0.851, 0.4), false, HORIZONTAL_ALIGNMENT_LEFT, false))
 
 func _make_map_enter_button(loc_id: String, access: Dictionary, name_txt: String) -> Button:
 	var enter := UiKit.vn_button(Loc.t("enter") + " · " + name_txt, true, 0, 44, 17)
@@ -1087,21 +1091,31 @@ func _on_map_location_clicked(loc_id: String, access: Dictionary) -> void:
 		toast(str(access.get("reason", Loc.t("locked"))))
 		return
 	sfx.click()
-	show_venue(loc_id)
+	if loc_id == "store":
+		show_shop()
+	else:
+		show_venue(loc_id)
 
-# ------------------------------------------------------------ 商店
+# ------------------------------------------------------------ 商店（地图上的杂货商店）
 func show_shop() -> void:
+	var access := state.get_venue_access("store")
+	if not bool(access.get("ok", false)):
+		toast(str(access.get("reason", Loc.t("locked"))))
+		show_map()
+		return
 	current_screen = "shop"
 	has_active_game = true
 	_close_overlays()
-	_set_bg("convenience", 1)
+	var p := clampi(int(state.state["period"]), 0, 2)
+	_set_bg("store", p)
 	var holder := _new_panel_screen(TRANSITION_NORMAL, 0.64)
 	var margin := _panel_margin(holder, 28, 12, 28, 12)
 	var v := UiKit.vbox(8)
 	margin.add_child(v)
 	var eff := state.get_effects()
-	var right_txt := "¥%d · 设备 %d/3 · 身份 %d/1 · 月费 ¥%d" % [int(state.state["cash"]), _active_count("gear"), _active_count("identity"), int(eff["monthly_fee"])]
-	v.add_child(_panel_header(Loc.t("shop_title"), func(): show_hub(), right_txt))
+	var right_txt := "¥%d · %s · 设备 %d/3 · 身份 %d/1 · 月费 ¥%d" % [int(state.state["cash"]), state.period_name(), _active_count("gear"), _active_count("identity"), int(eff["monthly_fee"])]
+	v.add_child(_panel_header(Loc.t("shop_title"), func(): show_map(), right_txt))
+	v.add_child(UiKit.vn_label(Loc.t("shop_time_note") + (" · 当前 " + state.period_name()) if Loc.lang == "zh" else Loc.t("shop_time_note") + " · Now: " + state.period_name(), 13, UiKit.GOLD, false, HORIZONTAL_ALIGNMENT_LEFT, true))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1180,12 +1194,15 @@ func _build_shop_card(up: Dictionary) -> PanelContainer:
 	return panel
 
 func _buy_upgrade(id: String) -> void:
-	var res := state.buy_upgrade(id)
+	var res := state.purchase_with_time(id)
 	if res.get("ok", false):
 		sfx.buy()
-		toast(str(res.get("message", "已购买")))
+		toast(str(res.get("message", "已购买")) + " · " + Loc.t("shop_time_note"))
 		_autosave()
-		show_shop()
+		if int(state.state["period"]) > 2:
+			show_daily()
+		else:
+			show_shop()
 	else:
 		sfx.deny()
 		toast(str(res.get("reason", "买不了")))
@@ -1250,9 +1267,12 @@ func show_characters(animate: bool = true) -> void:
 	for ch in ContentDB.characters():
 		var cid := str(ch["id"])
 		var cname := str(ch["name"]) if Loc.lang == "zh" else str(ch.get("name_en", ch["name"]))
-		var btn := UiKit.vn_button(cname, cid == characters_selected, 0, 36, 15)
+		var met := state.is_met(cid)
+		var btn := UiKit.vn_button(cname if met else Loc.t("char_unknown"), cid == characters_selected, 0, 36, 15)
+		btn.name = "char_btn_" + cid
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.clip_text = true
+		btn.tooltip_text = cname if met else Loc.t("char_unknown")
 		btn.pressed.connect(_on_character_selected.bind(cid))
 		llist.add_child(btn)
 	var detail := UiKit.vn_panel(Color(0.078, 0.063, 0.051, 0.62), UiKit.rgba("#d9a441", 0.22), 8, 16, false)
@@ -1277,49 +1297,52 @@ func _on_character_selected(cid: String) -> void:
 func _fill_character_detail(dv: VBoxContainer, cid: String) -> void:
 	var ch := ContentDB.character(cid)
 	if ch.is_empty():
-		dv.add_child(UiKit.vn_label("?", 20, Color("#fff6e3")))
+		dv.add_child(UiKit.vn_label(Loc.t("char_unknown"), 20, Color("#fff6e3")))
 		return
+	var met := state.is_met(cid)
 	var col := Color(str(ch.get("color", "#c98b5e")))
 	var top := UiKit.hbox(16)
 	var sil := CharacterSilhouette.new()
 	sil.custom_minimum_size = Vector2(140, 190)
-	sil.set_character(cid, col, false, false)
+	sil.set_character(cid, col if met else Color("#4a423b"), false, false)
 	top.add_child(sil)
 	var tv := UiKit.vbox(4)
 	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(tv)
 	var chname := str(ch["name"]) if Loc.lang == "zh" else str(ch.get("name_en", ch["name"]))
 	var role := str(ch.get("role", "")) if Loc.lang == "zh" else str(ch.get("role_en", ch.get("role", "")))
-	tv.add_child(UiKit.vn_label(chname + "  ·  " + role, 30, Color("#fff6e3"), true, HORIZONTAL_ALIGNMENT_LEFT, true))
-	tv.add_child(UiKit.vn_label("%s ｜ %s ｜ %s" % [str(ch.get("name_en", "")), str(ch.get("age", "")), str(ch.get("role_en", ""))], 12, Color(0.957, 0.918, 0.851, 0.55), false, HORIZONTAL_ALIGNMENT_LEFT, true))
-	var stance_txt := _stance_label(str(ch.get("stance", "neutral")))
-	tv.add_child(UiKit.vn_label(Loc.t("stance") + " · " + stance_txt, 14, _stance_color(str(ch.get("stance", "neutral"))).lightened(0.15), true, HORIZONTAL_ALIGNMENT_LEFT, false))
+	tv.add_child(UiKit.vn_label((chname + "  ·  " + role) if met else Loc.t("char_unknown"), 30, Color("#fff6e3"), true, HORIZONTAL_ALIGNMENT_LEFT, true))
+	if met:
+		tv.add_child(UiKit.vn_label(Loc.tf("contacts_count", [state.contacts_for(cid)]), 13, Color("#d9c9b4"), false, HORIZONTAL_ALIGNMENT_LEFT, false))
+	else:
+		tv.add_child(UiKit.vn_label(Loc.t("char_not_met"), 14, Color(0.957, 0.918, 0.851, 0.55), false, HORIZONTAL_ALIGNMENT_LEFT, true))
 	var aff := int(state.state["affinity"].get(cid, 0))
-	tv.add_child(_bar(float(aff), 100.0, col, 10))
-	tv.add_child(UiKit.vn_label(("好感" if Loc.lang == "zh" else "Affinity") + " %d/100" % aff, 13, Color(0.957, 0.918, 0.851, 0.75), false, HORIZONTAL_ALIGNMENT_LEFT, false))
-	var plocs := _present_locations(cid)
-	var presence := UiKit.vn_label(("当前在场 · " + "、".join(plocs)) if not plocs.is_empty() else ("现在不在这里" if Loc.lang == "zh" else "Not here now"), 13, Color("#9fd0a8") if not plocs.is_empty() else Color(0.957, 0.918, 0.851, 0.45), true, HORIZONTAL_ALIGNMENT_LEFT, true)
-	tv.add_child(presence)
+	tv.add_child(UiKit.vn_label(Loc.t("affinity_label"), 13, Color(0.957, 0.918, 0.851, 0.62), false, HORIZONTAL_ALIGNMENT_LEFT, false))
+	tv.add_child(_bar(float(aff), 100.0, col if met else Color("#8a7a66"), 10))
+	tv.add_child(UiKit.vn_label("%d/100" % aff, 13, Color(0.957, 0.918, 0.851, 0.75), false, HORIZONTAL_ALIGNMENT_LEFT, false))
+	if met:
+		var plocs := _present_locations(cid)
+		var presence := UiKit.vn_label(("当前在场 · " + "、".join(plocs)) if not plocs.is_empty() else ("现在不在这里" if Loc.lang == "zh" else "Not here now"), 13, Color("#9fd0a8") if not plocs.is_empty() else Color(0.957, 0.918, 0.851, 0.45), true, HORIZONTAL_ALIGNMENT_LEFT, true)
+		tv.add_child(presence)
+	else:
+		tv.add_child(UiKit.vn_label(Loc.t("char_unknown"), 13, Color(0.957, 0.918, 0.851, 0.45), false, HORIZONTAL_ALIGNMENT_LEFT, false))
 	dv.add_child(top)
-	dv.add_child(UiKit.vn_label("“%s”" % str(ch.get("quote", "")), 18, Color("#f3d9a0"), true, HORIZONTAL_ALIGNMENT_LEFT, true))
 	dv.add_child(UiKit.hsep(UiKit.rgba("#f4ead9", 0.12)))
-	var fields := [
-		[Loc.t("demand"), str(ch.get("demand", ""))],
-		[Loc.t("independent_goal"), str(ch.get("indep_goal", ""))],
-		[Loc.t("plan_b"), str(ch.get("plan_b", ""))],
-		[Loc.t("unrelated_deadline"), str(ch.get("unrelated_deadline", ""))],
-		[Loc.t("unchanging"), str(ch.get("unchanging", ""))],
-	]
-	for f in fields:
-		var row := UiKit.hbox(10)
-		var k := UiKit.vn_label(str(f[0]), 13, UiKit.GOLD, true, HORIZONTAL_ALIGNMENT_LEFT, false)
-		k.custom_minimum_size = Vector2(92, 0)
-		row.add_child(k)
-		var val := UiKit.vn_label(str(f[1]), 15, Color("#e3d6c2"), false, HORIZONTAL_ALIGNMENT_LEFT, true)
-		val.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(val)
+	dv.add_child(UiKit.vn_label(Loc.t("player_record"), 17, UiKit.GOLD, true, HORIZONTAL_ALIGNMENT_LEFT, false))
+	var notes := state.unlocked_notes(cid)
+	for i in range(notes.size()):
+		var note: Dictionary = notes[i]
+		var row := UiKit.vn_panel(Color(0.957, 0.918, 0.851, 0.035), Color(0.957, 0.918, 0.851, 0.08), 6, 10, false)
+		var rv := UiKit.vbox(2)
+		row.add_child(rv)
+		var kind_key := "note_impression" if str(note.get("kind", "said")) == "impression" else "note_said"
+		rv.add_child(UiKit.vn_label(Loc.t(kind_key) + "  ·  %d" % (i + 1), 12, UiKit.GOLD, true, HORIZONTAL_ALIGNMENT_LEFT, false))
+		if bool(note.get("unlocked", false)):
+			var txt := str(note.get("en", note.get("zh", ""))) if Loc.lang == "en" else str(note.get("zh", note.get("en", "")))
+			rv.add_child(UiKit.vn_label(txt, 15, Color("#e3d6c2"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
+		else:
+			rv.add_child(UiKit.vn_label(Loc.t("note_locked"), 15, Color(0.957, 0.918, 0.851, 0.4), false, HORIZONTAL_ALIGNMENT_LEFT, false))
 		dv.add_child(row)
-	dv.add_child(UiKit.vn_label(("在场条件 · " if Loc.lang == "zh" else "Presence · ") + str(ch.get("condition_note", "")), 12, Color(0.957, 0.918, 0.851, 0.55), false, HORIZONTAL_ALIGNMENT_LEFT, true))
 
 # ------------------------------------------------------------ 设置
 func _settings_back(return_to: String) -> void:
@@ -2161,7 +2184,7 @@ func _start_voice_hold() -> void:
 		scene["use_keyboard"] = true
 		show_scene(false)
 		return
-	voice.start_hold()
+	voice.start_hold(VoiceCapture.max_seconds_for_text(str(beat.get("target_en", ""))))
 
 func _release_voice_hold() -> void:
 	if voice.is_recording():
@@ -2636,6 +2659,8 @@ func _demo_prepare(difficulty: String = "read", day: int = 4, period: int = 1, c
 	state.state["flags"]["cafe_intro_done"] = true
 	state.state["flags"]["cafe_chen_oat"] = true
 	state.state["flags"]["cafe_machine_broken"] = true
+	state.state["met"] = {"lin": true, "fang": true, "zhou": true, "chen": true}
+	state.state["contacts"] = {"lin": 3, "fang": 2, "zhou": 2, "chen": 1}
 	has_active_game = true
 
 func _demo_ending_report() -> Dictionary:
@@ -2674,6 +2699,14 @@ func _run_demo(name: String) -> void:
 			state.state["period"] = 1
 			state.state["affinity"]["alan"] = 35
 			show_map()
+		"map_hover":
+			_demo_prepare("read", 4, 0, 388)
+			state.state["owned"]["bus_card"] = {"active": true, "state": "rent", "expires_month": 0}
+			show_map()
+			await get_tree().process_frame
+			if map_view_ref != null and is_instance_valid(map_view_ref):
+				map_view_ref.set_hovered("store")
+				_update_map_detail("store")
 		"venue":
 			_demo_prepare("read", 4, 0, 388)
 			state.state["owned"]["bus_card"] = {"active": true, "state": "rent", "expires_month": 0}

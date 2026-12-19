@@ -67,7 +67,7 @@ const STRINGS := {
 	"share_addon_title": ["第二个月 · 份额追加", "Month Two · Share Add-on"],
 	"share_addon_pay": ["追加 ¥500，保住份额", "Pay ¥500 and Keep the Share"],
 	"share_addon_exit": ["退出份额", "Exit the Share"],
-	"shop_title": ["商店 · 钱要换成时间", "Shop · Turn Money into Time"],
+	"shop_title": ["杂货商店 · 钱要换成时间", "General Store · Turn Money into Time"],
 	"shop_slots": ["设备栏 %d/3 ｜ 身份栏 %d/1 ｜ 月费合计 ¥%d", "Gear %d/3 | Identity %d/1 | Monthly Fees ¥%d"],
 	"buy": ["购买", "Buy"],
 	"equip": ["装备", "Equip"],
@@ -223,6 +223,14 @@ const STRINGS := {
 	"tier_unclear": ["没听清", "Not Heard"],
 	"tier_wrong": ["说错了", "Wrong Line"],
 	"affinity_label": ["好感", "Affinity"],
+	"char_unknown": ["？？？", "???"],
+	"char_not_met": ["还没遇到过这个人", "You haven't met this person yet"],
+	"contacts_count": ["接触 %d 次", "Met %d time(s)"],
+	"player_record": ["玩家记录", "Player Notes"],
+	"note_said": ["说过的话", "Something They Said"],
+	"note_impression": ["对你的印象", "Impression of You"],
+	"note_locked": ["？？？", "???"],
+	"shop_time_note": ["每次购买占用 1 个时段", "Each purchase costs 1 time slot"],
 }
 
 static func t(key: String) -> String:

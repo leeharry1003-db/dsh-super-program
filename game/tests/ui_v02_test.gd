@@ -1,5 +1,5 @@
 extends SceneTree
-## v0.2 UI 新流程测试：视觉小说舞台 / 右键菜单 / 回想 / 隐藏文本框 / 地图点位 / 人物面板 / 设置 / 语音回退与注入。
+## v0.3 UI 流程测试：视觉小说舞台 / 右键菜单 / 回想 / 隐藏文本框 / 城市全图与地图商店 / 玩家视角人物档案 / 设置 / 语音回退与注入。
 
 var main
 var passed := 0
@@ -154,9 +154,27 @@ func _run() -> void:
 		if btn != null and btn is Button:
 			hotspot_count += 1
 			hotspots[str(loc["id"])] = btn
-	check(hotspot_count == 12, "地图 12 个地点热区（实际 %d）" % hotspot_count)
+	check(hotspot_count == 13, "地图 13 个地点热区（含杂货商店，实际 %d）" % hotspot_count)
+	check(hotspots.has("store"), "地图有杂货商店热区")
 	var map_rect: Rect2 = main.map_view_ref.get_global_rect()
 	check(map_rect.position.x >= 0 and map_rect.position.y >= 0 and map_rect.end.x <= 1102 and map_rect.end.y <= 762, "地图画布在 1100×760 内")
+	# 杂货商店：悬浮显示相关信息，点击进入商店并保留返回地图
+	if hotspots.has("store"):
+		main._on_map_hotspot_hover("store", main.map_view_ref)
+		await process_frame
+		check(main.map_view_ref.hovered_id == "store", "悬浮商店建筑高亮")
+		var hover_texts := "\n".join(_labels(main.screen_root))
+		check(hover_texts.contains("占用 1 个时段"), "悬浮商店显示占用时段信息")
+		hotspots["store"].pressed.emit()
+		await process_frame
+		check(main.current_screen == "shop", "点击地图商店进入商店界面")
+		check(_press(main.screen_root, Loc.t("back")), "商店返回地图")
+		await process_frame
+		check(main.current_screen == "map", "商店返回后回到城市地图")
+		main.show_map()
+		await process_frame
+		for lid in hotspots.keys():
+			hotspots[lid] = _find_by_name(main.screen_root, "map_hotspot_" + str(lid))
 	# 未解锁地点：点击只给原因，不进入
 	if hotspots.has("hospital"):
 		hotspots["hospital"].pressed.emit()
@@ -318,17 +336,42 @@ func _run() -> void:
 	check(main.current_screen == "characters", "打开人物面板")
 	var char_btn_count := 0
 	for ch in ContentDB.characters():
-		var cname := str(ch["name"])
-		if _buttons_with(main.screen_root, cname).size() > 0:
+		if _find_by_name(main.screen_root, "char_btn_" + str(ch["id"])) != null:
 			char_btn_count += 1
 	check(char_btn_count == 17, "人物面板列出 17 人（实际 %d）" % char_btn_count)
-	check(_press(main.screen_root, "方姐"), "点击人物“方姐”")
+	var lin_btn := _find_by_name(main.screen_root, "char_btn_lin")
+	check(lin_btn != null and str(lin_btn.text) == "林", "已遇见人物显示姓名")
+	var xiaotang_btn := _find_by_name(main.screen_root, "char_btn_xiaotang")
+	check(xiaotang_btn != null and str(xiaotang_btn.text) == Loc.t("char_unknown"), "未遇见人物列表显示问号")
+	var fang_btn := _find_by_name(main.screen_root, "char_btn_fang")
+	if fang_btn != null:
+		fang_btn.pressed.emit()
 	await process_frame
 	check(main.characters_selected == "fang", "人物详情切换到方姐")
-	var fang := ContentDB.character("fang")
 	var people_texts := "\n".join(_labels(main.screen_root))
-	check(people_texts.contains(str(fang.get("demand", ""))), "人物详情显示诉求")
-	check(people_texts.contains(str(fang.get("plan_b", ""))), "人物详情显示 Plan B")
+	check(people_texts.contains(Loc.t("player_record")), "人物详情显示玩家记录")
+	check(not people_texts.contains("对主角的诉求") and not people_texts.contains("Plan B"), "人物详情不再展示策划设定表")
+	var fang := ContentDB.character("fang")
+	for planner_key in ["demand", "plan_b", "indep_goal", "unrelated_deadline", "unchanging", "stance_reason"]:
+		check(not people_texts.contains(str(fang.get(planner_key, ""))), "人物详情隐藏策划字段：%s" % planner_key)
+	var fang_notes: Array = fang.get("player_notes", [])
+	check(people_texts.contains(str(fang_notes[0]["zh"])), "方姐已解锁第一条玩家记录")
+	check(people_texts.split("？？？").size() > 1, "未解锁记录显示问号")
+	check(people_texts.contains("42/100") or people_texts.contains("%d/100" % int(main.state.state["affinity"]["fang"])), "人物详情仍显示好感度")
+	# 未遇见人物：全部问号，但好感仍可见
+	var xb := _find_by_name(main.screen_root, "char_btn_xiaotang")
+	if xb != null:
+		xb.pressed.emit()
+	await process_frame
+	check(main.characters_selected == "xiaotang", "切换到未遇见人物小唐")
+	var unknown_texts := "\n".join(_labels(main.screen_root))
+	check(unknown_texts.contains(Loc.t("char_not_met")), "未遇见人物提示尚未遇见")
+	check(not main.state.is_met("xiaotang"), "小唐仍未被标记为已遇见")
+	var xt := ContentDB.character("xiaotang")
+	var xt_notes: Array = xt.get("player_notes", [])
+	for note in xt_notes:
+		check(not unknown_texts.contains(str(note["zh"])), "未遇见人物不泄露玩家记录")
+	check(unknown_texts.contains("0/100"), "未遇见人物的好感度仍可见")
 	# ---------------------------------------------------- 设置（文字速度）
 	main.show_settings("title")
 	await process_frame
@@ -358,7 +401,8 @@ func _run() -> void:
 	check(main.current_screen == "hub", "大厅显示")
 	var hub_texts := "\n".join(_labels(main.screen_root))
 	check(not hub_texts.contains("生效中的升级") and not hub_texts.contains("今日升级变化"), "大厅不再堆叠升级/统计面板")
-	check(_buttons_with(main.screen_root, Loc.t("shop")).size() == 1, "大厅保留商店入口")
+	check(_buttons_with(main.screen_root, Loc.t("shop")).is_empty(), "大厅不再有独立商店入口（商店在地图上）")
+	check(_buttons_with(main.screen_root, Loc.t("map")).size() == 1, "大厅保留地图入口")
 	check(main.TRANSITION_NORMAL == 0.6 and main.TRANSITION_EMPHASIS == 0.8, "转场仅两档 600ms / 800ms")
 	# 清理
 	main.state.set_setting("language", "zh")

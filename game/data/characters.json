@@ -43,6 +43,28 @@
           }
         }
       }
+    ],
+    "player_notes": [
+      {
+        "kind": "said",
+        "zh": "“算了，反正也涨不了几块钱。”——她总把认真的话题笑着岔开。",
+        "en": "\"Forget it, it won't raise my pay anyway.\" She jokes away anything serious."
+      },
+      {
+        "kind": "impression",
+        "zh": "她记得你爱喝什么，也会把最忙的时段让给你练手。",
+        "en": "She remembers your usual and quietly gives you the busy hours to practice."
+      },
+      {
+        "kind": "said",
+        "zh": "“我刚来这座城市的时候，也以为待两年就走。”",
+        "en": "\"When I first came here, I thought I'd leave after two years too.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "她把离开的车票折在口袋里，却还没决定要不要走。",
+        "en": "She keeps a ticket out folded in her pocket, still not sure whether to leave."
+      }
     ]
   },
   {
@@ -82,6 +104,28 @@
             "fang": 20
           }
         }
+      }
+    ],
+    "player_notes": [
+      {
+        "kind": "said",
+        "zh": "“客人骂你，你也要笑。这不是委屈，这是本事。”",
+        "en": "\"Smile even when a customer yells. That's not humiliation; it's skill.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "她夸人只说“还行”，但会把重要的班交给你。",
+        "en": "Her praise is only 'not bad', yet she gives you the shifts that matter."
+      },
+      {
+        "kind": "said",
+        "zh": "“这家店我撑了九年，我累了。”",
+        "en": "\"I've held this shop for nine years. I'm tired.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "她把账本推给你的时候，第一次用了“我们”。",
+        "en": "When she pushed the ledger to you, she said 'we' for the first time."
       }
     ]
   },
@@ -125,6 +169,28 @@
         "location": "market",
         "condition": {}
       }
+    ],
+    "player_notes": [
+      {
+        "kind": "said",
+        "zh": "“押一付三，不讲价。橘子拿着，别客气。”",
+        "en": "\"Three months' deposit, no bargaining. Take the oranges, don't be polite.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "他嘴上按合同办事，心软的时候只说“这个月算了”。",
+        "en": "He talks like the contract, but softens with 'forget it this month'."
+      },
+      {
+        "kind": "said",
+        "zh": "“我儿子在国外，说明年回来看我。”",
+        "en": "\"My son abroad says he'll visit next year.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "他记得楼里每一声脚步，也会问你吃饭没有。",
+        "en": "He knows every footstep in the building, and asks whether you've eaten."
+      }
     ]
   },
   {
@@ -165,6 +231,28 @@
           }
         }
       }
+    ],
+    "player_notes": [
+      {
+        "kind": "said",
+        "zh": "“英文像一层壳，躲在里面唱，就不算我唱的。”",
+        "en": "\"English is a shell. Hiding inside it, it doesn't count as me singing.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "她唱完总会先看你一眼，像在确认你有没有在听。",
+        "en": "After a song she looks at you first, checking whether you were listening."
+      },
+      {
+        "kind": "said",
+        "zh": "“我写了一首中文歌，从没唱过。”",
+        "en": "\"I wrote a song in Chinese. I've never sung it.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "她把歌词纸折好收进琴箱，等一个准备好的晚上。",
+        "en": "She folds the lyric sheet into her guitar case, waiting for the right night."
+      }
     ]
   },
   {
@@ -204,6 +292,28 @@
             "chen": 20
           }
         }
+      }
+    ],
+    "player_notes": [
+      {
+        "kind": "said",
+        "zh": "“你的句子没错，只是不像活人说的。”",
+        "en": "\"Your sentences are right, just not how a living person speaks.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "他每天九点来，坐窗边，写完一页才肯合上本子。",
+        "en": "He comes at nine, sits by the window, and only closes his notebook after a page."
+      },
+      {
+        "kind": "said",
+        "zh": "“我写完了一章，还没人读过。”",
+        "en": "\"I finished a chapter. Nobody has read it.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "他把稿子交给你之前，反复摩挲了纸角。",
+        "en": "Before handing you his draft, he rubbed its corners again and again."
       }
     ]
   },
@@ -247,6 +357,28 @@
         "location": "convenience",
         "condition": {}
       }
+    ],
+    "player_notes": [
+      {
+        "kind": "said",
+        "zh": "“我不看你英语几级，我看你能站几个小时。”",
+        "en": "\"I don't care about your English level; I care how many hours you can stand.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "她说话快、走路快，吃饭只要五分钟。",
+        "en": "She talks fast, walks fast, and eats in five minutes."
+      },
+      {
+        "kind": "said",
+        "zh": "“我闺女明天下午开家长会。”",
+        "en": "\"My daughter has a parent meeting tomorrow afternoon.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "她第一次把店交给你的时候，说了句“有事就打给我”。",
+        "en": "The first time she left the store to you, she said, 'Call me if anything happens.'"
+      }
     ]
   },
   {
@@ -282,6 +414,28 @@
         "period": 1,
         "location": "park",
         "condition": {}
+      }
+    ],
+    "player_notes": [
+      {
+        "kind": "said",
+        "zh": "“不好意思，这个位置有人吗？”",
+        "en": "\"Excuse me, is this seat taken?\""
+      },
+      {
+        "kind": "impression",
+        "zh": "她紧张时会重复你的问题，但背起单词来很认真。",
+        "en": "She repeats your questions when nervous, but studies her words seriously."
+      },
+      {
+        "kind": "said",
+        "zh": "“我上次考了 4.5，我不知道自己还行不行。”",
+        "en": "\"I got a 4.5 last time. I don't know if I can still do this.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "她开始主动给你留座位，也不再一直道歉。",
+        "en": "She started saving you a seat, and stopped apologizing all the time."
       }
     ]
   },
@@ -319,6 +473,28 @@
         "location": "bar",
         "condition": {}
       }
+    ],
+    "player_notes": [
+      {
+        "kind": "said",
+        "zh": "“念错没关系，敢念就行。”",
+        "en": "\"Mispronouncing is fine. Just dare to say it.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "他调酒时话多，擦杯子时话少，中英文混着说。",
+        "en": "He talks a lot while mixing, less while wiping, mixing Chinese and English."
+      },
+      {
+        "kind": "said",
+        "zh": "“隔壁铺子要转租，我钱不够。”",
+        "en": "\"The shop next door is for rent. I don't have enough.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "他把两只杯子并排放好，等你说一个计划。",
+        "en": "He lines up two glasses and waits for you to make a plan."
+      }
     ]
   },
   {
@@ -354,6 +530,28 @@
         "period": 0,
         "location": "market",
         "condition": {}
+      }
+    ],
+    "player_notes": [
+      {
+        "kind": "said",
+        "zh": "“小钱也是钱，日子就是这么一分一分过的。”",
+        "en": "\"Small money is still money. That's how days are lived, cent by cent.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "她嘴上不饶人，秤却从来没缺过。",
+        "en": "She's sharp-tongued, but her scale is never short."
+      },
+      {
+        "kind": "said",
+        "zh": "“今天来得早，好西红柿在左边。”",
+        "en": "\"You're early today. The good tomatoes are on the left.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "她开始给你留最好的菜，也只多收你该付的钱。",
+        "en": "She started saving the best vegetables for you, and charging only what's fair."
       }
     ]
   },
@@ -391,6 +589,28 @@
         "location": "bar",
         "condition": {}
       }
+    ],
+    "player_notes": [
+      {
+        "kind": "said",
+        "zh": "“我在这儿坐了六年，你算老几？”",
+        "en": "\"I've sat here six years. Who are you?\""
+      },
+      {
+        "kind": "impression",
+        "zh": "他不是坏人，只是把“先来后到”看得比什么都重。",
+        "en": "He's not cruel, just values first-come-first-served above everything."
+      },
+      {
+        "kind": "said",
+        "zh": "“这位置我坐了六年。”",
+        "en": "\"I've sat in this seat for six years.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "他不再赶你走，偶尔还会替你说一句“她懂规矩”。",
+        "en": "He stopped chasing you off, and sometimes says, 'She knows the rules.'"
+      }
     ]
   },
   {
@@ -427,6 +647,28 @@
         "location": "home",
         "condition": {}
       }
+    ],
+    "player_notes": [
+      {
+        "kind": "said",
+        "zh": "“你能不能小点声？我明天早班。”",
+        "en": "\"Could you keep it down? I have an early shift tomorrow.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "她睡眠浅，说话不客气，但也不是无理取闹。",
+        "en": "She sleeps lightly and speaks bluntly, but she isn't unreasonable."
+      },
+      {
+        "kind": "said",
+        "zh": "“昨晚对不起，我那天心情很差。”",
+        "en": "\"Sorry about last night. I was having a bad day.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "她会在走廊里冲你点点头，算是打过招呼。",
+        "en": "She nods at you in the hallway now, which counts as hello."
+      }
     ]
   },
   {
@@ -456,6 +698,28 @@
         "period": 2,
         "location": "bar",
         "condition": {}
+      }
+    ],
+    "player_notes": [
+      {
+        "kind": "said",
+        "zh": "“新来的，周五晚上顶得住吗？”",
+        "en": "\"New guy, can you handle a Friday night?\""
+      },
+      {
+        "kind": "impression",
+        "zh": "他说话像行规，算账像催债，只信“顶得住”的人。",
+        "en": "He speaks in house rules and collects like a debt collector; he trusts people who hold up."
+      },
+      {
+        "kind": "said",
+        "zh": "“我招谁惹谁了？”",
+        "en": "\"Who did I wrong?\""
+      },
+      {
+        "kind": "impression",
+        "zh": "他开始把新人交给你带，自己退到吧台后面看着。",
+        "en": "He started handing rookies to you and watching from behind the bar."
       }
     ]
   },
@@ -493,6 +757,28 @@
         "location": "community",
         "condition": {}
       }
+    ],
+    "player_notes": [
+      {
+        "kind": "said",
+        "zh": "“说错了也没关系，这里没人收你的钱。”",
+        "en": "\"It's okay to say it wrong. Nobody charges you here.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "她说话温和，做事利落，总记得谁练到哪一句。",
+        "en": "She speaks gently and works briskly, remembering where each person left off."
+      },
+      {
+        "kind": "said",
+        "zh": "“你回来了！今天我们练自我介绍。”",
+        "en": "\"You came back! Today we're practicing introductions.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "她把你留下来帮忙摆椅子，说“熟人多了，课堂才像课堂”。",
+        "en": "She asked you to stay and set chairs: 'A class feels like a class when there are familiar faces.'"
+      }
     ]
   },
   {
@@ -528,6 +814,28 @@
         "period": 1,
         "location": "bus_station",
         "condition": {}
+      }
+    ],
+    "player_notes": [
+      {
+        "kind": "said",
+        "zh": "“上车坐稳。这座城市晚上风大。”",
+        "en": "\"Sit tight. The wind is strong in this city at night.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "他话少，却记得每一站的名字，也会等你跑上车。",
+        "en": "He speaks little, but knows every stop and waits when he sees you running."
+      },
+      {
+        "kind": "said",
+        "zh": "“明天还是这个点？坐前面，我叫你。”",
+        "en": "\"Same time tomorrow? Sit up front, I'll wake you.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "他开始把靠前的座位留给你，偶尔说一句天气。",
+        "en": "He started saving you the front seat, and sometimes mentions the weather."
       }
     ]
   },
@@ -565,6 +873,28 @@
         "location": "cinema",
         "condition": {}
       }
+    ],
+    "player_notes": [
+      {
+        "kind": "said",
+        "zh": "“一个人看电影，也没什么不好。”",
+        "en": "\"Watching a film alone isn't so bad.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "她记得常客坐哪一排，也会把好位置留出来。",
+        "en": "She remembers which row the regulars prefer, and saves the good seats."
+      },
+      {
+        "kind": "said",
+        "zh": "“六排中间，我给你留着。”",
+        "en": "\"Row six, middle. I saved it for you.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "她第一次一个人看完了一场电影，回头跟你说了这件事。",
+        "en": "She watched a film alone for the first time, and told you about it."
+      }
     ]
   },
   {
@@ -600,6 +930,28 @@
         "period": 1,
         "location": "hospital",
         "condition": {}
+      }
+    ],
+    "player_notes": [
+      {
+        "kind": "said",
+        "zh": "“休息不是偷懒，是工作的一部分。”",
+        "en": "\"Rest isn't laziness. It's part of the work.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "她说话简练、动作快，却记得每个复查病人的名字。",
+        "en": "She's brisk and brief, yet remembers every returning patient's name."
+      },
+      {
+        "kind": "said",
+        "zh": "“结果正常，但你需要多睡觉。”",
+        "en": "\"Your results are normal, but you need more sleep.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "她开始在复诊单背面写一句“别熬夜”，像多管闲事的提醒。",
+        "en": "She started writing 'don't stay up late' on your slip, like a busybody's reminder."
       }
     ]
   },
@@ -642,6 +994,28 @@
         "period": 0,
         "location": "restaurant",
         "condition": {}
+      }
+    ],
+    "player_notes": [
+      {
+        "kind": "said",
+        "zh": "“菜可以慢一点，话不能少一句。”",
+        "en": "\"The food can be slow, but you can't skip a word.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "她嗓门大，心不坏，忙起来连自己吃饭都忘。",
+        "en": "She's loud and decent-hearted, and forgets her own meals when it's busy."
+      },
+      {
+        "kind": "said",
+        "zh": "“你手脚快了，别飘。”",
+        "en": "\"You're getting faster. Don't let it go to your head.\""
+      },
+      {
+        "kind": "impression",
+        "zh": "她开始让你替她看午市，自己去后厨吃两口饭。",
+        "en": "She started letting you watch the lunch rush while she grabs a few bites in back."
       }
     ]
   }

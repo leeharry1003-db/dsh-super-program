@@ -30,7 +30,7 @@ func near(actual: float, expected: float, tol: float, msg: String) -> void:
 		print("  FAIL: %s (expected %.4f, got %.4f)" % [msg, expected, float(actual)])
 
 func _init() -> void:
-	print("=== 城市交流物语 v0.1 无头测试 ===")
+	print("=== 城市交流物语 v0.3 无头测试 ===")
 	_test_content()
 	_test_judge()
 	_test_schedule()
@@ -40,6 +40,9 @@ func _init() -> void:
 	_test_endings()
 	_test_arrears_and_share()
 	_test_save_load()
+	_test_time_topics()
+	_test_affinity_contact_and_notes()
+	_test_shop_time()
 	_test_smoke_two_months()
 	print("=== 结果：%d 通过，%d 失败 ===" % [passed, failed])
 	if failed > 0:
@@ -50,13 +53,14 @@ func _init() -> void:
 # ------------------------------------------------------------ 内容
 func _test_content() -> void:
 	print("[1] 内容数据")
-	eq(ContentDB.locations().size(), 12, "12 个地点")
+	eq(ContentDB.locations().size(), 13, "13 个地点（含地图上的杂货商店）")
+	check(ContentDB.location("store").get("kind", "") == "shop", "杂货商店是城市地图上的商店地点")
 	eq(ContentDB.characters().size(), 17, "17 个人物")
 	eq(ContentDB.upgrades().size(), 15, "15 件升级")
 	eq(ContentDB.endings().size(), 20, "20 个结局")
 	var cards := ContentDB.cards()
-	check(cards.size() >= 45 and cards.size() <= 60, "场景卡 45–60 张（实际 %d）" % cards.size())
-	eq(ContentDB.dialogue_packs().size(), 100, "100 段对话包")
+	check(cards.size() == 54, "场景卡 54 张（含按时段区分的便利店/餐馆日常，实际 %d）" % cards.size())
+	check(ContentDB.dialogue_packs().size() == 152, "152 段对话包（含时段专属话题，实际 %d）" % ContentDB.dialogue_packs().size())
 	var by_venue := {}
 	for loc in ContentDB.locations():
 		by_venue[loc["id"]] = 0
@@ -81,7 +85,7 @@ func _test_content() -> void:
 		var n: int = int(by_venue.get(loc["id"], 0))
 		if loc["kind"] == "work":
 			check(n >= 2, "打工地点 %s 至少 2 张卡（实际 %d）" % [loc["name"], n])
-		else:
+		elif loc["kind"] != "shop":
 			check(n >= 1, "非打工地点 %s 至少 1 张卡（实际 %d）" % [loc["name"], n])
 	# 升级三态
 	var states := {}
@@ -97,13 +101,54 @@ func _test_content() -> void:
 		check(not eids.has(e["id"]), "结局 id 唯一：%s" % e["id"])
 		eids[e["id"]] = true
 		check(e.get("lines", []).size() >= 1 and e.get("quote", "") != "", "结局 %s 有文案" % e["id"])
-	# 对话包
+	# 对话包：完整 + 带时段
+	var venue_periods := {}
+	for loc in ContentDB.locations():
+		venue_periods[loc["id"]] = loc.get("periods", []).map(func(x): return int(x))
 	for p in ContentDB.dialogue_packs():
 		check(p["en"] != "" and p["zh"] != "" and p["speaker_name"] != "", "对话包 %s 完整" % p["id"])
-	# 人物六个字段大致齐全
+		var pp: Array = p.get("periods", [])
+		check(not pp.is_empty(), "对话包 %s 标注时段" % p["id"])
+		var all_open := true
+		for per in pp:
+			if not venue_periods[p["venue"]].has(int(per)):
+				all_open = false
+		check(all_open, "对话包 %s 时段属于地点营业时段" % p["id"])
+	# 每个营业地点的每个时段都有可用话题
+	for loc in ContentDB.locations():
+		if loc["kind"] == "shop":
+			continue
+		for per in loc["periods"]:
+			var cnt := 0
+			for p in ContentDB.dialogue_packs():
+				if p["venue"] == loc["id"] and p.get("periods", []).map(func(x): return int(x)).has(int(per)):
+					cnt += 1
+			check(cnt >= 3, "%s 在时段 %d 至少 3 个话题（实际 %d）" % [loc["name"], int(per), cnt])
+	# 人物：策划设定仍在数据中，但另有玩家视角记录；每人都要有 4 条玩家记录
 	for ch in ContentDB.characters():
 		for key in ["stance", "demand", "plan_b", "unrelated_deadline", "unchanging", "indep_goal"]:
 			check(str(ch.get(key, "")) != "", "人物 %s 字段 %s 存在" % [ch["id"], key])
+		var notes: Array = ch.get("player_notes", [])
+		eq(notes.size(), 4, "人物 %s 有 4 条玩家视角记录" % ch["id"])
+		for note in notes:
+			check(str(note.get("zh", "")) != "" and str(note.get("en", "")) != "", "人物 %s 记录双语完整" % ch["id"])
+			check(str(note.get("kind", "")) in ["said", "impression"], "人物 %s 记录类型为说过的话/印象" % ch["id"])
+	# 所有卡片里带好感奖励的人物都必须在该卡中实际接触（在场或说话）
+	var char_ids := {}
+	for ch in ContentDB.characters():
+		char_ids[ch["id"]] = true
+	for c in cards:
+		var contact := {}
+		for ch in c.get("requires_present", []):
+			if char_ids.has(str(ch)):
+				contact[str(ch)] = true
+		for b in c.get("beats", []):
+			if b.get("type", "") == "say" and char_ids.has(str(b.get("speaker", ""))):
+				contact[str(b.get("speaker", ""))] = true
+		for ch in c.get("reward", {}).get("affinity", {}).keys():
+			check(contact.has(str(ch)), "卡 %s 的好感奖励绑定到实际接触的人物 %s" % [c["id"], str(ch)])
+		if bool(c.get("repeatable", false)):
+			check(c.get("reward", {}).get("affinity", {}).is_empty(), "重复排班卡 %s 不直接加好感" % c["id"])
 
 # ------------------------------------------------------------ 判定
 func _test_judge() -> void:
@@ -750,6 +795,8 @@ func _test_save_load() -> void:
 	s.state["settings"]["mute"] = true
 	s.state["settings"]["language"] = "en"
 	s.state["pack_recent"] = ["pack_001", "pack_002"]
+	s.state["met"] = {"lin": true, "fang": true}
+	s.state["contacts"] = {"lin": 3, "fang": 2}
 	check(SaveSystem.save_slot(1, s.to_save()), "保存到槽位 1")
 	check(SaveSystem.slot_exists(1), "槽位 1 文件存在")
 	var info := SaveSystem.slot_info(1)
@@ -769,6 +816,15 @@ func _test_save_load() -> void:
 	eq(int(s2.state["settings"]["volume"]), 35, "读取后设置音量 35")
 	eq(str(s2.state["settings"]["language"]), "en", "读取后语言 en")
 	eq(s2.state["pack_recent"].size(), 2, "读取后对话包去重记录保留")
+	check(s2.is_met("lin") and s2.is_met("fang") and not s2.is_met("alan"), "读取后已遇见人物保留")
+	eq(s2.contacts_for("lin"), 3, "读取后接触次数保留")
+	# 旧档兼容：没有 met 字段时，按已完成的卡补记接触
+	var old_save := {"cash": 500, "played": {"cafe_m01": 2}}
+	var s_old := GameState.new()
+	s_old.from_save(old_save)
+	check(s_old.is_met("lin") and s_old.is_met("fang"), "旧档按已看过的卡补记遇见人物")
+	check(s_old.contacts_for("lin") >= 1 and s_old.contacts_for("chen") == 0, "旧档补记接触次数")
+	check(s_old.unlocked_notes("lin")[0].get("unlocked", false), "旧档补记后首条玩家记录解锁")
 	# 槽位独立
 	var s_other := GameState.new()
 	s_other.state["cash"] = 100
@@ -798,6 +854,184 @@ func _test_save_load() -> void:
 	eq(str(st.get("language", "")), "zh", "设置文件保存语言")
 	for slot in [1, 2, 3]:
 		SaveSystem.delete_slot(slot)
+
+# ------------------------------------------------------------ 时段话题
+func _test_time_topics() -> void:
+	print("[10] 话题按时段区分")
+	var s := GameState.new()
+	s.state["day"] = 2
+	s.state["period"] = 0
+	s.state["energy"] = 100
+	var morning_ids := s.get_available_cards("convenience").map(func(c): return c["id"])
+	check(morning_ids.has("conv_repeat"), "便利店上午有早班日常")
+	check(not morning_ids.has("conv_repeat_noon") and not morning_ids.has("conv_repeat_night"), "便利店上午不出现下午/夜班日常")
+	check(not morning_ids.has("conv_m01"), "便利店“夜班面试”不会在上午出现")
+	s.state["period"] = 1
+	var afternoon_ids := s.get_available_cards("convenience").map(func(c): return c["id"])
+	check(afternoon_ids.has("conv_repeat_noon"), "便利店下午有下午班日常")
+	check(not afternoon_ids.has("conv_repeat") and not afternoon_ids.has("conv_m01"), "便利店下午不出现早班/夜班专属话题")
+	s.state["period"] = 2
+	var night_ids := s.get_available_cards("convenience").map(func(c): return c["id"])
+	check(night_ids.has("conv_repeat_night") and night_ids.has("conv_m01"), "便利店晚上有夜班日常与夜班剧情")
+	# 咖啡店上午/下午
+	var cs := GameState.new()
+	cs.state["day"] = 1
+	cs.state["period"] = 0
+	check(cs.get_available_cards("cafe").any(func(c): return c["id"] == "cafe_m01"), "咖啡店上午可触发第一杯拿铁")
+	cs.state["period"] = 1
+	check(not cs.get_available_cards("cafe").any(func(c): return c["id"] == "cafe_m01"), "咖啡店下午不触发早高峰首单")
+	check(cs.get_available_cards("cafe").any(func(c): return c["id"] == "cafe_repeat"), "咖啡店下午仍有普通班次")
+	# 抽取对话包时严格遵守时段
+	var ps := GameState.new()
+	ps.state["day"] = 15
+	ps.state["period"] = 1
+	var afternoon_only_seen := false
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 12345
+	seed(12345)
+	for i in range(120):
+		ps.state["pack_recent"] = []
+		var pack := ps.pick_dialogue_pack("convenience")
+		if i == 0:
+			check(not pack.is_empty(), "下午抽到便利店对话包")
+		if not pack.is_empty():
+			var pp: Array = pack.get("periods", [])
+			var ppi: Array = pp.map(func(x): return int(x))
+			if not ppi.is_empty() and not ppi.has(1):
+				check(false, "下午抽到非下午话题 %s %s" % [pack["id"], str(ppi)])
+			if ppi == [1]:
+				afternoon_only_seen = true
+			if str(pack.get("en", "")).contains("Morning!"):
+				check(false, "下午不应抽到 Morning 话题")
+	check(afternoon_only_seen, "下午能抽到下午专属话题")
+	# 具体数据指认
+	eq(ContentDB.dialogue_packs().filter(func(p): return p["id"] == "pack_002")[0]["periods"].map(func(x): return int(x)), [0], "“Morning!” 话题只属于上午")
+	eq(ContentDB.dialogue_packs().filter(func(p): return p["id"] == "pack_018")[0]["periods"].map(func(x): return int(x)), [2], "“Evening.” 话题只属于晚上")
+
+# ------------------------------------------------------------ 好感接触绑定 / 玩家记录
+func _test_affinity_contact_and_notes() -> void:
+	print("[11] 好感绑定接触与玩家记录解锁")
+	var s := GameState.new()
+	s.state["day"] = 1
+	s.state["period"] = 0
+	s.state["energy"] = 100
+	# 未遇见：记录全是问号、好感可见
+	check(not s.is_met("lin") and not s.is_met("xiaotang"), "开局没有遇见过任何人")
+	check(s.contacts_for("lin") == 0, "开局接触次数为 0")
+	var lin_notes := s.unlocked_notes("lin")
+	eq(lin_notes.size(), 4, "林的玩家记录有 4 条")
+	check(not bool(lin_notes[0].get("unlocked", true)), "未遇见时第一条记录也是锁住的")
+	# 开始首单：遇见林/方姐，接触 +1
+	var br := s.begin_card("cafe_m01")
+	check(br.get("ok", false), "开始首单成功")
+	check(s.is_met("lin") and s.is_met("fang"), "开始场景即遇见在场的林/方姐")
+	eq(s.contacts_for("lin"), 1, "首单接触林 1 次")
+	var lin_after_begin := s.unlocked_notes("lin")
+	check(bool(lin_after_begin[0].get("unlocked", false)), "首次接触后林的第一条记录解锁")
+	check(not bool(lin_after_begin[1].get("unlocked", true)), "首次接触只解锁一条记录")
+	var lin_before := int(s.state["affinity"]["lin"])
+	var fang_before := int(s.state["affinity"]["fang"])
+	var gains := s.complete_card("cafe_m01")
+	check(int(s.state["affinity"]["lin"]) == lin_before + 3, "首单里与林接触 → 林好感 +3")
+	check(int(s.state["affinity"]["fang"]) == fang_before + 3, "首单里与方姐接触 → 方姐好感 +3")
+	check(int(gains["affinity"].get("lin", 0)) == 3 and int(gains["affinity"].get("fang", 0)) == 3, "结算列出接触人物的好感变化")
+	eq(s.contacts_for("lin"), 1, "完成同一场景不会重复计接触次数")
+	# 重复打工（林不在场）不加林好感
+	s.state["period"] = 1
+	s.state["energy"] = 100
+	var lin_before_repeat := int(s.state["affinity"]["lin"])
+	var rep := s.begin_card("cafe_repeat")
+	check(rep.get("ok", false), "下午开始咖啡店日常")
+	var rep_gains := s.complete_card("cafe_repeat")
+	eq(int(s.state["affinity"]["lin"]), lin_before_repeat, "咖啡店日常没有与林接触 → 林好感不增加")
+	check(rep_gains["affinity"].is_empty(), "重复排班没有任何好感收益")
+	# 便利店下午班：王姐不在场时不应加王姐好感
+	var w := GameState.new()
+	w.state["day"] = 2
+	w.state["period"] = 1
+	w.state["energy"] = 100
+	w.state["owned"]["bus_card"] = {"active": true, "state": "rent", "expires_month": 0}
+	var wang_before := int(w.state["affinity"]["wang"])
+	var wr := w.begin_card("conv_repeat_noon")
+	check(wr.get("ok", false), "便利店下午班可开始")
+	var w_gains := w.complete_card("conv_repeat_noon")
+	eq(int(w.state["affinity"]["wang"]), wang_before, "下午班没碰到王姐 → 王姐好感不增加")
+	check(w_gains["affinity"].is_empty(), "下午班没有好感收益")
+	# 陈先生燕麦奶：陈先生在场，只有陈先生加好感（林不在本场景）
+	var c := GameState.new()
+	c.state["day"] = 2
+	c.state["period"] = 0
+	c.state["energy"] = 100
+	c.state["affinity"]["chen"] = 5
+	c.state["flags"]["cafe_intro_done"] = true
+	var lin_c_before := int(c.state["affinity"]["lin"])
+	var cg := c.complete_card("cafe_m02")
+	check(int(cg["affinity"].get("chen", 0)) == 6, "陈先生在场场景 → 陈先生好感 +6")
+	check(not cg["affinity"].has("lin"), "陈先生场景里林不在场 → 林好感不变")
+	eq(int(c.state["affinity"]["lin"]), lin_c_before, "林好感保持原值")
+	# 选择好感也要求接触
+	var p := GameState.new()
+	p.state["day"] = 14
+	p.state["period"] = 1
+	p.state["affinity"]["lin"] = 50
+	var lin_p_before := int(p.state["affinity"]["lin"])
+	var opt := p.apply_choice("park_a03", 0)
+	check(not opt.is_empty(), "林的车票选择可用")
+	check(int(p.state["affinity"]["lin"]) > lin_p_before, "与林接触的选择事件 → 林好感增加")
+	# 逐条解锁：多次接触解锁后续记录
+	var m := GameState.new()
+	m.state["affinity"]["lin"] = 100
+	for i in range(3):
+		m.state["met"]["lin"] = true
+		m.state["contacts"]["lin"] = i
+		check(m.unlocked_notes("lin").filter(func(n): return bool(n.get("unlocked", false))).size() == i, "接触 %d 次解锁 %d 条记录" % [i, i])
+	m.state["contacts"]["lin"] = 4
+	eq(m.unlocked_notes("lin").filter(func(n): return bool(n.get("unlocked", false))).size(), 4, "接触满 4 次解锁全部记录")
+	# 未遇见但好感存在时，仍然只显示问号记录
+	var u := GameState.new()
+	u.state["affinity"]["alan"] = 60
+	check(not u.is_met("alan"), "只设置好感不算遇见")
+	check(u.unlocked_notes("alan").filter(func(n): return bool(n.get("unlocked", false))).is_empty(), "只设置好感不解锁玩家记录")
+
+# ------------------------------------------------------------ 商店占时段
+func _test_shop_time() -> void:
+	print("[12] 商店在地图地点并占用时段")
+	var s := GameState.new()
+	s.state["cash"] = 5000
+	s.state["period"] = 0
+	check(bool(s.get_venue_access("store").get("ok", false)), "开局通勤半径内可达杂货商店")
+	check(s.can_buy("bus_card").get("ok", false), "可购买公交月卡")
+	var res := s.purchase_with_time("bus_card")
+	check(res.get("ok", false), "带时段消耗的购买成功")
+	eq(int(s.state["period"]), 1, "购买占用 1 个时段（上午→下午）")
+	check(s.is_upgrade_active("bus_card"), "购买后公交月卡生效")
+	eq(int(s.state["cash"]), 5000 - 30, "购买仍按原价扣款")
+	check(s.state["daily"]["effects"].any(func(x): return str(x).contains("占用 1 个时段")), "日结记录商店占用时段")
+	# 最后一个时段购买后进入日结时段
+	var s_last := GameState.new()
+	s_last.state["cash"] = 5000
+	s_last.state["period"] = 2
+	var last_buy := s_last.purchase_with_time("shoes")
+	check(last_buy.get("ok", false), "晚上仍可购买")
+	eq(int(s_last.state["period"]), 3, "晚上购买后时段用完")
+	var late := s_last.purchase_with_time("notepad")
+	check(not late.get("ok", false), "三个时段用完后不能购物")
+	eq(int(s_last.state["period"]), 3, "失败购买不改变已用完的时段")
+	# 纯 buy_upgrade 不改时段（其余单元逻辑与测试兼容）
+	var s2 := GameState.new()
+	s2.state["cash"] = 5000
+	s2.state["period"] = 0
+	check(s2.buy_upgrade("shoes").get("ok", false), "普通 buy_upgrade 仍可用")
+	eq(int(s2.state["period"]), 0, "普通 buy_upgrade 不自行推进时段")
+	# 商店是地图地点：没有场景卡，但有营业时段
+	check(ContentDB.cards_for_venue("store").is_empty(), "杂货商店不靠场景卡触发")
+	check(s.get_available_cards("store").is_empty(), "杂货商店没有可触发场景")
+	s.state["period"] = 2
+	check(bool(s.get_venue_access("store").get("ok", false)), "晚上仍可进杂货商店")
+	s.state["cash"] = 10
+	var poor := s.purchase_with_time("bus_card")
+	check(not poor.get("ok", false), "现金不足时购买失败")
+	eq(int(s.state["period"]), 2, "购买失败不消耗时段")
 
 # ------------------------------------------------------------ 完整两月 smoke
 func _play_smoke_month(s: GameState, venue: String, difficulty: String) -> Dictionary:
@@ -877,7 +1111,7 @@ func _play_smoke_month(s: GameState, venue: String, difficulty: String) -> Dicti
 	return {"paid": false, "ending": {}, "orders": orders, "error": "guard timeout"}
 
 func _test_smoke_two_months() -> void:
-	print("[10] 两月完整流程 smoke test")
+	print("[13] 两月完整流程 smoke test")
 	var s := GameState.new()
 	s.state["difficulty"] = "read"
 	# 第 1 天买公交月卡（¥30），去便利店打工（3 个时段都能排班）

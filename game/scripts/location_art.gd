@@ -86,6 +86,7 @@ func _draw() -> void:
 		"home": _draw_home(w, h, is_night)
 		"cafe": _draw_cafe(w, h, is_night)
 		"market": _draw_market(w, h, is_night)
+		"store": _draw_store(w, h, is_night)
 		"park": _draw_park(w, h, is_night)
 		"community": _draw_community(w, h, is_night)
 		"convenience": _draw_convenience(w, h, is_night)
@@ -219,6 +220,35 @@ func _draw_market(w: float, h: float, night: bool) -> void:
 	# 鱼摊水波
 	_arc(w * 0.77, h * 0.52, 34, 3.2, 5.8, Color(93, 143, 156), 2.4)
 	_arc(w * 0.77, h * 0.53, 20, 3.2, 5.8, Color(93, 143, 156), 2.0)
+
+func _draw_store(w: float, h: float, night: bool) -> void:
+	# 杂货商店：条纹雨棚 + 货架 + 柜台
+	_r(w * 0.08, h * 0.16, w * 0.84, h * 0.62, Color("#f1e2c7"), true)
+	_r(w * 0.08, h * 0.16, w * 0.84, h * 0.62, INK, false, 3.0)
+	for i in range(7):
+		_r(w * 0.08 + i * w * 0.12, h * 0.11, w * 0.12, h * 0.07, Color("#c9a24a") if i % 2 == 0 else Color("#f3e2c8"), true)
+	_r(w * 0.08, h * 0.11, w * 0.84, h * 0.07, INK, false, 2.6)
+	# 橱窗与货架
+	for row in range(3):
+		var sy := h * 0.26 + row * h * 0.13
+		_l(w * 0.14, sy + h * 0.09, w * 0.56, sy + h * 0.09, INK, 2.4)
+		for i in range(8):
+			var col: Color = [Color("#c8553d"), Color("#d9a441"), Color("#6f8f6a"), Color("#7d8fc4"), Color("#e08b4f"), Color("#b94b45")][(row + i) % 6]
+			_r(w * 0.16 + i * w * 0.05, sy + h * 0.03, w * 0.034, h * 0.06, col, true)
+	# 柜台与收银机
+	_r(w * 0.62, h * 0.40, w * 0.24, h * 0.34, Color("#8a6a4c"), true)
+	_r(w * 0.62, h * 0.40, w * 0.24, h * 0.34, INK, false, 2.8)
+	_r(w * 0.67, h * 0.34, w * 0.14, h * 0.10, Color("#4b4744"), true)
+	_r(w * 0.70, h * 0.37, w * 0.08, h * 0.035, Color("#f4d58a"), true)
+	# 门与门铃
+	_r(w * 0.64, h * 0.52, w * 0.18, h * 0.22, Color("#d7c4a6"), true)
+	_r(w * 0.64, h * 0.52, w * 0.18, h * 0.22, INK, false, 2.4)
+	_c(w * 0.79, h * 0.64, 5.0, INK)
+	# 吊灯
+	for i in range(3):
+		_r(w * 0.22 + i * w * 0.22, h * 0.20, w * 0.12, 5, Color("#fff2c6"), true)
+	if night:
+		_c(w * 0.78, h * 0.50, 12.0, Color(255, 220, 140, 0.18))
 
 func _draw_park(w: float, h: float, night: bool) -> void:
 	# 远处的树/山丘
