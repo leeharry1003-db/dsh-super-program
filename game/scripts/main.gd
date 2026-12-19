@@ -1002,15 +1002,23 @@ func show_map() -> void:
 		access_map[lid] = state.get_venue_access(lid)
 		present_map[lid] = state.get_present_characters(lid)
 		avail_map[lid] = state.get_available_cards(lid).size()
+	# 纸质地图卡片：浅色圆角纸边 + 投影，内部为等距城市插画地图
+	var map_panel := Panel.new()
+	map_panel.position = Vector2(12, 72)
+	map_panel.size = Vector2(700, 632)
+	map_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	map_panel.add_theme_stylebox_override("panel", UiKit.stylebox(Color("#f3e8d5"), UiKit.rgba("#a98752", 0.7), 12, 2, 0, true))
+	content.add_child(map_panel)
 	var map_view := StageMapView.new()
-	map_view.position = Vector2(12, 72)
-	map_view.size = Vector2(700, 632)
+	map_view.position = Vector2(4, 4)
+	map_view.size = Vector2(692, 624)
+	map_view.clip_contents = true
 	map_view.set_map_data(ContentDB.locations(), access_map, present_map, avail_map, float(eff["radius_km"]), Loc.lang)
-	content.add_child(map_view)
+	map_panel.add_child(map_view)
 	map_view_ref = map_view
 	for loc in ContentDB.locations():
 		map_view.add_child(_make_map_hotspot(loc, access_map[str(loc["id"])], map_view))
-	var detail := UiKit.vn_panel(Color(0.078, 0.063, 0.051, 0.78), UiKit.rgba("#d9a441", 0.28), 10, 16, true)
+	var detail := UiKit.vn_panel(Color(0.953, 0.910, 0.839, 0.98), UiKit.rgba("#a98752", 0.6), 12, 18, true)
 	detail.position = Vector2(724, 72)
 	detail.size = Vector2(352, 632)
 	content.add_child(detail)
@@ -1060,28 +1068,28 @@ func _update_map_detail(loc_id: String) -> void:
 		return
 	var access := state.get_venue_access(loc_id)
 	var name_txt := str(loc.get("name", loc_id)) if Loc.lang == "zh" else str(loc.get("name_en", loc.get("name", loc_id)))
-	map_detail_box.add_child(UiKit.vn_label(name_txt, 30, Color("#fff6e3"), true, HORIZONTAL_ALIGNMENT_LEFT, true))
-	map_detail_box.add_child(UiKit.vn_label("%.1f km · %s" % [float(loc.get("distance", 0.0)), _kind_label(str(loc.get("kind", "")))], 14, _kind_color(str(loc.get("kind", ""))).lightened(0.2), false, HORIZONTAL_ALIGNMENT_LEFT, false))
-	map_detail_box.add_child(UiKit.hsep(UiKit.rgba("#f4ead9", 0.12)))
+	map_detail_box.add_child(UiKit.vn_label(name_txt, 30, UiKit.INK, true, HORIZONTAL_ALIGNMENT_LEFT, true))
+	map_detail_box.add_child(UiKit.vn_label("%.1f km · %s" % [float(loc.get("distance", 0.0)), _kind_label(str(loc.get("kind", "")))], 14, _kind_color(str(loc.get("kind", ""))).darkened(0.22), false, HORIZONTAL_ALIGNMENT_LEFT, false))
+	map_detail_box.add_child(UiKit.hsep(UiKit.rgba("#2b2420", 0.14)))
 	var present: Array = state.get_present_characters(loc_id)
 	if present.is_empty():
-		map_detail_box.add_child(UiKit.vn_label("现在没有熟人在场" if Loc.lang == "zh" else "No one you know here now", 14, Color(0.957, 0.918, 0.851, 0.55), false, HORIZONTAL_ALIGNMENT_LEFT, true))
+		map_detail_box.add_child(UiKit.vn_label("现在没有熟人在场" if Loc.lang == "zh" else "No one you know here now", 14, Color(0.30, 0.25, 0.20, 0.62), false, HORIZONTAL_ALIGNMENT_LEFT, true))
 	else:
-		map_detail_box.add_child(UiKit.vn_label(Loc.t("present_here") + " · " + _names_join(present), 15, Color("#d9c9b4"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
+		map_detail_box.add_child(UiKit.vn_label(Loc.t("present_here") + " · " + _names_join(present), 15, Color("#4a3f35"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
 	if bool(access.get("ok", false)):
 		if str(loc.get("kind", "")) == "shop":
-			map_detail_box.add_child(UiKit.vn_label("购买道具与装备 · 每次购买占用 1 个时段" if Loc.lang == "zh" else "Upgrades and gear · each purchase costs one time slot", 14, UiKit.GOLD, false, HORIZONTAL_ALIGNMENT_LEFT, true))
+			map_detail_box.add_child(UiKit.vn_label("购买道具与装备 · 每次购买占用 1 个时段" if Loc.lang == "zh" else "Upgrades and gear · each purchase costs one time slot", 14, UiKit.GOLD_DARK, false, HORIZONTAL_ALIGNMENT_LEFT, true))
 		else:
 			var cards := state.get_available_cards(loc_id)
 			var avail_txt := ("可触发 %d 张场景" % cards.size()) if Loc.lang == "zh" else ("%d scene(s) available" % cards.size())
 			if cards.is_empty():
 				avail_txt = Loc.t("no_cards")
-			map_detail_box.add_child(UiKit.vn_label(avail_txt, 14, UiKit.GOLD, false, HORIZONTAL_ALIGNMENT_LEFT, true))
+			map_detail_box.add_child(UiKit.vn_label(avail_txt, 14, UiKit.GOLD_DARK, false, HORIZONTAL_ALIGNMENT_LEFT, true))
 		map_detail_box.add_child(_make_map_enter_button(loc_id, access, name_txt))
 	else:
-		map_detail_box.add_child(UiKit.vn_label(str(access.get("reason", "")), 14, Color("#f0b6a6"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
+		map_detail_box.add_child(UiKit.vn_label(str(access.get("reason", "")), 14, Color("#a24a32"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
 	map_detail_box.add_child(UiKit.spacer())
-	map_detail_box.add_child(UiKit.vn_label("悬浮建筑查看信息，点击进入" if Loc.lang == "zh" else "Hover a building for details, click to enter", 12, Color(0.957, 0.918, 0.851, 0.4), false, HORIZONTAL_ALIGNMENT_LEFT, false))
+	map_detail_box.add_child(UiKit.vn_label("悬浮建筑查看信息，点击进入" if Loc.lang == "zh" else "Hover a building for details, click to enter", 12, Color(0.30, 0.25, 0.20, 0.55), false, HORIZONTAL_ALIGNMENT_LEFT, false))
 
 func _make_map_enter_button(loc_id: String, access: Dictionary, name_txt: String) -> Button:
 	var enter := UiKit.vn_button(Loc.t("enter") + " · " + name_txt, true, 0, 44, 17)
