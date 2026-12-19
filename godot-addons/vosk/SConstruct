@@ -1,0 +1,49 @@
+#!/usr/bin/env python
+"""Build the Vosk GDExtension for Godot 4.3.
+
+Prerequisites (see scripts/fetch_deps.ps1):
+  third_party/godot-cpp/           godot-cpp 4.3 branch
+  third_party/vosk/include/        vosk_api.h (v0.3.45)
+  third_party/vosk/win64/          libvosk.lib + runtime DLLs
+  third_party/vosk/android/arm64-v8a/libvosk.so
+
+Build examples (run from a shell where the compiler toolchain is available):
+  scons platform=windows target=template_release arch=x86_64
+  scons platform=android target=template_release arch=arm64 ANDROID_HOME=D:/DB-tools/android-sdk ndk_version=23.2.8568313
+"""
+
+import os
+
+env = SConscript("third_party/godot-cpp/SConstruct")
+
+env.Append(CPPPATH=["src/", "third_party/vosk/include/"])
+
+platform = env["platform"]
+arch = env["arch"]
+suffix = env["SHLIBSUFFIX"]
+
+# Keep object files out of src/ (Godot's editor treats stray *.obj files as
+# Wavefront 3D models). build/ is hidden from Godot by build/.gdignore.
+object_dir = "build/%s_%s" % (platform, arch)
+VariantDir(object_dir, "src", duplicate=False)
+sources = Glob(object_dir + "/*.cpp")
+
+if platform == "windows":
+    if arch != "x86_64":
+        raise ValueError("Only windows/x86_64 is configured (got windows/%s)." % arch)
+    env.Append(LIBPATH=["third_party/vosk/win64"])
+    # Import library shipped as libvosk.lib in vosk-win64-0.3.45.zip.
+    env.Append(LIBS=["libvosk"])
+    output_path = "bin/libvosk_gdextension.windows.x86_64" + suffix
+elif platform == "android":
+    if arch != "arm64":
+        raise ValueError("Only android/arm64 is configured (got android/%s)." % arch)
+    env.Append(LIBPATH=["third_party/vosk/android/arm64-v8a"])
+    # Links against libvosk.so (DT_NEEDED = libvosk.so).
+    env.Append(LIBS=["vosk"])
+    output_path = "bin/libvosk_gdextension.android.arm64" + suffix
+else:
+    raise ValueError("Unsupported platform: %s (supported: windows/x86_64, android/arm64)." % platform)
+
+library = env.SharedLibrary(output_path, source=sources)
+Default(library)
