@@ -197,10 +197,10 @@ func _setup_mic() -> bool:
 	_mic_ready = true
 	return true
 
-func start_hold() -> bool:
+func start_hold(max_sec: float = -1.0) -> bool:
 	if not is_available() or _recording:
 		return false
-	capture.begin()
+	capture.begin(max_sec)
 	_recording = true
 	recording_started.emit()
 	return true

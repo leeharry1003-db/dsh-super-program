@@ -1,13 +1,17 @@
 class_name VoiceCapture
 extends RefCounted
 ## 按住说话的 16kHz 单声道 s16le PCM 缓冲：
-## 0.5s 预录环形缓冲（按下即说也能录到句首）、松开结束、静音 1.5s 自动停、最长 8s。
+## 0.5s 预录环形缓冲（按下即说也能录到句首）、松开结束、静音 2.5s 自动停；
+## 最长录音按句子长度自适应（12s 起，最长 24s），避免长句还没说完就被截断。
 
 const SAMPLE_RATE := 16000
 const BYTES_PER_SEC := 32000
 const PREROLL_SEC := 0.5
-const SILENCE_SEC := 1.5
-const MAX_SEC := 8.0
+const SILENCE_SEC := 2.5
+const MAX_SEC := 12.0
+const MAX_SEC_CAP := 24.0
+const BASE_SEC := 10.0
+const SEC_PER_WORD := 1.0
 const SILENCE_RMS := 0.012
 const WINDOW_BYTES := 640  # 20ms @ 16k mono s16le
 
@@ -16,6 +20,7 @@ var _rec := PackedByteArray()
 var _recording := false
 var _silence_sec := 0.0
 var _analysis_leftover := PackedByteArray()
+var _max_sec := MAX_SEC
 
 func is_recording() -> bool:
 	return _recording
@@ -26,11 +31,24 @@ func elapsed() -> float:
 func silence_seconds() -> float:
 	return _silence_sec
 
-func begin() -> void:
+## 按目标句子词数为录音留足时间：基础 10s + 每词 1s，限制在 12–24s。
+static func max_seconds_for_text(text: String) -> float:
+	var words := 0
+	for tok in text.split(" ", false):
+		if tok.strip_edges() != "":
+			words += 1
+	var sec := BASE_SEC + float(words) * SEC_PER_WORD
+	return clampf(sec, MAX_SEC, MAX_SEC_CAP)
+
+func max_seconds() -> float:
+	return _max_sec
+
+func begin(max_sec: float = -1.0) -> void:
 	_rec = _ring.duplicate()
 	_recording = true
 	_silence_sec = 0.0
 	_analysis_leftover = PackedByteArray()
+	_max_sec = MAX_SEC if max_sec <= 0.0 else clampf(max_sec, 4.0, MAX_SEC_CAP)
 
 func release() -> String:
 	if not _recording:
@@ -52,7 +70,7 @@ func feed(pcm: PackedByteArray) -> String:
 	if not _recording:
 		return ""
 	_rec.append_array(bytes)
-	var limit := int(MAX_SEC * float(BYTES_PER_SEC))
+	var limit := int(_max_sec * float(BYTES_PER_SEC))
 	var reason := ""
 	if _rec.size() > limit:
 		_rec = _rec.slice(0, limit)
@@ -74,6 +92,7 @@ func reset_recording() -> void:
 	_recording = false
 	_silence_sec = 0.0
 	_analysis_leftover = PackedByteArray()
+	_max_sec = MAX_SEC
 
 func _trim_ring() -> void:
 	var max_bytes := int(PREROLL_SEC * float(BYTES_PER_SEC))

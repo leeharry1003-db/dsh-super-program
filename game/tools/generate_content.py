@@ -19,7 +19,7 @@ def dump(name, obj):
 
 # ---------------------------------------------------------------- config
 CONFIG = {
-    "version": "0.1.0",
+    "version": "0.3.0",
     "title": "这座城市的时薪",
     "title_en": "The Hourly Wage of This City",
     "subtitle": "城市交流物语",
@@ -95,6 +95,10 @@ LOCATIONS = [
      "base_price": 0, "periods": [0, 1], "accent": "#8fa36b",
      "desc": "收摊前的降价、鱼摊的水声、周叔挑菜的背影。",
      "desc_en": "Markdowns before closing, the fish stall, and Mr. Zhou picking vegetables."},
+    {"id": "store", "name": "杂货商店", "name_en": "General Store", "district": "老城", "distance": 1.5, "kind": "shop",
+     "base_price": 0, "periods": [0, 1, 2], "accent": "#c9a24a",
+     "desc": "锅碗、工鞋、月卡和课程都在这条街上。每次采购要占掉一个时段。",
+     "desc_en": "Pots, work shoes, transit passes and courses line this street. Every purchase costs one time slot."},
     {"id": "park", "name": "公园", "name_en": "Park", "district": "老城", "distance": 2, "kind": "story",
      "base_price": 0, "periods": [0, 1], "accent": "#6f9a78",
      "desc": "长椅、树影、周末的狗。城市在这里慢半拍。",
@@ -847,7 +851,7 @@ work_card("cafe_m01", "cafe", "第一杯拿铁", "The First Latte",
         ("fang", "Don't just stand there. Take the next order.", "别站着，接下一单。", "Would you like it hot or iced today?", "您今天要热的还是冰的？"),
         ("customer", "I'll take a latte to go, please.", "我要一杯拿铁带走。", "Here is your latte, please enjoy.", "您的拿铁好了，请慢用。"),
     ],
-    pool_ids=["c01", "c03", "c18"], priority=100, min_day=1, min_month=1,
+    pool_ids=["c01", "c03", "c18"], priority=100, min_day=1, min_month=1, periods=[0],
     requires_present=["lin", "fang"], tick="greeting",
     reward={"affinity": {"lin": 3, "fang": 3}, "flags": ["cafe_intro_done"]})
 
@@ -859,9 +863,9 @@ work_card("cafe_m02", "cafe", "燕麦奶常客", "The Oat Milk Regular",
         ("chen", "Your latte is a little too sweet for me.", "你的拿铁对我来说有点太甜了。", "Would you like me to make it less sweet?", "需要我做得不那么甜吗？"),
         ("chen", "I'll sit by the window and write for a while.", "我坐窗边写一会儿。", "I'll bring it to your table.", "我给您端到桌上。"),
     ],
-    pool_ids=["c01", "c11", "c14"], priority=90, min_day=2, min_month=1,
+    pool_ids=["c01", "c11", "c14"], priority=90, min_day=2, min_month=1, periods=[0],
     requires_flags=["cafe_intro_done"], requires_present=["chen"], tick="boundary",
-    reward={"affinity": {"chen": 6, "lin": 1}, "flags": ["cafe_chen_oat"]})
+    reward={"affinity": {"chen": 6}, "flags": ["cafe_chen_oat"]})
 
 work_card("cafe_m03", "cafe", "机器坏了", "The Machine Is Down",
     "浓缩咖啡机在排队最长的时候停了。方姐让你先稳住客人。",
@@ -871,7 +875,7 @@ work_card("cafe_m03", "cafe", "机器坏了", "The Machine Is Down",
         ("fang", "We can't lose the customers in line.", "不能让排队的客人走掉。", "We can make you a cold brew instead.", "我们可以给您换成冷萃。"),
         ("customer", "I'm in a hurry. How long will it take?", "我赶时间，要等多久？", "I'll fix it as fast as I can.", "我会尽快修好。"),
     ],
-    pool_ids=["c05", "c09", "c10"], priority=80, min_day=5, min_month=1,
+    pool_ids=["c05", "c09", "c10"], priority=80, min_day=5, min_month=1, periods=[0],
     requires_flags=["cafe_intro_done"], requires_present=["fang", "lin"], tick="advocate",
     reward={"affinity": {"fang": 5, "lin": 2}, "flags": ["cafe_machine_broken"]})
 
@@ -883,7 +887,7 @@ work_card("cafe_m04", "cafe", "店长的排班", "The Manager's Rota",
         ("fang", "I need someone reliable for Friday night.", "周五晚上我需要个靠谱的人。", "Could I have Friday evening off?", "周五晚上我可以请个假吗？"),
         ("lin", "She never says that to new people.", "她从来不对新人这么说。", "I can work the morning shift tomorrow.", "我明天可以上早班。"),
     ],
-    pool_ids=["c13", "c16", "c19"], priority=70, min_day=8, min_month=1,
+    pool_ids=["c13", "c16", "c19"], priority=70, min_day=8, min_month=1, periods=[1],
     requires_flags=["cafe_machine_broken"], requires_present=["fang", "lin"], tick="debt",
     reward={"affinity": {"fang": 7, "lin": 2}, "flags": ["cafe_shift_trust"]})
 
@@ -895,10 +899,10 @@ work_card("cafe_m05", "cafe", "陈先生的稿子", "Mr. Chen's Draft",
         ("chen", "You don't have to be nice. Just tell me the truth.", "你不用客气，跟我说实话。", "I'll tell you what I really think.", "我会告诉你我的真实想法。"),
         ("chen", "Maybe I should stop writing after this.", "也许写完这次我就不写了。", "You don't have to stop if you still care about it.", "如果你还在意，就不一定要停。"),
     ],
-    pool_ids=["c12", "c15", "c17"], priority=65, min_day=10, min_month=1,
+    pool_ids=["c12", "c15", "c17"], priority=65, min_day=10, min_month=1, periods=[0, 1],
     requires_flags=["cafe_chen_oat"], requires_present=["chen"], requires_affinity={"chen": 10},
     tick="secret",
-    reward={"affinity": {"chen": 8, "lin": 1}, "flags": ["cafe_chen_draft"]})
+    reward={"affinity": {"chen": 8}, "flags": ["cafe_chen_draft"]})
 
 work_card("cafe_m06", "cafe", "两个人撑店", "Two People, One Shop",
     "打烊后，方姐把账本推到你面前。她第一次用了“我们”。",
@@ -908,7 +912,7 @@ work_card("cafe_m06", "cafe", "两个人撑店", "Two People, One Shop",
         ("fang", "I don't know if the numbers still work.", "我不知道账还算不算得过来。", "Let's look at the numbers together.", "我们一起看看账吧。"),
         ("fang", "People leave this city all the time.", "这座城市里总有人离开。", "I'm not going anywhere this month.", "这个月我哪儿也不去。"),
     ],
-    pool_ids=["c06", "c14", "c20"], priority=60, min_day=14, min_month=1,
+    pool_ids=["c06", "c14", "c20"], priority=60, min_day=14, min_month=1, periods=[1],
     requires_flags=["cafe_shift_trust"], requires_present=["fang"], requires_affinity={"fang": 35},
     tick="initiate",
     reward={"affinity": {"fang": 10}, "flags": ["cafe_share_talk"]},
@@ -925,21 +929,20 @@ work_card("cafe_m2_01", "cafe", "第二个月的账本", "The Second Month's Led
         ("fang", "The supplier raised his price again.", "供货商又涨价了。", "Can we change the menu to cut costs?", "我们能改菜单来省成本吗？"),
         ("fang", "If we make it through this month, we keep the shop.", "这个月撑过去，店就还在。", "I'll take the morning shift and help with the orders.", "我上早班，也帮忙订货。"),
     ],
-    pool_ids=["c13", "c16", "c20"], priority=95, min_day=3, min_month=2,
+    pool_ids=["c13", "c16", "c20"], priority=95, min_day=3, min_month=2, periods=[0, 1],
     requires_present=["fang"], tick="debt",
     reward={"affinity": {"fang": 4}, "flags": ["m2_cafe_ledger"]})
 
-work_card("cafe_repeat", "cafe", "早班日常", "Morning Shift",
-    "咖啡店的普通早班：擦柜台、点单、找零、送客。",
-    "An ordinary morning at the cafe: wipe, take orders, make change, say goodbye.",
+work_card("cafe_repeat", "cafe", "咖啡店日常", "Cafe Shift",
+    "咖啡店的普通班次：擦柜台、点单、找零、送客。",
+    "An ordinary shift at the cafe: wipe, take orders, make change, say goodbye.",
     new_specs=[
-        ("customer", "Morning! It's cold outside today.", "早上好！今天外面真冷。", "Welcome back! The usual for you?", "欢迎回来！还是老样子吗？"),
+        ("customer", "Hi, can I get a latte to go?", "你好，一杯拿铁带走。", "Here is your latte, please enjoy.", "您的拿铁好了，请慢用。"),
         ("customer", "Could you clean this table?", "能擦一下这张桌子吗？", "I'll wipe the table right away.", "我马上把桌子擦干净。"),
-        ("customer", "Thanks for opening so early.", "谢谢你们这么早开门。", "Thanks for coming in this morning.", "谢谢您这么早来。"),
+        ("customer", "I'd like something cold today.", "今天我想喝点冰的。", "Would you like it hot or iced?", "您要热的还是冰的？"),
     ],
-    pool_ids=["c03", "c07", "c18"], priority=10, min_day=1, min_month=1,
+    pool_ids=["c03", "c14", "c18"], priority=10, min_day=1, min_month=1, periods=[0, 1],
     repeatable=True, cooldown=0, tick="greeting",
-    reward={"affinity": {"lin": 1}},
     chore=("擦一遍柜台，把杯子摆整齐。", "Wipe the counter and line up the cups."))
 
 # ---------------------------------------------------------------- 便利店 (6 cards)
@@ -951,7 +954,7 @@ work_card("conv_m01", "convenience", "夜班面试", "Night Shift Interview",
         ("wang", "It gets busy around midnight.", "半夜那会儿特别忙。", "I'm good at staying calm when it's busy.", "忙的时候我能保持冷静。"),
         ("wang", "Don't be late on your first day.", "第一天别迟到。", "When can I start?", "我什么时候能开始？"),
     ],
-    pool_ids=["n01", "n03", "n18"], priority=100, min_day=2, min_month=1,
+    pool_ids=["n01", "n03", "n18"], priority=100, min_day=2, min_month=1, periods=[2],
     requires_present=["wang"], tick="greeting",
     reward={"affinity": {"wang": 5}, "flags": ["conv_hired"]})
 
@@ -963,7 +966,7 @@ work_card("conv_m02", "convenience", "关东煮的夜晚", "Oden Night",
         ("customer", "Can I get more soup?", "能多加点汤吗？", "Would you like me to add more soup?", "要我给您加点汤吗？"),
         ("wang", "Careful, the cup is burning hot.", "小心，杯子很烫。", "Please be careful, the cup is very hot.", "请小心，杯子很烫。"),
     ],
-    pool_ids=["n02", "n05", "n08"], priority=85, min_day=4, min_month=1,
+    pool_ids=["n02", "n05", "n08"], priority=85, min_day=4, min_month=1, periods=[2],
     requires_flags=["conv_hired"], requires_present=["wang"], tick="boundary",
     reward={"affinity": {"wang": 4}, "flags": ["conv_night_snack"]})
 
@@ -975,7 +978,7 @@ work_card("conv_m03", "convenience", "刷不了卡", "The Card Reader Is Down",
         ("customer", "I don't have any cash on me.", "我身上没现金。", "I'll call my manager to help us.", "我叫店长来帮我们。"),
         ("customer", "Can I come back tomorrow to pay?", "我明天回来付可以吗？", "That's fine, I can hold it for you.", "可以，我帮您留着。"),
     ],
-    pool_ids=["n04", "n12", "n17"], priority=80, min_day=7, min_month=1,
+    pool_ids=["n04", "n12", "n17"], priority=80, min_day=7, min_month=1, periods=[2],
     requires_flags=["conv_hired"], requires_present=["wang"], tick="debt",
     reward={"affinity": {"wang": 5}, "flags": ["conv_reader_broken"]})
 
@@ -987,7 +990,7 @@ work_card("conv_m04", "convenience", "代班家长会", "Covering the Parent Mee
         ("wang", "I've never left this store to anyone.", "这店我还没交给过谁。", "I'll make sure the store stays open.", "我会保证店正常开着。"),
         ("wang", "Call me if anything goes wrong.", "有事就给我打电话。", "Go to the meeting, I'll handle things here.", "您去开会，这里交给我。"),
     ],
-    pool_ids=["n11", "n13", "n20"], priority=70, min_day=11, min_month=1,
+    pool_ids=["n11", "n13", "n20"], priority=70, min_day=11, min_month=1, periods=[2],
     requires_flags=["conv_reader_broken"], requires_present=["wang"], requires_affinity={"wang": 15},
     tick="advocate",
     reward={"affinity": {"wang": 8}, "flags": ["wang_covered"], "cash_bonus": 20})
@@ -1000,11 +1003,35 @@ work_card("conv_m2_01", "convenience", "便利店分店", "The Second Store",
         ("wang", "It's more hours, but the pay is better.", "工时更多，钱也更多。", "I can handle the morning shift at both stores.", "两家店的早班我都能顶。"),
         ("wang", "Don't promise me if you can't keep up.", "顶不住就别答应我。", "I'll tell you honestly if it gets too much.", "如果太累，我会老实告诉您。"),
     ],
-    pool_ids=["n03", "n12", "n20"], priority=95, min_day=4, min_month=2,
+    pool_ids=["n03", "n12", "n20"], priority=95, min_day=4, min_month=2, periods=[0, 1, 2],
     requires_present=["wang"], tick="initiate",
     reward={"affinity": {"wang": 4}, "flags": ["m2_conv_branch"]})
 
-work_card("conv_repeat", "convenience", "便利店夜班", "Store Night Shift",
+work_card("conv_repeat", "convenience", "便利店早班", "Store Morning Shift",
+    "便利店的普通早班：补货、扫码、找零、送客。",
+    "An ordinary morning shift: stock, scan, make change, say goodbye.",
+    new_specs=[
+        ("customer", "One hot coffee and a steamed bun, please.", "一杯热咖啡和一个包子。", "Here is your hot coffee and bun.", "您的热咖啡和包子。"),
+        ("customer", "I need breakfast before the bus.", "我赶公交前想买点早饭。", "The breakfast set is on the counter.", "早餐套餐在柜台上。"),
+        ("customer", "Thanks for opening so early.", "谢谢你们这么早开门。", "Have a good morning!", "早上好，祝您今天顺利。"),
+    ],
+    pool_ids=["n01", "n03", "n20"], priority=10, min_day=1, min_month=1, periods=[0],
+    repeatable=True, cooldown=0, tick="greeting",
+    chore=("把货架上的饮料补齐，擦一遍收银台。", "Restock the drinks and wipe the counter."))
+
+work_card("conv_repeat_noon", "convenience", "便利店下午班", "Store Afternoon Shift",
+    "便利店的普通下午班：补货、扫码、找零、送客。",
+    "An ordinary afternoon shift: stock, scan, make change, say goodbye.",
+    new_specs=[
+        ("customer", "It's so hot today. One cold drink, please.", "今天太热了，来瓶冷饮。", "Would you like it iced?", "要冰的吗？"),
+        ("customer", "Where can I find the ice cream?", "冰淇淋在哪儿？", "The ice cream is in the freezer by the door.", "冰淇淋在门边的冰柜里。"),
+        ("customer", "I need a snack for the kids after school.", "放学了，给孩子买点零食。", "The snacks are on aisle two.", "零食在二号货架。"),
+    ],
+    pool_ids=["n02", "n03", "n20"], priority=11, min_day=1, min_month=1, periods=[1],
+    repeatable=True, cooldown=0, tick="greeting",
+    chore=("把饮料柜补齐，擦一遍收银台。", "Restock the drink fridge and wipe the counter."))
+
+work_card("conv_repeat_night", "convenience", "便利店夜班", "Store Night Shift",
     "便利店的普通夜班：补货、扫码、找零、送客。",
     "An ordinary night shift: stock, scan, make change, say goodnight.",
     new_specs=[
@@ -1012,9 +1039,8 @@ work_card("conv_repeat", "convenience", "便利店夜班", "Store Night Shift",
         ("customer", "Where can I find instant noodles?", "泡面在哪儿？", "The noodles are in aisle three.", "面条在三号货架。"),
         ("customer", "Is it safe to walk home now?", "现在走回家安全吗？", "Have a safe walk home tonight.", "今晚回家路上小心。"),
     ],
-    pool_ids=["n03", "n02", "n04"], priority=10, min_day=1, min_month=1,
+    pool_ids=["n03", "n02", "n04"], priority=10, min_day=1, min_month=1, periods=[2],
     repeatable=True, cooldown=0, tick="greeting",
-    reward={"affinity": {"wang": 1}},
     chore=("把货架上的饮料补齐，擦一遍收银台。", "Restock the drinks and wipe the counter."))
 
 # ---------------------------------------------------------------- 小餐馆 (5 cards)
@@ -1026,7 +1052,7 @@ work_card("rest_m01", "restaurant", "第一天的午市", "First Lunch Rush",
         ("customer", "We're a group of four. Is there a table?", "我们四个人，有桌吗？", "Please follow me, I'll show you to your table.", "请跟我来，我带您入座。"),
         ("customer", "What's good today?", "今天有什么好吃的？", "Today's special is braised beef noodles.", "今天的特色是红烧牛肉面。"),
     ],
-    pool_ids=["r02", "r04", "r09"], priority=100, min_day=3, min_month=1,
+    pool_ids=["r02", "r04", "r09"], priority=100, min_day=3, min_month=1, periods=[0, 1],
     requires_upgrade=["health_cert"], requires_present=["chenyi"], tick="greeting",
     reward={"affinity": {"chenyi": 5}, "flags": ["rest_hired"]})
 
@@ -1038,7 +1064,7 @@ work_card("rest_m02", "restaurant", "上错菜", "The Wrong Dish",
         ("customer", "How long will the right one take?", "正确的菜要多久？", "I'll change it for you right away.", "我马上给您换。"),
         ("chenyi", "Fix it before the customer complains.", "趁客人投诉前处理好。", "Your correct order will be out in five minutes.", "您点的菜五分钟内上来。"),
     ],
-    pool_ids=["r05", "r12", "r19"], priority=85, min_day=6, min_month=1,
+    pool_ids=["r05", "r12", "r19"], priority=85, min_day=6, min_month=1, periods=[0, 1],
     requires_flags=["rest_hired"], requires_present=["chenyi"], tick="boundary",
     reward={"affinity": {"chenyi": 4}, "flags": ["rest_wrong_dish"]})
 
@@ -1062,11 +1088,11 @@ work_card("rest_m04", "restaurant", "打包与道别", "Pack It Up",
         ("customer", "Thank you, the food was good.", "谢谢，菜很好吃。", "I'll pack it carefully for you.", "我给您仔细打包。"),
         ("chenyi", "You're getting faster. Don't let it go to your head.", "你手脚快了，别飘。", "Thank you for coming in today.", "谢谢您今天来。"),
     ],
-    pool_ids=["r13", "r16", "r20"], priority=65, min_day=12, min_month=1,
+    pool_ids=["r13", "r16", "r20"], priority=65, min_day=12, min_month=1, periods=[0, 1],
     requires_flags=["rest_rush"], requires_present=["chenyi"], tick="initiate",
     reward={"affinity": {"chenyi": 5}, "flags": ["rest_packed"]})
 
-work_card("rest_repeat", "restaurant", "午市日常", "Lunch Shift",
+work_card("rest_repeat", "restaurant", "餐馆午市日常", "Restaurant Lunch Shift",
     "小餐馆的普通午市：领位、点菜、端菜、收盘子。",
     "An ordinary lunch shift: seat guests, take orders, serve, clear plates.",
     new_specs=[
@@ -1074,9 +1100,20 @@ work_card("rest_repeat", "restaurant", "午市日常", "Lunch Shift",
         ("customer", "It's chilly in here.", "这里有点冷。", "I'll bring you some hot tea.", "我给您端点热茶来。"),
         ("customer", "We need a minute to decide.", "我们再看一分钟菜单。", "Let me know when you're ready to order.", "您想好了就告诉我。"),
     ],
-    pool_ids=["r02", "r05", "r09"], priority=10, min_day=1, min_month=1,
+    pool_ids=["r02", "r05", "r09"], priority=10, min_day=1, min_month=1, periods=[0, 1],
     requires_upgrade=["health_cert"], repeatable=True, cooldown=0, tick="greeting",
-    reward={"affinity": {"chenyi": 1}},
+    chore=("把用过的碗碟收进后厨，擦干净两张桌子。", "Carry the used bowls back and wipe two tables."))
+
+work_card("rest_repeat_night", "restaurant", "餐馆晚市日常", "Restaurant Dinner Shift",
+    "小餐馆的普通晚市：领位、点菜、端菜、收盘子。",
+    "An ordinary dinner shift: seat guests, take orders, serve, clear plates.",
+    new_specs=[
+        ("customer", "Is the dinner rush over? We'd like a table.", "晚市高峰过了吗？我们想要张桌子。", "Please follow me, I'll show you to your table.", "请跟我来，我带您入座。"),
+        ("customer", "One more bowl of rice, please.", "再来一碗米饭。", "I'll bring you another bowl of rice.", "我给您再端一碗米饭来。"),
+        ("customer", "What's still available this late?", "这么晚还有什么能点的？", "The kitchen is still open for noodles.", "后厨还能做面。"),
+    ],
+    pool_ids=["r02", "r08", "r15"], priority=10, min_day=1, min_month=1, periods=[2],
+    requires_upgrade=["health_cert"], repeatable=True, cooldown=0, tick="greeting",
     chore=("把用过的碗碟收进后厨，擦干净两张桌子。", "Carry the used bowls back and wipe two tables."))
 
 # ---------------------------------------------------------------- 酒吧 (8 cards)
@@ -1184,9 +1221,8 @@ work_card("bar_repeat", "bar", "周五夜场", "Friday Night Shift",
         ("customer", "Can we pay separately?", "我们能分开付吗？", "Would you like to close your tab now?", "现在结账吗？"),
         ("customer", "The music is too loud.", "音乐太吵了。", "I'll ask them to turn it down a little.", "我去请他们把声音调小一点。"),
     ],
-    pool_ids=["b02", "b12", "b18"], priority=10, min_day=1, min_month=1,
+    pool_ids=["b02", "b12", "b18"], priority=10, min_day=1, min_month=1, periods=[2],
     repeatable=True, cooldown=0, tick="greeting",
-    reward={"affinity": {"leo": 1, "alan": 1}},
     chore=("把洗好的杯子擦干，按大小摆回架子上。", "Dry the glasses and line them up on the shelf."))
 
 # ---------------------------------------------------------------- 非打工地点剧情/练习卡 (24 cards)
@@ -1269,7 +1305,7 @@ story_card("home_a03", "home", "房租账单", "The Rent Notice",
         ("say", "narrator", "You count the money in your pocket.", "你数了数口袋里的钱。", "I'm saving as much as I can.", "我在尽量多攒一点。"),
         ("say", "narrator", "The city outside is still loud.", "窗外的城市还响着。", "I won't give up on this month.", "这个月我不会认输。"),
     ], priority=70, min_day=1, tick="boundary",
-    reward={"affinity": {"zhou": 2}, "flags": ["home_rent_note"]})
+    reward={"flags": ["home_rent_note"]})
 
 # 菜市场 (3)
 story_card("market_a01", "market", "周叔挑鱼", "Mr. Zhou Picks Fish",
@@ -1303,7 +1339,7 @@ story_card("market_a03", "market", "便宜的晚饭", "A Cheap Dinner",
         ("say", "vendor", "Three dollars for all of this.", "这些三块钱全拿走。", "Three dollars is enough for vegetables.", "三块钱就够买蔬菜了。"),
         ("say", "vendor", "Take it, take it.", "拿着拿着。", "I'm learning to live on less.", "我在学着用更少的钱生活。"),
     ], priority=70, min_day=1, tick="boundary",
-    reward={"affinity": {"zhou": 2}, "flags": ["market_budget"]})
+    reward={"flags": ["market_budget"]})
 
 # 公园 (3)
 story_card("park_a01", "park", "长椅上的口语", "Speaking on the Bench",
@@ -1635,9 +1671,112 @@ PACKS_RAW = [
     ("community", "special", "narrator", "A new notice goes up on the board: free evening classes, limited seats.", "公告栏贴出新通知：晚间免费课程，名额有限。", 7),
 ]
 
+LOCATION_PERIODS = {loc["id"]: list(loc["periods"]) for loc in LOCATIONS}
+
+# 已有对话包里明显带有时段指向的条目：(保留原编号)
+EXISTING_PACK_PERIODS = {
+    2: [0],          # Morning!
+    7: [1],          # quiet afternoon
+    9: [1],          # quiet afternoon
+    17: [0],         # last night
+    18: [2],         # Evening.
+    19: [2],         # on nights again
+    24: [2],         # quiet at this hour
+    31: [2],         # outside the bar at night
+    36: [0, 1],      # in a hurry (lunch)
+    37: [2],         # empty tonight
+    55: [2],         # hallway light at night
+    56: [2],         # come home late
+    58: [2],         # midnight
+    65: [1],         # every afternoon
+    72: [1],         # library almost empty
+    79: [0],         # waiting room full (morning clinic)
+    80: [1],         # quiet afternoon corridor
+    84: [2],         # eight o'clock show / late show
+    88: [0],         # You're early today
+    90: [1],         # Afternoon is slow
+    95: [2],         # last bus
+}
+
+# 新增时段专属话题：(venue, tag, speaker, en, zh, min_day, periods)
+NEW_PACKS = [
+    # 咖啡店 [0, 1]
+    ("cafe", "regular", "customer", "Morning! One black coffee and a croissant, please.", "早上好！一杯黑咖啡和一个可颂。", 1, [0]),
+    ("cafe", "regular", "customer", "The 8:15 bus was late again. I barely made it.", "八点一刻那班公交又晚了，我差点迟到。", 1, [0]),
+    ("cafe", "slow", "customer", "The afternoon is always slower here.", "下午这里总是慢一些。", 1, [1]),
+    ("cafe", "regular", "customer", "An iced latte, please. It's warm today.", "一杯冰拿铁，今天挺热的。", 1, [1]),
+    # 便利店 [0, 1, 2]
+    ("convenience", "busy", "customer", "One hot coffee and a steamed bun, please.", "一杯热咖啡和一个包子。", 1, [0]),
+    ("convenience", "regular", "customer", "I'm running late for the bus. Just this sandwich.", "我赶公交，只要这个三明治。", 1, [0]),
+    ("convenience", "slow", "customer", "It's too hot for hot food. I'll take an ice cream.", "太热了，不想吃热的，来个冰淇淋。", 1, [1]),
+    ("convenience", "regular", "customer", "After school, the kids always clean out the snacks.", "一放学，孩子们就把零食买空。", 1, [1]),
+    ("convenience", "slow", "customer", "One iced tea and a pack of gum, please. It's late.", "一杯冰茶和一包口香糖。这么晚了。", 1, [2]),
+    ("convenience", "regular", "customer", "The last bus has gone. I'm grabbing something quick.", "末班车走了，我随便买点。", 1, [2]),
+    # 小餐馆 [0, 1, 2]
+    ("restaurant", "regular", "customer", "One congee and two fried buns, please.", "一碗粥两个煎包。", 1, [0]),
+    ("restaurant", "regular", "customer", "Is breakfast still being served?", "还供应早餐吗？", 1, [0]),
+    ("restaurant", "slow", "customer", "A late lunch for one. Is the kitchen still open?", "一个人来吃顿晚午饭，后厨还开吗？", 1, [1]),
+    ("restaurant", "slow", "customer", "The afternoon is quieter than lunchtime.", "下午比午市清静多了。", 1, [1]),
+    ("restaurant", "busy", "customer", "Is the dinner rush over? We'd like a table.", "晚市高峰过了吗？我们想要张桌子。", 1, [2]),
+    ("restaurant", "busy", "customer", "What's still available this late?", "这么晚还有什么能点的？", 1, [2]),
+    # 出租屋 [0, 1, 2]
+    ("home", "slow", "narrator", "The kettle clicks in the kitchen.", "厨房里的水壶咔哒一声跳了。", 1, [0]),
+    ("home", "regular", "zhou", "Morning. Did the hot water come back?", "早啊，热水来了没？", 1, [0]),
+    ("home", "slow", "narrator", "The afternoon sun falls across the hallway.", "下午的阳光斜斜照进走廊。", 1, [1]),
+    ("home", "slow", "narrator", "The afternoon hallway is quiet today.", "下午的走廊今天很安静。", 1, [1]),
+    ("home", "slow", "narrator", "The building settles into the night.", "整栋楼沉进夜色里。", 1, [2]),
+    ("home", "regular", "zhou", "Late again? Lock the door when you come in.", "又这么晚？回来记得锁门。", 1, [2]),
+    # 公园 [0, 1]
+    ("park", "regular", "customer", "The morning walkers take the whole path.", "早起遛弯的人把路都占了。", 1, [0]),
+    ("park", "slow", "narrator", "Morning mist hangs over the fountain.", "晨雾罩在喷泉上。", 1, [0]),
+    ("park", "regular", "customer", "It's warmer in the afternoon. Let's sit on the grass.", "下午暖和，我们坐草地上吧。", 1, [1]),
+    ("park", "slow", "narrator", "The afternoon light stretches across the benches.", "午后的光拉长了长椅的影子。", 1, [1]),
+    # 图书馆 [0, 1]
+    ("library", "busy", "narrator", "The morning study room fills up fast.", "早上的自习室很快坐满。", 1, [0]),
+    ("library", "regular", "librarian", "The new books arrived this morning.", "新书今天上午到了。", 1, [0]),
+    ("library", "slow", "librarian", "Afternoon is the quietest time to study here.", "下午是这里最安静的学习时段。", 1, [1]),
+    ("library", "slow", "narrator", "The afternoon sun warms the reading room.", "下午的阳光把阅览室晒暖了。", 1, [1]),
+    # 医院 [0, 1]
+    ("hospital", "busy", "nurse", "Morning clinic is busy. Please take a number.", "上午门诊忙，请先取号。", 1, [0]),
+    ("hospital", "regular", "he", "Morning reports first, tests after.", "上午先看报告，后面再检查。", 1, [0]),
+    ("hospital", "slow", "he", "Afternoon results are in. Take a seat.", "下午结果出来了，先坐。", 1, [1]),
+    ("hospital", "slow", "narrator", "The afternoon corridor smells of disinfectant.", "下午的走廊里满是消毒水味。", 1, [1]),
+    # 电影院 [1, 2]
+    ("cinema", "busy", "staff", "The afternoon show is half empty. Pick any seat.", "下午场人不多，随便坐。", 1, [1]),
+    ("cinema", "slow", "narrator", "The afternoon lobby is bright and quiet.", "下午的大厅明亮又安静。", 1, [1]),
+    ("cinema", "busy", "staff", "The last show starts at ten. Don't miss the credits.", "最后一场十点开始，字幕别错过。", 1, [2]),
+    ("cinema", "regular", "customer", "The night show is packed tonight.", "今晚夜场满座了。", 1, [2]),
+    # 菜市场 [0, 1]
+    ("market", "busy", "vendor", "Morning vegetables are the freshest. Pick fast!", "早上的菜最新鲜，快点挑！", 1, [0]),
+    ("market", "regular", "customer", "I come early before the good fish are gone.", "我赶早来，怕好鱼卖完。", 1, [0]),
+    ("market", "slow", "vendor", "Afternoon prices are lower. Take a look.", "下午便宜了，来看看。", 1, [1]),
+    ("market", "slow", "liu", "Afternoon is for cleaning up. Tomorrow's stock is coming.", "下午收摊，明天的货快到了。", 1, [1]),
+    # 公交总站 [0, 1, 2]
+    ("bus_station", "regular", "laoma", "First bus leaves at six. You're early.", "头班车六点发，你来早了。", 1, [0]),
+    ("bus_station", "busy", "narrator", "The morning platform fills with commuters.", "早上站台挤满了赶车的人。", 1, [0]),
+    ("bus_station", "slow", "laoma", "Afternoon is the slow stretch. Sit anywhere.", "下午是最闲的时候，随便坐。", 1, [1]),
+    ("bus_station", "busy", "staff", "The afternoon bus is running ten minutes late.", "下午的车晚点十分钟。", 1, [1]),
+    ("bus_station", "slow", "narrator", "The last bus waits under the station lights.", "末班车停在车站的灯下。", 1, [2]),
+    ("bus_station", "slow", "narrator", "The evening bus map is lit by the ticket window.", "傍晚的线路图被售票窗口的灯照亮。", 1, [2]),
+    # 社区中心 [0, 1]
+    ("community", "slow", "narrator", "Morning class starts soon. A few chairs are still empty.", "上午的课快开始了，还有几把空椅子。", 1, [0]),
+    ("community", "slow", "narrator", "Morning light fills the community room.", "晨光铺满社区活动室。", 1, [0]),
+    ("community", "regular", "xiaoxu", "Afternoon practice is easier. Fewer people, more talking.", "下午练习轻松点，人少也能多聊。", 1, [1]),
+    ("community", "slow", "narrator", "The afternoon class is practicing introductions.", "下午的课在练自我介绍。", 1, [1]),
+]
+
 def build_dialogue_packs():
     packs = []
-    for i, (venue, tag, speaker, en, zh, min_day) in enumerate(PACKS_RAW, 1):
+    entries = []
+    for i, tup in enumerate(PACKS_RAW, 1):
+        venue, tag, speaker, en, zh, min_day = tup[:6]
+        periods = EXISTING_PACK_PERIODS.get(i, LOCATION_PERIODS[venue])
+        periods = [p for p in periods if p in LOCATION_PERIODS[venue]]
+        entries.append((venue, tag, speaker, en, zh, min_day, periods))
+    for (venue, tag, speaker, en, zh, min_day, periods) in NEW_PACKS:
+        assert all(p in LOCATION_PERIODS[venue] for p in periods), (venue, periods)
+        entries.append((venue, tag, speaker, en, zh, min_day, periods))
+    for i, (venue, tag, speaker, en, zh, min_day, periods) in enumerate(entries, 1):
         info = speaker_info(speaker)
         aff_char = {"cafe": "fang", "convenience": "wang", "restaurant": "chenyi", "bar": "qiangge",
                     "home": "zhou", "park": "lin", "library": "xiaotang", "hospital": "he",
@@ -1649,21 +1788,143 @@ def build_dialogue_packs():
             "speaker_color": info["speaker_color"],
             "en": en, "zh": zh, "min_day": min_day,
             "requires_present": req_present,
+            "periods": periods,
             "affinity_char": aff_char,
         })
     return packs
 
 # ---------------------------------------------------------------- build & write
+
+# 玩家视角的人物记录：每次与人物接触（完成一次有该人物在场的场景）逐条解锁一条。
+PLAYER_NOTES = {
+    "lin": [
+        ("said", "“算了，反正也涨不了几块钱。”——她总把认真的话题笑着岔开。", "\"Forget it, it won't raise my pay anyway.\" She jokes away anything serious."),
+        ("impression", "她记得你爱喝什么，也会把最忙的时段让给你练手。", "She remembers your usual and quietly gives you the busy hours to practice."),
+        ("said", "“我刚来这座城市的时候，也以为待两年就走。”", "\"When I first came here, I thought I'd leave after two years too.\""),
+        ("impression", "她把离开的车票折在口袋里，却还没决定要不要走。", "She keeps a ticket out folded in her pocket, still not sure whether to leave."),
+    ],
+    "fang": [
+        ("said", "“客人骂你，你也要笑。这不是委屈，这是本事。”", "\"Smile even when a customer yells. That's not humiliation; it's skill.\""),
+        ("impression", "她夸人只说“还行”，但会把重要的班交给你。", "Her praise is only 'not bad', yet she gives you the shifts that matter."),
+        ("said", "“这家店我撑了九年，我累了。”", "\"I've held this shop for nine years. I'm tired.\""),
+        ("impression", "她把账本推给你的时候，第一次用了“我们”。", "When she pushed the ledger to you, she said 'we' for the first time."),
+    ],
+    "zhou": [
+        ("said", "“押一付三，不讲价。橘子拿着，别客气。”", "\"Three months' deposit, no bargaining. Take the oranges, don't be polite.\""),
+        ("impression", "他嘴上按合同办事，心软的时候只说“这个月算了”。", "He talks like the contract, but softens with 'forget it this month'."),
+        ("said", "“我儿子在国外，说明年回来看我。”", "\"My son abroad says he'll visit next year.\""),
+        ("impression", "他记得楼里每一声脚步，也会问你吃饭没有。", "He knows every footstep in the building, and asks whether you've eaten."),
+    ],
+    "alan": [
+        ("said", "“英文像一层壳，躲在里面唱，就不算我唱的。”", "\"English is a shell. Hiding inside it, it doesn't count as me singing.\""),
+        ("impression", "她唱完总会先看你一眼，像在确认你有没有在听。", "After a song she looks at you first, checking whether you were listening."),
+        ("said", "“我写了一首中文歌，从没唱过。”", "\"I wrote a song in Chinese. I've never sung it.\""),
+        ("impression", "她把歌词纸折好收进琴箱，等一个准备好的晚上。", "She folds the lyric sheet into her guitar case, waiting for the right night."),
+    ],
+    "chen": [
+        ("said", "“你的句子没错，只是不像活人说的。”", "\"Your sentences are right, just not how a living person speaks.\""),
+        ("impression", "他每天九点来，坐窗边，写完一页才肯合上本子。", "He comes at nine, sits by the window, and only closes his notebook after a page."),
+        ("said", "“我写完了一章，还没人读过。”", "\"I finished a chapter. Nobody has read it.\""),
+        ("impression", "他把稿子交给你之前，反复摩挲了纸角。", "Before handing you his draft, he rubbed its corners again and again."),
+    ],
+    "wang": [
+        ("said", "“我不看你英语几级，我看你能站几个小时。”", "\"I don't care about your English level; I care how many hours you can stand.\""),
+        ("impression", "她说话快、走路快，吃饭只要五分钟。", "She talks fast, walks fast, and eats in five minutes."),
+        ("said", "“我闺女明天下午开家长会。”", "\"My daughter has a parent meeting tomorrow afternoon.\""),
+        ("impression", "她第一次把店交给你的时候，说了句“有事就打给我”。", "The first time she left the store to you, she said, 'Call me if anything happens.'"),
+    ],
+    "xiaotang": [
+        ("said", "“不好意思，这个位置有人吗？”", "\"Excuse me, is this seat taken?\""),
+        ("impression", "她紧张时会重复你的问题，但背起单词来很认真。", "She repeats your questions when nervous, but studies her words seriously."),
+        ("said", "“我上次考了 4.5，我不知道自己还行不行。”", "\"I got a 4.5 last time. I don't know if I can still do this.\""),
+        ("impression", "她开始主动给你留座位，也不再一直道歉。", "She started saving you a seat, and stopped apologizing all the time."),
+    ],
+    "leo": [
+        ("said", "“念错没关系，敢念就行。”", "\"Mispronouncing is fine. Just dare to say it.\""),
+        ("impression", "他调酒时话多，擦杯子时话少，中英文混着说。", "He talks a lot while mixing, less while wiping, mixing Chinese and English."),
+        ("said", "“隔壁铺子要转租，我钱不够。”", "\"The shop next door is for rent. I don't have enough.\""),
+        ("impression", "他把两只杯子并排放好，等你说一个计划。", "He lines up two glasses and waits for you to make a plan."),
+    ],
+    "liu": [
+        ("said", "“小钱也是钱，日子就是这么一分一分过的。”", "\"Small money is still money. That's how days are lived, cent by cent.\""),
+        ("impression", "她嘴上不饶人，秤却从来没缺过。", "She's sharp-tongued, but her scale is never short."),
+        ("said", "“今天来得早，好西红柿在左边。”", "\"You're early today. The good tomatoes are on the left.\""),
+        ("impression", "她开始给你留最好的菜，也只多收你该付的钱。", "She started saving the best vegetables for you, and charging only what's fair."),
+    ],
+    "laozheng": [
+        ("said", "“我在这儿坐了六年，你算老几？”", "\"I've sat here six years. Who are you?\""),
+        ("impression", "他不是坏人，只是把“先来后到”看得比什么都重。", "He's not cruel, just values first-come-first-served above everything."),
+        ("said", "“这位置我坐了六年。”", "\"I've sat in this seat for six years.\""),
+        ("impression", "他不再赶你走，偶尔还会替你说一句“她懂规矩”。", "He stopped chasing you off, and sometimes says, 'She knows the rules.'"),
+    ],
+    "xiaomei": [
+        ("said", "“你能不能小点声？我明天早班。”", "\"Could you keep it down? I have an early shift tomorrow.\""),
+        ("impression", "她睡眠浅，说话不客气，但也不是无理取闹。", "She sleeps lightly and speaks bluntly, but she isn't unreasonable."),
+        ("said", "“昨晚对不起，我那天心情很差。”", "\"Sorry about last night. I was having a bad day.\""),
+        ("impression", "她会在走廊里冲你点点头，算是打过招呼。", "She nods at you in the hallway now, which counts as hello."),
+    ],
+    "qiangge": [
+        ("said", "“新来的，周五晚上顶得住吗？”", "\"New guy, can you handle a Friday night?\""),
+        ("impression", "他说话像行规，算账像催债，只信“顶得住”的人。", "He speaks in house rules and collects like a debt collector; he trusts people who hold up."),
+        ("said", "“我招谁惹谁了？”", "\"Who did I wrong?\""),
+        ("impression", "他开始把新人交给你带，自己退到吧台后面看着。", "He started handing rookies to you and watching from behind the bar."),
+    ],
+    "xiaoxu": [
+        ("said", "“说错了也没关系，这里没人收你的钱。”", "\"It's okay to say it wrong. Nobody charges you here.\""),
+        ("impression", "她说话温和，做事利落，总记得谁练到哪一句。", "She speaks gently and works briskly, remembering where each person left off."),
+        ("said", "“你回来了！今天我们练自我介绍。”", "\"You came back! Today we're practicing introductions.\""),
+        ("impression", "她把你留下来帮忙摆椅子，说“熟人多了，课堂才像课堂”。", "She asked you to stay and set chairs: 'A class feels like a class when there are familiar faces.'"),
+    ],
+    "laoma": [
+        ("said", "“上车坐稳。这座城市晚上风大。”", "\"Sit tight. The wind is strong in this city at night.\""),
+        ("impression", "他话少，却记得每一站的名字，也会等你跑上车。", "He speaks little, but knows every stop and waits when he sees you running."),
+        ("said", "“明天还是这个点？坐前面，我叫你。”", "\"Same time tomorrow? Sit up front, I'll wake you.\""),
+        ("impression", "他开始把靠前的座位留给你，偶尔说一句天气。", "He started saving you the front seat, and sometimes mentions the weather."),
+    ],
+    "xiaozhou": [
+        ("said", "“一个人看电影，也没什么不好。”", "\"Watching a film alone isn't so bad.\""),
+        ("impression", "她记得常客坐哪一排，也会把好位置留出来。", "She remembers which row the regulars prefer, and saves the good seats."),
+        ("said", "“六排中间，我给你留着。”", "\"Row six, middle. I saved it for you.\""),
+        ("impression", "她第一次一个人看完了一场电影，回头跟你说了这件事。", "She watched a film alone for the first time, and told you about it."),
+    ],
+    "he": [
+        ("said", "“休息不是偷懒，是工作的一部分。”", "\"Rest isn't laziness. It's part of the work.\""),
+        ("impression", "她说话简练、动作快，却记得每个复查病人的名字。", "She's brisk and brief, yet remembers every returning patient's name."),
+        ("said", "“结果正常，但你需要多睡觉。”", "\"Your results are normal, but you need more sleep.\""),
+        ("impression", "她开始在复诊单背面写一句“别熬夜”，像多管闲事的提醒。", "She started writing 'don't stay up late' on your slip, like a busybody's reminder."),
+    ],
+    "chenyi": [
+        ("said", "“菜可以慢一点，话不能少一句。”", "\"The food can be slow, but you can't skip a word.\""),
+        ("impression", "她嗓门大，心不坏，忙起来连自己吃饭都忘。", "She's loud and decent-hearted, and forgets her own meals when it's busy."),
+        ("said", "“你手脚快了，别飘。”", "\"You're getting faster. Don't let it go to your head.\""),
+        ("impression", "她开始让你替她看午市，自己去后厨吃两口饭。", "She started letting you watch the lunch rush while she grabs a few bites in back."),
+    ],
+}
+
 def fix_data():
     # 修正结尾文案中的中英混排
     for e in ENDINGS:
         if e["id"] == "share_kept":
             e["lines"][1] = "方姐把百分之二十的分红推到你面前：拿着，下个月还要一起扛。"
     # 方姐下午在场条件调整为好感 >=20（初始 25，第一天下午可遇见）
+    char_ids = {c["id"] for c in CHARACTERS}
     for c in CHARACTERS:
         if c["id"] == "fang":
             c["schedule"][1]["condition"] = {"affinity": {"fang": 20}}
             c["condition_note"] = "工作日下午好感 ≥20 才会在店里。"
+        notes = PLAYER_NOTES[c["id"]]
+        c["player_notes"] = [{"kind": k, "zh": zh, "en": en} for (k, zh, en) in notes]
+    # 好感只绑定到具体场景中真正接触到的人物；重复排班不再加好感
+    for card in CARDS:
+        contact = set(card.get("requires_present", [])) | {
+            b.get("speaker") for b in card.get("beats", []) if b.get("speaker") in char_ids
+        }
+        if card.get("repeatable"):
+            card["reward"]["affinity"] = {}
+        else:
+            card["reward"]["affinity"] = {
+                k: v for k, v in card["reward"]["affinity"].items() if k in contact
+            }
 
 fix_data()
 PACKS = build_dialogue_packs()
@@ -1687,9 +1948,9 @@ print("cards by kind:", dict(Counter(c["kind"] for c in CARDS)))
 print("packs by venue:", dict(Counter(p["venue"] for p in PACKS)))
 print("packs by tag:", dict(Counter(p["tag"] for p in PACKS)))
 print("upgrades by state:", dict(Counter(u["state"] for u in UPGRADES)))
-assert len(CARDS) == 51, len(CARDS)
-assert len(PACKS) == 100, len(PACKS)
+assert len(CARDS) == 54, len(CARDS)
+assert len(PACKS) == len(PACKS_RAW) + len(NEW_PACKS), len(PACKS)
 assert len(UPGRADES) == 15, len(UPGRADES)
 assert len(ENDINGS) == 20, len(ENDINGS)
 assert len(CHARACTERS) == 17, len(CHARACTERS)
-assert len(LOCATIONS) == 12, len(LOCATIONS)
+assert len(LOCATIONS) == 13, len(LOCATIONS)

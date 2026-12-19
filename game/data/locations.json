@@ -49,6 +49,23 @@
     "desc_en": "Markdowns before closing, the fish stall, and Mr. Zhou picking vegetables."
   },
   {
+    "id": "store",
+    "name": "杂货商店",
+    "name_en": "General Store",
+    "district": "老城",
+    "distance": 1.5,
+    "kind": "shop",
+    "base_price": 0,
+    "periods": [
+      0,
+      1,
+      2
+    ],
+    "accent": "#c9a24a",
+    "desc": "锅碗、工鞋、月卡和课程都在这条街上。每次采购要占掉一个时段。",
+    "desc_en": "Pots, work shoes, transit passes and courses line this street. Every purchase costs one time slot."
+  },
+  {
     "id": "park",
     "name": "公园",
     "name_en": "Park",

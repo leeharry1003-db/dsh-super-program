@@ -11,7 +11,9 @@
     "min_day": 1,
     "min_month": 1,
     "weekday": "any",
-    "periods": [],
+    "periods": [
+      0
+    ],
     "requires_present": [
       "lin",
       "fang"
@@ -176,7 +178,9 @@
     "min_day": 2,
     "min_month": 1,
     "weekday": "any",
-    "periods": [],
+    "periods": [
+      0
+    ],
     "requires_present": [
       "chen"
     ],
@@ -207,8 +211,7 @@
     },
     "reward": {
       "affinity": {
-        "chen": 6,
-        "lin": 1
+        "chen": 6
       },
       "flags": [
         "cafe_chen_oat"
@@ -341,7 +344,9 @@
     "min_day": 5,
     "min_month": 1,
     "weekday": "any",
-    "periods": [],
+    "periods": [
+      0
+    ],
     "requires_present": [
       "fang",
       "lin"
@@ -508,7 +513,9 @@
     "min_day": 8,
     "min_month": 1,
     "weekday": "any",
-    "periods": [],
+    "periods": [
+      1
+    ],
     "requires_present": [
       "fang",
       "lin"
@@ -675,7 +682,10 @@
     "min_day": 10,
     "min_month": 1,
     "weekday": "any",
-    "periods": [],
+    "periods": [
+      0,
+      1
+    ],
     "requires_present": [
       "chen"
     ],
@@ -708,8 +718,7 @@
     },
     "reward": {
       "affinity": {
-        "chen": 8,
-        "lin": 1
+        "chen": 8
       },
       "flags": [
         "cafe_chen_draft"
@@ -842,7 +851,9 @@
     "min_day": 14,
     "min_month": 1,
     "weekday": "any",
-    "periods": [],
+    "periods": [
+      1
+    ],
     "requires_present": [
       "fang"
     ],
@@ -1035,7 +1046,10 @@
     "min_day": 3,
     "min_month": 2,
     "weekday": "any",
-    "periods": [],
+    "periods": [
+      0,
+      1
+    ],
     "requires_present": [
       "fang"
     ],
@@ -1188,8 +1202,8 @@
   {
     "id": "cafe_repeat",
     "venue": "cafe",
-    "title": "早班日常",
-    "title_en": "Morning Shift",
+    "title": "咖啡店日常",
+    "title_en": "Cafe Shift",
     "kind": "work",
     "priority": 10,
     "repeatable": true,
@@ -1197,7 +1211,10 @@
     "min_day": 1,
     "min_month": 1,
     "weekday": "any",
-    "periods": [],
+    "periods": [
+      0,
+      1
+    ],
     "requires_present": [],
     "requires_flags": [],
     "forbids_flags": [],
@@ -1207,24 +1224,22 @@
     "characters": [
       "customer"
     ],
-    "summary": "咖啡店的普通早班：擦柜台、点单、找零、送客。",
-    "summary_en": "An ordinary morning at the cafe: wipe, take orders, make change, say goodbye.",
+    "summary": "咖啡店的普通班次：擦柜台、点单、找零、送客。",
+    "summary_en": "An ordinary shift at the cafe: wipe, take orders, make change, say goodbye.",
     "learning": {
       "new": [
-        "Welcome back! The usual for you?",
+        "Here is your latte, please enjoy.",
         "I'll wipe the table right away.",
-        "Thanks for coming in this morning."
+        "Would you like it hot or iced?"
       ],
       "recycle": [
         "Your total is six dollars and fifty cents.",
-        "Would you like it hot or iced?",
+        "Would you like a receipt with that?",
         "Have a nice day, see you tomorrow!"
       ]
     },
     "reward": {
-      "affinity": {
-        "lin": 1
-      },
+      "affinity": {},
       "flags": [],
       "cash_bonus": 0,
       "energy": 0,
@@ -1246,12 +1261,12 @@
         "type": "say",
         "is_new": true,
         "learning_id": "cafe_repeat_new1",
-        "npc_en": "Morning! It's cold outside today.",
-        "npc_zh": "早上好！今天外面真冷。",
-        "target_en": "Welcome back! The usual for you?",
-        "target_zh": "欢迎回来！还是老样子吗？",
+        "npc_en": "Hi, can I get a latte to go?",
+        "npc_zh": "你好，一杯拿铁带走。",
+        "target_en": "Here is your latte, please enjoy.",
+        "target_zh": "您的拿铁好了，请慢用。",
         "options": [
-          "Welcome back! The usual for you?",
+          "Here is your latte, please enjoy.",
           "Good morning, what can I get for you?",
           "Would you like that with oat milk?"
         ],
@@ -1299,13 +1314,13 @@
       {
         "type": "say",
         "is_new": false,
-        "learning_id": "c07",
-        "npc_en": "I'd like a black coffee.",
-        "npc_zh": "我要一杯黑咖啡。",
-        "target_en": "Would you like it hot or iced?",
-        "target_zh": "您要热的还是冰的？",
+        "learning_id": "c14",
+        "npc_en": "Here is my card.",
+        "npc_zh": "这是我的卡。",
+        "target_en": "Would you like a receipt with that?",
+        "target_zh": "需要小票吗？",
         "options": [
-          "Would you like it hot or iced?",
+          "Would you like a receipt with that?",
           "Have a nice day, see you tomorrow!",
           "Let me check the back for you."
         ],
@@ -1318,14 +1333,14 @@
         "type": "say",
         "is_new": true,
         "learning_id": "cafe_repeat_new3",
-        "npc_en": "Thanks for opening so early.",
-        "npc_zh": "谢谢你们这么早开门。",
-        "target_en": "Thanks for coming in this morning.",
-        "target_zh": "谢谢您这么早来。",
+        "npc_en": "I'd like something cold today.",
+        "npc_zh": "今天我想喝点冰的。",
+        "target_en": "Would you like it hot or iced?",
+        "target_zh": "您要热的还是冰的？",
         "options": [
-          "Thanks for coming in this morning.",
-          "Your total is six dollars and fifty cents.",
-          "Sorry, the milk is running low today."
+          "Would you like it hot or iced?",
+          "Sorry, the milk is running low today.",
+          "I'm sorry for the delay, we are busy."
         ],
         "speaker": "customer",
         "speaker_name": "顾客",
@@ -1364,7 +1379,9 @@
     "min_day": 2,
     "min_month": 1,
     "weekday": "any",
-    "periods": [],
+    "periods": [
+      2
+    ],
     "requires_present": [
       "wang"
     ],
@@ -1526,7 +1543,9 @@
     "min_day": 4,
     "min_month": 1,
     "weekday": "any",
-    "periods": [],
+    "periods": [
+      2
+    ],
     "requires_present": [
       "wang"
     ],
@@ -1690,7 +1709,9 @@
     "min_day": 7,
     "min_month": 1,
     "weekday": "any",
-    "periods": [],
+    "periods": [
+      2
+    ],
     "requires_present": [
       "wang"
     ],
@@ -1853,7 +1874,9 @@
     "min_day": 11,
     "min_month": 1,
     "weekday": "any",
-    "periods": [],
+    "periods": [
+      2
+    ],
     "requires_present": [
       "wang"
     ],
@@ -2019,7 +2042,11 @@
     "min_day": 4,
     "min_month": 2,
     "weekday": "any",
-    "periods": [],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "requires_present": [
       "wang"
     ],
@@ -2172,6 +2199,340 @@
   {
     "id": "conv_repeat",
     "venue": "convenience",
+    "title": "便利店早班",
+    "title_en": "Store Morning Shift",
+    "kind": "work",
+    "priority": 10,
+    "repeatable": true,
+    "cooldown": 0,
+    "min_day": 1,
+    "min_month": 1,
+    "weekday": "any",
+    "periods": [
+      0
+    ],
+    "requires_present": [],
+    "requires_flags": [],
+    "forbids_flags": [],
+    "requires_affinity": {},
+    "requires_upgrade": [],
+    "tick": "greeting",
+    "characters": [
+      "customer"
+    ],
+    "summary": "便利店的普通早班：补货、扫码、找零、送客。",
+    "summary_en": "An ordinary morning shift: stock, scan, make change, say goodbye.",
+    "learning": {
+      "new": [
+        "Here is your hot coffee and bun.",
+        "The breakfast set is on the counter.",
+        "Have a good morning!"
+      ],
+      "recycle": [
+        "Welcome in! How can I help you today?",
+        "That comes to twelve dollars and thirty cents.",
+        "Is there anything else you need?"
+      ]
+    },
+    "reward": {
+      "affinity": {},
+      "flags": [],
+      "cash_bonus": 0,
+      "energy": 0,
+      "grants_upgrade": []
+    },
+    "choices": [],
+    "beats": [
+      {
+        "type": "chore",
+        "chore": true,
+        "npc_en": "Restock the drinks and wipe the counter.",
+        "npc_zh": "把货架上的饮料补齐，擦一遍收银台。",
+        "speaker": "narrator",
+        "speaker_name": "旁白",
+        "speaker_name_en": "Narration",
+        "speaker_color": "#5b524a"
+      },
+      {
+        "type": "say",
+        "is_new": true,
+        "learning_id": "conv_repeat_new1",
+        "npc_en": "One hot coffee and a steamed bun, please.",
+        "npc_zh": "一杯热咖啡和一个包子。",
+        "target_en": "Here is your hot coffee and bun.",
+        "target_zh": "您的热咖啡和包子。",
+        "options": [
+          "Here is your hot coffee and bun.",
+          "Welcome in! How can I help you today?",
+          "Do you need a bag for that?"
+        ],
+        "speaker": "customer",
+        "speaker_name": "顾客",
+        "speaker_name_en": "Customer",
+        "speaker_color": "#b07a62"
+      },
+      {
+        "type": "say",
+        "is_new": false,
+        "learning_id": "n01",
+        "npc_en": "Hello?",
+        "npc_zh": "你好？",
+        "target_en": "Welcome in! How can I help you today?",
+        "target_zh": "欢迎光临！需要点什么？",
+        "options": [
+          "Welcome in! How can I help you today?",
+          "Do you have a membership card?",
+          "Would you like me to heat it up?"
+        ],
+        "speaker": "customer",
+        "speaker_name": "顾客",
+        "speaker_name_en": "Customer",
+        "speaker_color": "#b07a62"
+      },
+      {
+        "type": "say",
+        "is_new": true,
+        "learning_id": "conv_repeat_new2",
+        "npc_en": "I need breakfast before the bus.",
+        "npc_zh": "我赶公交前想买点早饭。",
+        "target_en": "The breakfast set is on the counter.",
+        "target_zh": "早餐套餐在柜台上。",
+        "options": [
+          "The breakfast set is on the counter.",
+          "I can check the back room for you.",
+          "Please put the basket over there."
+        ],
+        "speaker": "customer",
+        "speaker_name": "顾客",
+        "speaker_name_en": "Customer",
+        "speaker_color": "#b07a62"
+      },
+      {
+        "type": "say",
+        "is_new": false,
+        "learning_id": "n03",
+        "npc_en": "How much is all this?",
+        "npc_zh": "这些一共多少钱？",
+        "target_en": "That comes to twelve dollars and thirty cents.",
+        "target_zh": "一共十二块三。",
+        "options": [
+          "That comes to twelve dollars and thirty cents.",
+          "Thanks, come again soon.",
+          "Let me scan that for you."
+        ],
+        "speaker": "customer",
+        "speaker_name": "顾客",
+        "speaker_name_en": "Customer",
+        "speaker_color": "#b07a62"
+      },
+      {
+        "type": "say",
+        "is_new": true,
+        "learning_id": "conv_repeat_new3",
+        "npc_en": "Thanks for opening so early.",
+        "npc_zh": "谢谢你们这么早开门。",
+        "target_en": "Have a good morning!",
+        "target_zh": "早上好，祝您今天顺利。",
+        "options": [
+          "Have a good morning!",
+          "That comes to twelve dollars and thirty cents.",
+          "Here is your change, have a good night."
+        ],
+        "speaker": "customer",
+        "speaker_name": "顾客",
+        "speaker_name_en": "Customer",
+        "speaker_color": "#b07a62"
+      },
+      {
+        "type": "say",
+        "is_new": false,
+        "learning_id": "n20",
+        "npc_en": "That's all for now.",
+        "npc_zh": "暂时就这些。",
+        "target_en": "Is there anything else you need?",
+        "target_zh": "还需要别的吗？",
+        "options": [
+          "Is there anything else you need?",
+          "Sorry, the card reader is not working.",
+          "Could you show me your ID, please?"
+        ],
+        "speaker": "customer",
+        "speaker_name": "顾客",
+        "speaker_name_en": "Customer",
+        "speaker_color": "#b07a62"
+      }
+    ]
+  },
+  {
+    "id": "conv_repeat_noon",
+    "venue": "convenience",
+    "title": "便利店下午班",
+    "title_en": "Store Afternoon Shift",
+    "kind": "work",
+    "priority": 11,
+    "repeatable": true,
+    "cooldown": 0,
+    "min_day": 1,
+    "min_month": 1,
+    "weekday": "any",
+    "periods": [
+      1
+    ],
+    "requires_present": [],
+    "requires_flags": [],
+    "forbids_flags": [],
+    "requires_affinity": {},
+    "requires_upgrade": [],
+    "tick": "greeting",
+    "characters": [
+      "customer"
+    ],
+    "summary": "便利店的普通下午班：补货、扫码、找零、送客。",
+    "summary_en": "An ordinary afternoon shift: stock, scan, make change, say goodbye.",
+    "learning": {
+      "new": [
+        "Would you like it iced?",
+        "The ice cream is in the freezer by the door.",
+        "The snacks are on aisle two."
+      ],
+      "recycle": [
+        "Do you need a bag for that?",
+        "That comes to twelve dollars and thirty cents.",
+        "Is there anything else you need?"
+      ]
+    },
+    "reward": {
+      "affinity": {},
+      "flags": [],
+      "cash_bonus": 0,
+      "energy": 0,
+      "grants_upgrade": []
+    },
+    "choices": [],
+    "beats": [
+      {
+        "type": "chore",
+        "chore": true,
+        "npc_en": "Restock the drink fridge and wipe the counter.",
+        "npc_zh": "把饮料柜补齐，擦一遍收银台。",
+        "speaker": "narrator",
+        "speaker_name": "旁白",
+        "speaker_name_en": "Narration",
+        "speaker_color": "#5b524a"
+      },
+      {
+        "type": "say",
+        "is_new": true,
+        "learning_id": "conv_repeat_noon_new1",
+        "npc_en": "It's so hot today. One cold drink, please.",
+        "npc_zh": "今天太热了，来瓶冷饮。",
+        "target_en": "Would you like it iced?",
+        "target_zh": "要冰的吗？",
+        "options": [
+          "Would you like it iced?",
+          "Welcome in! How can I help you today?",
+          "Do you need a bag for that?"
+        ],
+        "speaker": "customer",
+        "speaker_name": "顾客",
+        "speaker_name_en": "Customer",
+        "speaker_color": "#b07a62"
+      },
+      {
+        "type": "say",
+        "is_new": false,
+        "learning_id": "n02",
+        "npc_en": "I'll take these two bottles.",
+        "npc_zh": "我要这两瓶。",
+        "target_en": "Do you need a bag for that?",
+        "target_zh": "需要袋子吗？",
+        "options": [
+          "Do you need a bag for that?",
+          "Do you have a membership card?",
+          "Would you like me to heat it up?"
+        ],
+        "speaker": "customer",
+        "speaker_name": "顾客",
+        "speaker_name_en": "Customer",
+        "speaker_color": "#b07a62"
+      },
+      {
+        "type": "say",
+        "is_new": true,
+        "learning_id": "conv_repeat_noon_new2",
+        "npc_en": "Where can I find the ice cream?",
+        "npc_zh": "冰淇淋在哪儿？",
+        "target_en": "The ice cream is in the freezer by the door.",
+        "target_zh": "冰淇淋在门边的冰柜里。",
+        "options": [
+          "The ice cream is in the freezer by the door.",
+          "I can check the back room for you.",
+          "Please put the basket over there."
+        ],
+        "speaker": "customer",
+        "speaker_name": "顾客",
+        "speaker_name_en": "Customer",
+        "speaker_color": "#b07a62"
+      },
+      {
+        "type": "say",
+        "is_new": false,
+        "learning_id": "n03",
+        "npc_en": "How much is all this?",
+        "npc_zh": "这些一共多少钱？",
+        "target_en": "That comes to twelve dollars and thirty cents.",
+        "target_zh": "一共十二块三。",
+        "options": [
+          "That comes to twelve dollars and thirty cents.",
+          "Thanks, come again soon.",
+          "Let me scan that for you."
+        ],
+        "speaker": "customer",
+        "speaker_name": "顾客",
+        "speaker_name_en": "Customer",
+        "speaker_color": "#b07a62"
+      },
+      {
+        "type": "say",
+        "is_new": true,
+        "learning_id": "conv_repeat_noon_new3",
+        "npc_en": "I need a snack for the kids after school.",
+        "npc_zh": "放学了，给孩子买点零食。",
+        "target_en": "The snacks are on aisle two.",
+        "target_zh": "零食在二号货架。",
+        "options": [
+          "The snacks are on aisle two.",
+          "That comes to twelve dollars and thirty cents.",
+          "Here is your change, have a good night."
+        ],
+        "speaker": "customer",
+        "speaker_name": "顾客",
+        "speaker_name_en": "Customer",
+        "speaker_color": "#b07a62"
+      },
+      {
+        "type": "say",
+        "is_new": false,
+        "learning_id": "n20",
+        "npc_en": "That's all for now.",
+        "npc_zh": "暂时就这些。",
+        "target_en": "Is there anything else you need?",
+        "target_zh": "还需要别的吗？",
+        "options": [
+          "Is there anything else you need?",
+          "Sorry, the card reader is not working.",
+          "Could you show me your ID, please?"
+        ],
+        "speaker": "customer",
+        "speaker_name": "顾客",
+        "speaker_name_en": "Customer",
+        "speaker_color": "#b07a62"
+      }
+    ]
+  },
+  {
+    "id": "conv_repeat_night",
+    "venue": "convenience",
     "title": "便利店夜班",
     "title_en": "Store Night Shift",
     "kind": "work",
@@ -2181,7 +2542,9 @@
     "min_day": 1,
     "min_month": 1,
     "weekday": "any",
-    "periods": [],
+    "periods": [
+      2
+    ],
     "requires_present": [],
     "requires_flags": [],
     "forbids_flags": [],
@@ -2206,9 +2569,7 @@
       ]
     },
     "reward": {
-      "affinity": {
-        "wang": 1
-      },
+      "affinity": {},
       "flags": [],
       "cash_bonus": 0,
       "energy": 0,
@@ -2229,7 +2590,7 @@
       {
         "type": "say",
         "is_new": true,
-        "learning_id": "conv_repeat_new1",
+        "learning_id": "conv_repeat_night_new1",
         "npc_en": "I need something quick for dinner.",
         "npc_zh": "我晚饭想随便买点。",
         "target_en": "Welcome in! The sandwiches are fresh.",
@@ -2265,7 +2626,7 @@
       {
         "type": "say",
         "is_new": true,
-        "learning_id": "conv_repeat_new2",
+        "learning_id": "conv_repeat_night_new2",
         "npc_en": "Where can I find instant noodles?",
         "npc_zh": "泡面在哪儿？",
         "target_en": "The noodles are in aisle three.",
@@ -2301,7 +2662,7 @@
       {
         "type": "say",
         "is_new": true,
-        "learning_id": "conv_repeat_new3",
+        "learning_id": "conv_repeat_night_new3",
         "npc_en": "Is it safe to walk home now?",
         "npc_zh": "现在走回家安全吗？",
         "target_en": "Have a safe walk home tonight.",
@@ -2348,7 +2709,10 @@
     "min_day": 3,
     "min_month": 1,
     "weekday": "any",
-    "periods": [],
+    "periods": [
+      0,
+      1
+    ],
     "requires_present": [
       "chenyi"
     ],
@@ -2512,7 +2876,10 @@
     "min_day": 6,
     "min_month": 1,
     "weekday": "any",
-    "periods": [],
+    "periods": [
+      0,
+      1
+    ],
     "requires_present": [
       "chenyi"
     ],
@@ -2840,7 +3207,10 @@
     "min_day": 12,
     "min_month": 1,
     "weekday": "any",
-    "periods": [],
+    "periods": [
+      0,
+      1
+    ],
     "requires_present": [
       "chenyi"
     ],
@@ -2995,8 +3365,8 @@
   {
     "id": "rest_repeat",
     "venue": "restaurant",
-    "title": "午市日常",
-    "title_en": "Lunch Shift",
+    "title": "餐馆午市日常",
+    "title_en": "Restaurant Lunch Shift",
     "kind": "work",
     "priority": 10,
     "repeatable": true,
@@ -3004,7 +3374,10 @@
     "min_day": 1,
     "min_month": 1,
     "weekday": "any",
-    "periods": [],
+    "periods": [
+      0,
+      1
+    ],
     "requires_present": [],
     "requires_flags": [],
     "forbids_flags": [],
@@ -3031,9 +3404,7 @@
       ]
     },
     "reward": {
-      "affinity": {
-        "chenyi": 1
-      },
+      "affinity": {},
       "flags": [],
       "cash_bonus": 0,
       "energy": 0,
@@ -3153,6 +3524,175 @@
           "Please be careful, the plate is hot.",
           "Would you like to pack the rest to go?",
           "The kitchen is very busy right now."
+        ],
+        "speaker": "customer",
+        "speaker_name": "顾客",
+        "speaker_name_en": "Customer",
+        "speaker_color": "#b07a62"
+      }
+    ]
+  },
+  {
+    "id": "rest_repeat_night",
+    "venue": "restaurant",
+    "title": "餐馆晚市日常",
+    "title_en": "Restaurant Dinner Shift",
+    "kind": "work",
+    "priority": 10,
+    "repeatable": true,
+    "cooldown": 0,
+    "min_day": 1,
+    "min_month": 1,
+    "weekday": "any",
+    "periods": [
+      2
+    ],
+    "requires_present": [],
+    "requires_flags": [],
+    "forbids_flags": [],
+    "requires_affinity": {},
+    "requires_upgrade": [
+      "health_cert"
+    ],
+    "tick": "greeting",
+    "characters": [
+      "customer"
+    ],
+    "summary": "小餐馆的普通晚市：领位、点菜、端菜、收盘子。",
+    "summary_en": "An ordinary dinner shift: seat guests, take orders, serve, clear plates.",
+    "learning": {
+      "new": [
+        "Please follow me, I'll show you to your table.",
+        "I'll bring you another bowl of rice.",
+        "The kitchen is still open for noodles."
+      ],
+      "recycle": [
+        "Are you ready to order?",
+        "I'll bring the soup right away.",
+        "Let me refill your tea."
+      ]
+    },
+    "reward": {
+      "affinity": {},
+      "flags": [],
+      "cash_bonus": 0,
+      "energy": 0,
+      "grants_upgrade": []
+    },
+    "choices": [],
+    "beats": [
+      {
+        "type": "chore",
+        "chore": true,
+        "npc_en": "Carry the used bowls back and wipe two tables.",
+        "npc_zh": "把用过的碗碟收进后厨，擦干净两张桌子。",
+        "speaker": "narrator",
+        "speaker_name": "旁白",
+        "speaker_name_en": "Narration",
+        "speaker_color": "#5b524a"
+      },
+      {
+        "type": "say",
+        "is_new": true,
+        "learning_id": "rest_repeat_night_new1",
+        "npc_en": "Is the dinner rush over? We'd like a table.",
+        "npc_zh": "晚市高峰过了吗？我们想要张桌子。",
+        "target_en": "Please follow me, I'll show you to your table.",
+        "target_zh": "请跟我来，我带您入座。",
+        "options": [
+          "Please follow me, I'll show you to your table.",
+          "Welcome! How many people in your party?",
+          "Are you ready to order?"
+        ],
+        "speaker": "customer",
+        "speaker_name": "顾客",
+        "speaker_name_en": "Customer",
+        "speaker_color": "#b07a62"
+      },
+      {
+        "type": "say",
+        "is_new": false,
+        "learning_id": "r02",
+        "npc_en": "We've been looking at the menu.",
+        "npc_zh": "我们看了一会儿菜单。",
+        "target_en": "Are you ready to order?",
+        "target_zh": "可以点菜了吗？",
+        "options": [
+          "Are you ready to order?",
+          "Can I get you something to drink?",
+          "I'll bring the soup right away."
+        ],
+        "speaker": "customer",
+        "speaker_name": "顾客",
+        "speaker_name_en": "Customer",
+        "speaker_color": "#b07a62"
+      },
+      {
+        "type": "say",
+        "is_new": true,
+        "learning_id": "rest_repeat_night_new2",
+        "npc_en": "One more bowl of rice, please.",
+        "npc_zh": "再来一碗米饭。",
+        "target_en": "I'll bring you another bowl of rice.",
+        "target_zh": "我给您再端一碗米饭来。",
+        "options": [
+          "I'll bring you another bowl of rice.",
+          "I'm sorry for the wait, here is your order.",
+          "Would you like rice or noodles with that?"
+        ],
+        "speaker": "customer",
+        "speaker_name": "顾客",
+        "speaker_name_en": "Customer",
+        "speaker_color": "#b07a62"
+      },
+      {
+        "type": "say",
+        "is_new": false,
+        "learning_id": "r08",
+        "npc_en": "Where is our soup?",
+        "npc_zh": "我们的汤呢？",
+        "target_en": "I'll bring the soup right away.",
+        "target_zh": "汤马上给您端来。",
+        "options": [
+          "I'll bring the soup right away.",
+          "Sorry, I brought you the wrong dish.",
+          "Thank you for waiting so patiently."
+        ],
+        "speaker": "customer",
+        "speaker_name": "顾客",
+        "speaker_name_en": "Customer",
+        "speaker_color": "#b07a62"
+      },
+      {
+        "type": "say",
+        "is_new": true,
+        "learning_id": "rest_repeat_night_new3",
+        "npc_en": "What's still available this late?",
+        "npc_zh": "这么晚还有什么能点的？",
+        "target_en": "The kitchen is still open for noodles.",
+        "target_zh": "后厨还能做面。",
+        "options": [
+          "The kitchen is still open for noodles.",
+          "Today's special is braised beef noodles.",
+          "Would you like it spicy or mild?"
+        ],
+        "speaker": "customer",
+        "speaker_name": "顾客",
+        "speaker_name_en": "Customer",
+        "speaker_color": "#b07a62"
+      },
+      {
+        "type": "say",
+        "is_new": false,
+        "learning_id": "r15",
+        "npc_en": "My tea is empty.",
+        "npc_zh": "我的茶没了。",
+        "target_en": "Let me refill your tea.",
+        "target_zh": "我给您续点茶。",
+        "options": [
+          "Let me refill your tea.",
+          "Please be careful, the plate is hot.",
+          "Would you like to pack the rest to go?"
         ],
         "speaker": "customer",
         "speaker_name": "顾客",
@@ -4409,7 +4949,9 @@
     "min_day": 1,
     "min_month": 1,
     "weekday": "any",
-    "periods": [],
+    "periods": [
+      2
+    ],
     "requires_present": [],
     "requires_flags": [],
     "forbids_flags": [],
@@ -4434,10 +4976,7 @@
       ]
     },
     "reward": {
-      "affinity": {
-        "leo": 1,
-        "alan": 1
-      },
+      "affinity": {},
       "flags": [],
       "cash_bonus": 0,
       "energy": 0,
@@ -4824,9 +5363,7 @@
       "recycle": []
     },
     "reward": {
-      "affinity": {
-        "zhou": 2
-      },
+      "affinity": {},
       "flags": [
         "home_rent_note"
       ],
@@ -5161,9 +5698,7 @@
       "recycle": []
     },
     "reward": {
-      "affinity": {
-        "zhou": 2
-      },
+      "affinity": {},
       "flags": [
         "market_budget"
       ],

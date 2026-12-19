@@ -11,6 +11,10 @@
     "zh": "老样子，燕麦拿铁。你记住了。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "fang"
   },
   {
@@ -25,6 +29,9 @@
     "zh": "早上好！今天比昨天冷。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0
+    ],
     "affinity_char": "fang"
   },
   {
@@ -39,6 +46,10 @@
     "zh": "不用找了。你看起来挺累。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "fang"
   },
   {
@@ -53,6 +64,10 @@
     "zh": "一杯澳白，少糖，和上次一样。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "fang"
   },
   {
@@ -67,6 +82,10 @@
     "zh": "抱歉我迟到了！还能点吗？",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "fang"
   },
   {
@@ -81,6 +100,10 @@
     "zh": "两杯咖啡带走，快点！",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "fang"
   },
   {
@@ -95,6 +118,9 @@
     "zh": "今天真安静，人都去哪儿了？",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      1
+    ],
     "affinity_char": "fang"
   },
   {
@@ -109,6 +135,10 @@
     "zh": "又下雨了，我在这儿多坐会儿。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "fang"
   },
   {
@@ -123,6 +153,9 @@
     "zh": "今天真安静，连机器都像没睡醒。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      1
+    ],
     "affinity_char": "fang"
   },
   {
@@ -137,6 +170,10 @@
     "zh": "这咖啡又是凉的。你是新来的吧？",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "fang"
   },
   {
@@ -151,6 +188,10 @@
     "zh": "我说了不要糖。你听得见吗？",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "fang"
   },
   {
@@ -166,6 +207,10 @@
     "min_day": 12,
     "requires_present": [
       "lin"
+    ],
+    "periods": [
+      0,
+      1
     ],
     "affinity_char": "fang"
   },
@@ -183,6 +228,10 @@
     "requires_present": [
       "fang"
     ],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "fang"
   },
   {
@@ -198,6 +247,10 @@
     "min_day": 8,
     "requires_present": [
       "chen"
+    ],
+    "periods": [
+      0,
+      1
     ],
     "affinity_char": "fang"
   },
@@ -215,6 +268,10 @@
     "requires_present": [
       "lin"
     ],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "fang"
   },
   {
@@ -231,6 +288,10 @@
     "requires_present": [
       "fang"
     ],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "fang"
   },
   {
@@ -245,6 +306,9 @@
     "zh": "昨晚整条街都停电了。",
     "min_day": 7,
     "requires_present": [],
+    "periods": [
+      0
+    ],
     "affinity_char": "fang"
   },
   {
@@ -259,6 +323,9 @@
     "zh": "晚上好，老样子，冰茶。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      2
+    ],
     "affinity_char": "wang"
   },
   {
@@ -273,6 +340,9 @@
     "zh": "你又上夜班？注意身体。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      2
+    ],
     "affinity_char": "wang"
   },
   {
@@ -287,6 +357,11 @@
     "zh": "今天发工资了，这个给我来两个。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "wang"
   },
   {
@@ -301,6 +376,11 @@
     "zh": "队伍排到哪儿了？都排到门外了！",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "wang"
   },
   {
@@ -315,6 +395,11 @@
     "zh": "后面还有热食吗？",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "wang"
   },
   {
@@ -329,6 +414,11 @@
     "zh": "能查一下这个价格吗？标错了。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "wang"
   },
   {
@@ -343,6 +433,9 @@
     "zh": "这个点真安静，连冰箱都显得吵。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      2
+    ],
     "affinity_char": "wang"
   },
   {
@@ -357,6 +450,11 @@
     "zh": "你找错钱了，再数一遍。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "wang"
   },
   {
@@ -371,6 +469,11 @@
     "zh": "这店怎么老是什么都缺货？",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "wang"
   },
   {
@@ -386,6 +489,11 @@
     "min_day": 9,
     "requires_present": [
       "wang"
+    ],
+    "periods": [
+      0,
+      1,
+      2
     ],
     "affinity_char": "wang"
   },
@@ -403,6 +511,11 @@
     "requires_present": [
       "wang"
     ],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "wang"
   },
   {
@@ -417,6 +530,11 @@
     "zh": "有个男的把钱夹掉在门口了，我交给收银台了。",
     "min_day": 8,
     "requires_present": [],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "wang"
   },
   {
@@ -433,6 +551,11 @@
     "requires_present": [
       "wang"
     ],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "wang"
   },
   {
@@ -447,6 +570,9 @@
     "zh": "酒吧门口又有人打架，回家小心点。",
     "min_day": 10,
     "requires_present": [],
+    "periods": [
+      2
+    ],
     "affinity_char": "wang"
   },
   {
@@ -463,6 +589,11 @@
     "requires_present": [
       "wang"
     ],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "wang"
   },
   {
@@ -477,6 +608,11 @@
     "zh": "我们还是坐角落那张老位置。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "chenyi"
   },
   {
@@ -491,6 +627,11 @@
     "zh": "上周的牛肉面不错，再来一份。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "chenyi"
   },
   {
@@ -505,6 +646,11 @@
     "zh": "不好意思，我们十分钟前就要桌了。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "chenyi"
   },
   {
@@ -519,6 +665,10 @@
     "zh": "我们的菜呢？我们赶时间。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "chenyi"
   },
   {
@@ -533,6 +683,9 @@
     "zh": "今晚店里真空，一直这样吗？",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      2
+    ],
     "affinity_char": "chenyi"
   },
   {
@@ -547,6 +700,11 @@
     "zh": "外面下大了，我们能坐离门远点吗？",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "chenyi"
   },
   {
@@ -561,6 +719,11 @@
     "zh": "这汤是凉的。你确定你在这儿上班？",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "chenyi"
   },
   {
@@ -575,6 +738,11 @@
     "zh": "我说了不要葱。你是不听人说话吗？",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "chenyi"
   },
   {
@@ -590,6 +758,11 @@
     "min_day": 10,
     "requires_present": [
       "chenyi"
+    ],
+    "periods": [
+      0,
+      1,
+      2
     ],
     "affinity_char": "chenyi"
   },
@@ -607,6 +780,11 @@
     "requires_present": [
       "chenyi"
     ],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "chenyi"
   },
   {
@@ -621,6 +799,9 @@
     "zh": "我的位置空着？好，老样子。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      2
+    ],
     "affinity_char": "qiangge"
   },
   {
@@ -635,6 +816,9 @@
     "zh": "今晚乐队更好，歌手看起来不一样。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      2
+    ],
     "affinity_char": "qiangge"
   },
   {
@@ -649,6 +833,9 @@
     "zh": "三杯啤酒一杯威士忌，快点！",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      2
+    ],
     "affinity_char": "qiangge"
   },
   {
@@ -663,6 +850,9 @@
     "zh": "安静的周二，雨把人都留家里了。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      2
+    ],
     "affinity_char": "qiangge"
   },
   {
@@ -677,6 +867,9 @@
     "zh": "我外套湿透了，能放门边吗？",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      2
+    ],
     "affinity_char": "qiangge"
   },
   {
@@ -692,6 +885,9 @@
     "min_day": 1,
     "requires_present": [
       "laozheng"
+    ],
+    "periods": [
+      2
     ],
     "affinity_char": "qiangge"
   },
@@ -709,6 +905,9 @@
     "requires_present": [
       "alan"
     ],
+    "periods": [
+      2
+    ],
     "affinity_char": "qiangge"
   },
   {
@@ -724,6 +923,9 @@
     "min_day": 12,
     "requires_present": [
       "leo"
+    ],
+    "periods": [
+      2
     ],
     "affinity_char": "qiangge"
   },
@@ -741,6 +943,9 @@
     "requires_present": [
       "qiangge"
     ],
+    "periods": [
+      2
+    ],
     "affinity_char": "qiangge"
   },
   {
@@ -756,6 +961,9 @@
     "min_day": 12,
     "requires_present": [
       "laozheng"
+    ],
+    "periods": [
+      2
     ],
     "affinity_char": "qiangge"
   },
@@ -773,6 +981,9 @@
     "requires_present": [
       "alan"
     ],
+    "periods": [
+      2
+    ],
     "affinity_char": "qiangge"
   },
   {
@@ -789,6 +1000,11 @@
     "requires_present": [
       "zhou"
     ],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "zhou"
   },
   {
@@ -803,6 +1019,9 @@
     "zh": "走廊的灯又闪了一下。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      2
+    ],
     "affinity_char": "zhou"
   },
   {
@@ -819,6 +1038,9 @@
     "requires_present": [
       "zhou"
     ],
+    "periods": [
+      2
+    ],
     "affinity_char": "zhou"
   },
   {
@@ -833,6 +1055,11 @@
     "zh": "雨打在窗上，天花板角落又渗水了。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "zhou"
   },
   {
@@ -848,6 +1075,9 @@
     "min_day": 1,
     "requires_present": [
       "xiaomei"
+    ],
+    "periods": [
+      2
     ],
     "affinity_char": "zhou"
   },
@@ -865,6 +1095,11 @@
     "requires_present": [
       "zhou"
     ],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "zhou"
   },
   {
@@ -881,6 +1116,11 @@
     "requires_present": [
       "xiaomei"
     ],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "zhou"
   },
   {
@@ -895,6 +1135,11 @@
     "zh": "门缝里塞进来一封房东的信。",
     "min_day": 7,
     "requires_present": [],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "zhou"
   },
   {
@@ -909,6 +1154,10 @@
     "zh": "那几位老人又在下棋，每盘都吵。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "lin"
   },
   {
@@ -923,6 +1172,10 @@
     "zh": "湖边那只狗终于让我摸了。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "lin"
   },
   {
@@ -937,6 +1190,10 @@
     "zh": "今天喷泉没开，公园显得空。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "lin"
   },
   {
@@ -951,6 +1208,9 @@
     "zh": "我每天下午都来，只有这儿能坐得住。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      1
+    ],
     "affinity_char": "lin"
   },
   {
@@ -965,6 +1225,10 @@
     "zh": "落叶堆在长椅边。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "lin"
   },
   {
@@ -979,6 +1243,10 @@
     "zh": "看着点路，那是给我狗喝的水。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "lin"
   },
   {
@@ -994,6 +1262,10 @@
     "min_day": 12,
     "requires_present": [
       "alan"
+    ],
+    "periods": [
+      0,
+      1
     ],
     "affinity_char": "lin"
   },
@@ -1011,6 +1283,10 @@
     "requires_present": [
       "lin"
     ],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "lin"
   },
   {
@@ -1027,6 +1303,10 @@
     "requires_present": [
       "xiaotang"
     ],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "xiaotang"
   },
   {
@@ -1041,6 +1321,10 @@
     "zh": "抱歉，自习室满了，得等位置。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "xiaotang"
   },
   {
@@ -1055,6 +1339,9 @@
     "zh": "图书馆几乎空了，钟声很响。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      1
+    ],
     "affinity_char": "xiaotang"
   },
   {
@@ -1069,6 +1356,10 @@
     "zh": "大家以为图书馆很安静，其实只是都累了。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "xiaotang"
   },
   {
@@ -1083,6 +1374,10 @@
     "zh": "雨顺着高窗流下来，门口有人落了一把伞。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "xiaotang"
   },
   {
@@ -1099,6 +1394,10 @@
     "requires_present": [
       "xiaotang"
     ],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "xiaotang"
   },
   {
@@ -1113,6 +1412,10 @@
     "zh": "你上个月借的那本书，现在有人排队等。",
     "min_day": 7,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "xiaotang"
   },
   {
@@ -1129,6 +1432,10 @@
     "requires_present": [
       "he"
     ],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "he"
   },
   {
@@ -1143,6 +1450,10 @@
     "zh": "请填这张表，等叫号。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "he"
   },
   {
@@ -1157,6 +1468,9 @@
     "zh": "候诊室满了，角落里有孩子在哭。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0
+    ],
     "affinity_char": "he"
   },
   {
@@ -1171,6 +1485,9 @@
     "zh": "走廊很安静，自动售货机嗡嗡响。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      1
+    ],
     "affinity_char": "he"
   },
   {
@@ -1185,6 +1502,10 @@
     "zh": "你上周没来，我们不能一直给你留号。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "he"
   },
   {
@@ -1200,6 +1521,10 @@
     "min_day": 8,
     "requires_present": [
       "he"
+    ],
+    "periods": [
+      0,
+      1
     ],
     "affinity_char": "he"
   },
@@ -1217,6 +1542,10 @@
     "requires_present": [
       "xiaozhou"
     ],
+    "periods": [
+      1,
+      2
+    ],
     "affinity_char": "xiaozhou"
   },
   {
@@ -1231,6 +1560,9 @@
     "zh": "八点那场满了，晚场还有座。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      2
+    ],
     "affinity_char": "xiaozhou"
   },
   {
@@ -1245,6 +1577,10 @@
     "zh": "两场之间大厅空了，爆米花机安静下来。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      1,
+      2
+    ],
     "affinity_char": "xiaozhou"
   },
   {
@@ -1259,6 +1595,10 @@
     "zh": "外面下雨了，再看一场？",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      1,
+      2
+    ],
     "affinity_char": "xiaozhou"
   },
   {
@@ -1274,6 +1614,10 @@
     "min_day": 9,
     "requires_present": [
       "xiaozhou"
+    ],
+    "periods": [
+      1,
+      2
     ],
     "affinity_char": "xiaozhou"
   },
@@ -1291,6 +1635,9 @@
     "requires_present": [
       "liu"
     ],
+    "periods": [
+      0
+    ],
     "affinity_char": "liu"
   },
   {
@@ -1305,6 +1652,10 @@
     "zh": "两样五块！最后一袋！快点！",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "liu"
   },
   {
@@ -1319,6 +1670,9 @@
     "zh": "下午慢，我们收拾收拾，等傍晚的人。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      1
+    ],
     "affinity_char": "liu"
   },
   {
@@ -1333,6 +1687,10 @@
     "zh": "下雨鱼便宜，谁也不愿意拎回家。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "liu"
   },
   {
@@ -1348,6 +1706,10 @@
     "min_day": 10,
     "requires_present": [
       "liu"
+    ],
+    "periods": [
+      0,
+      1
     ],
     "affinity_char": "liu"
   },
@@ -1365,6 +1727,11 @@
     "requires_present": [
       "laoma"
     ],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "laoma"
   },
   {
@@ -1379,6 +1746,11 @@
     "zh": "请退到线后！车要进站了。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "laoma"
   },
   {
@@ -1393,6 +1765,9 @@
     "zh": "末班车在二号口怠速，车站几乎空了。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      2
+    ],
     "affinity_char": "laoma"
   },
   {
@@ -1407,6 +1782,11 @@
     "zh": "看好包，这车站没看起来那么安全。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1,
+      2
+    ],
     "affinity_char": "laoma"
   },
   {
@@ -1423,6 +1803,10 @@
     "requires_present": [
       "xiaoxu"
     ],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "xiaoxu"
   },
   {
@@ -1437,6 +1821,10 @@
     "zh": "社区中心很安静，办公室里有收音机声。",
     "min_day": 1,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "xiaoxu"
   },
   {
@@ -1453,6 +1841,10 @@
     "requires_present": [
       "xiaoxu"
     ],
+    "periods": [
+      0,
+      1
+    ],
     "affinity_char": "xiaoxu"
   },
   {
@@ -1467,6 +1859,910 @@
     "zh": "公告栏贴出新通知：晚间免费课程，名额有限。",
     "min_day": 7,
     "requires_present": [],
+    "periods": [
+      0,
+      1
+    ],
+    "affinity_char": "xiaoxu"
+  },
+  {
+    "id": "pack_101",
+    "venue": "cafe",
+    "tag": "regular",
+    "speaker": "customer",
+    "speaker_name": "顾客",
+    "speaker_name_en": "Customer",
+    "speaker_color": "#b07a62",
+    "en": "Morning! One black coffee and a croissant, please.",
+    "zh": "早上好！一杯黑咖啡和一个可颂。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      0
+    ],
+    "affinity_char": "fang"
+  },
+  {
+    "id": "pack_102",
+    "venue": "cafe",
+    "tag": "regular",
+    "speaker": "customer",
+    "speaker_name": "顾客",
+    "speaker_name_en": "Customer",
+    "speaker_color": "#b07a62",
+    "en": "The 8:15 bus was late again. I barely made it.",
+    "zh": "八点一刻那班公交又晚了，我差点迟到。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      0
+    ],
+    "affinity_char": "fang"
+  },
+  {
+    "id": "pack_103",
+    "venue": "cafe",
+    "tag": "slow",
+    "speaker": "customer",
+    "speaker_name": "顾客",
+    "speaker_name_en": "Customer",
+    "speaker_color": "#b07a62",
+    "en": "The afternoon is always slower here.",
+    "zh": "下午这里总是慢一些。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      1
+    ],
+    "affinity_char": "fang"
+  },
+  {
+    "id": "pack_104",
+    "venue": "cafe",
+    "tag": "regular",
+    "speaker": "customer",
+    "speaker_name": "顾客",
+    "speaker_name_en": "Customer",
+    "speaker_color": "#b07a62",
+    "en": "An iced latte, please. It's warm today.",
+    "zh": "一杯冰拿铁，今天挺热的。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      1
+    ],
+    "affinity_char": "fang"
+  },
+  {
+    "id": "pack_105",
+    "venue": "convenience",
+    "tag": "busy",
+    "speaker": "customer",
+    "speaker_name": "顾客",
+    "speaker_name_en": "Customer",
+    "speaker_color": "#b07a62",
+    "en": "One hot coffee and a steamed bun, please.",
+    "zh": "一杯热咖啡和一个包子。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      0
+    ],
+    "affinity_char": "wang"
+  },
+  {
+    "id": "pack_106",
+    "venue": "convenience",
+    "tag": "regular",
+    "speaker": "customer",
+    "speaker_name": "顾客",
+    "speaker_name_en": "Customer",
+    "speaker_color": "#b07a62",
+    "en": "I'm running late for the bus. Just this sandwich.",
+    "zh": "我赶公交，只要这个三明治。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      0
+    ],
+    "affinity_char": "wang"
+  },
+  {
+    "id": "pack_107",
+    "venue": "convenience",
+    "tag": "slow",
+    "speaker": "customer",
+    "speaker_name": "顾客",
+    "speaker_name_en": "Customer",
+    "speaker_color": "#b07a62",
+    "en": "It's too hot for hot food. I'll take an ice cream.",
+    "zh": "太热了，不想吃热的，来个冰淇淋。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      1
+    ],
+    "affinity_char": "wang"
+  },
+  {
+    "id": "pack_108",
+    "venue": "convenience",
+    "tag": "regular",
+    "speaker": "customer",
+    "speaker_name": "顾客",
+    "speaker_name_en": "Customer",
+    "speaker_color": "#b07a62",
+    "en": "After school, the kids always clean out the snacks.",
+    "zh": "一放学，孩子们就把零食买空。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      1
+    ],
+    "affinity_char": "wang"
+  },
+  {
+    "id": "pack_109",
+    "venue": "convenience",
+    "tag": "slow",
+    "speaker": "customer",
+    "speaker_name": "顾客",
+    "speaker_name_en": "Customer",
+    "speaker_color": "#b07a62",
+    "en": "One iced tea and a pack of gum, please. It's late.",
+    "zh": "一杯冰茶和一包口香糖。这么晚了。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      2
+    ],
+    "affinity_char": "wang"
+  },
+  {
+    "id": "pack_110",
+    "venue": "convenience",
+    "tag": "regular",
+    "speaker": "customer",
+    "speaker_name": "顾客",
+    "speaker_name_en": "Customer",
+    "speaker_color": "#b07a62",
+    "en": "The last bus has gone. I'm grabbing something quick.",
+    "zh": "末班车走了，我随便买点。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      2
+    ],
+    "affinity_char": "wang"
+  },
+  {
+    "id": "pack_111",
+    "venue": "restaurant",
+    "tag": "regular",
+    "speaker": "customer",
+    "speaker_name": "顾客",
+    "speaker_name_en": "Customer",
+    "speaker_color": "#b07a62",
+    "en": "One congee and two fried buns, please.",
+    "zh": "一碗粥两个煎包。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      0
+    ],
+    "affinity_char": "chenyi"
+  },
+  {
+    "id": "pack_112",
+    "venue": "restaurant",
+    "tag": "regular",
+    "speaker": "customer",
+    "speaker_name": "顾客",
+    "speaker_name_en": "Customer",
+    "speaker_color": "#b07a62",
+    "en": "Is breakfast still being served?",
+    "zh": "还供应早餐吗？",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      0
+    ],
+    "affinity_char": "chenyi"
+  },
+  {
+    "id": "pack_113",
+    "venue": "restaurant",
+    "tag": "slow",
+    "speaker": "customer",
+    "speaker_name": "顾客",
+    "speaker_name_en": "Customer",
+    "speaker_color": "#b07a62",
+    "en": "A late lunch for one. Is the kitchen still open?",
+    "zh": "一个人来吃顿晚午饭，后厨还开吗？",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      1
+    ],
+    "affinity_char": "chenyi"
+  },
+  {
+    "id": "pack_114",
+    "venue": "restaurant",
+    "tag": "slow",
+    "speaker": "customer",
+    "speaker_name": "顾客",
+    "speaker_name_en": "Customer",
+    "speaker_color": "#b07a62",
+    "en": "The afternoon is quieter than lunchtime.",
+    "zh": "下午比午市清静多了。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      1
+    ],
+    "affinity_char": "chenyi"
+  },
+  {
+    "id": "pack_115",
+    "venue": "restaurant",
+    "tag": "busy",
+    "speaker": "customer",
+    "speaker_name": "顾客",
+    "speaker_name_en": "Customer",
+    "speaker_color": "#b07a62",
+    "en": "Is the dinner rush over? We'd like a table.",
+    "zh": "晚市高峰过了吗？我们想要张桌子。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      2
+    ],
+    "affinity_char": "chenyi"
+  },
+  {
+    "id": "pack_116",
+    "venue": "restaurant",
+    "tag": "busy",
+    "speaker": "customer",
+    "speaker_name": "顾客",
+    "speaker_name_en": "Customer",
+    "speaker_color": "#b07a62",
+    "en": "What's still available this late?",
+    "zh": "这么晚还有什么能点的？",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      2
+    ],
+    "affinity_char": "chenyi"
+  },
+  {
+    "id": "pack_117",
+    "venue": "home",
+    "tag": "slow",
+    "speaker": "narrator",
+    "speaker_name": "旁白",
+    "speaker_name_en": "Narration",
+    "speaker_color": "#5b524a",
+    "en": "The kettle clicks in the kitchen.",
+    "zh": "厨房里的水壶咔哒一声跳了。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      0
+    ],
+    "affinity_char": "zhou"
+  },
+  {
+    "id": "pack_118",
+    "venue": "home",
+    "tag": "regular",
+    "speaker": "zhou",
+    "speaker_name": "周叔",
+    "speaker_name_en": "Mr. Zhou",
+    "speaker_color": "#a87a52",
+    "en": "Morning. Did the hot water come back?",
+    "zh": "早啊，热水来了没？",
+    "min_day": 1,
+    "requires_present": [
+      "zhou"
+    ],
+    "periods": [
+      0
+    ],
+    "affinity_char": "zhou"
+  },
+  {
+    "id": "pack_119",
+    "venue": "home",
+    "tag": "slow",
+    "speaker": "narrator",
+    "speaker_name": "旁白",
+    "speaker_name_en": "Narration",
+    "speaker_color": "#5b524a",
+    "en": "The afternoon sun falls across the hallway.",
+    "zh": "下午的阳光斜斜照进走廊。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      1
+    ],
+    "affinity_char": "zhou"
+  },
+  {
+    "id": "pack_120",
+    "venue": "home",
+    "tag": "slow",
+    "speaker": "narrator",
+    "speaker_name": "旁白",
+    "speaker_name_en": "Narration",
+    "speaker_color": "#5b524a",
+    "en": "The afternoon hallway is quiet today.",
+    "zh": "下午的走廊今天很安静。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      1
+    ],
+    "affinity_char": "zhou"
+  },
+  {
+    "id": "pack_121",
+    "venue": "home",
+    "tag": "slow",
+    "speaker": "narrator",
+    "speaker_name": "旁白",
+    "speaker_name_en": "Narration",
+    "speaker_color": "#5b524a",
+    "en": "The building settles into the night.",
+    "zh": "整栋楼沉进夜色里。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      2
+    ],
+    "affinity_char": "zhou"
+  },
+  {
+    "id": "pack_122",
+    "venue": "home",
+    "tag": "regular",
+    "speaker": "zhou",
+    "speaker_name": "周叔",
+    "speaker_name_en": "Mr. Zhou",
+    "speaker_color": "#a87a52",
+    "en": "Late again? Lock the door when you come in.",
+    "zh": "又这么晚？回来记得锁门。",
+    "min_day": 1,
+    "requires_present": [
+      "zhou"
+    ],
+    "periods": [
+      2
+    ],
+    "affinity_char": "zhou"
+  },
+  {
+    "id": "pack_123",
+    "venue": "park",
+    "tag": "regular",
+    "speaker": "customer",
+    "speaker_name": "顾客",
+    "speaker_name_en": "Customer",
+    "speaker_color": "#b07a62",
+    "en": "The morning walkers take the whole path.",
+    "zh": "早起遛弯的人把路都占了。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      0
+    ],
+    "affinity_char": "lin"
+  },
+  {
+    "id": "pack_124",
+    "venue": "park",
+    "tag": "slow",
+    "speaker": "narrator",
+    "speaker_name": "旁白",
+    "speaker_name_en": "Narration",
+    "speaker_color": "#5b524a",
+    "en": "Morning mist hangs over the fountain.",
+    "zh": "晨雾罩在喷泉上。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      0
+    ],
+    "affinity_char": "lin"
+  },
+  {
+    "id": "pack_125",
+    "venue": "park",
+    "tag": "regular",
+    "speaker": "customer",
+    "speaker_name": "顾客",
+    "speaker_name_en": "Customer",
+    "speaker_color": "#b07a62",
+    "en": "It's warmer in the afternoon. Let's sit on the grass.",
+    "zh": "下午暖和，我们坐草地上吧。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      1
+    ],
+    "affinity_char": "lin"
+  },
+  {
+    "id": "pack_126",
+    "venue": "park",
+    "tag": "slow",
+    "speaker": "narrator",
+    "speaker_name": "旁白",
+    "speaker_name_en": "Narration",
+    "speaker_color": "#5b524a",
+    "en": "The afternoon light stretches across the benches.",
+    "zh": "午后的光拉长了长椅的影子。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      1
+    ],
+    "affinity_char": "lin"
+  },
+  {
+    "id": "pack_127",
+    "venue": "library",
+    "tag": "busy",
+    "speaker": "narrator",
+    "speaker_name": "旁白",
+    "speaker_name_en": "Narration",
+    "speaker_color": "#5b524a",
+    "en": "The morning study room fills up fast.",
+    "zh": "早上的自习室很快坐满。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      0
+    ],
+    "affinity_char": "xiaotang"
+  },
+  {
+    "id": "pack_128",
+    "venue": "library",
+    "tag": "regular",
+    "speaker": "librarian",
+    "speaker_name": "图书管理员",
+    "speaker_name_en": "Librarian",
+    "speaker_color": "#6b88b5",
+    "en": "The new books arrived this morning.",
+    "zh": "新书今天上午到了。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      0
+    ],
+    "affinity_char": "xiaotang"
+  },
+  {
+    "id": "pack_129",
+    "venue": "library",
+    "tag": "slow",
+    "speaker": "librarian",
+    "speaker_name": "图书管理员",
+    "speaker_name_en": "Librarian",
+    "speaker_color": "#6b88b5",
+    "en": "Afternoon is the quietest time to study here.",
+    "zh": "下午是这里最安静的学习时段。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      1
+    ],
+    "affinity_char": "xiaotang"
+  },
+  {
+    "id": "pack_130",
+    "venue": "library",
+    "tag": "slow",
+    "speaker": "narrator",
+    "speaker_name": "旁白",
+    "speaker_name_en": "Narration",
+    "speaker_color": "#5b524a",
+    "en": "The afternoon sun warms the reading room.",
+    "zh": "下午的阳光把阅览室晒暖了。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      1
+    ],
+    "affinity_char": "xiaotang"
+  },
+  {
+    "id": "pack_131",
+    "venue": "hospital",
+    "tag": "busy",
+    "speaker": "nurse",
+    "speaker_name": "护士",
+    "speaker_name_en": "Nurse",
+    "speaker_color": "#6f9fa6",
+    "en": "Morning clinic is busy. Please take a number.",
+    "zh": "上午门诊忙，请先取号。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      0
+    ],
+    "affinity_char": "he"
+  },
+  {
+    "id": "pack_132",
+    "venue": "hospital",
+    "tag": "regular",
+    "speaker": "he",
+    "speaker_name": "何护士长",
+    "speaker_name_en": "Head Nurse He",
+    "speaker_color": "#5e9a9f",
+    "en": "Morning reports first, tests after.",
+    "zh": "上午先看报告，后面再检查。",
+    "min_day": 1,
+    "requires_present": [
+      "he"
+    ],
+    "periods": [
+      0
+    ],
+    "affinity_char": "he"
+  },
+  {
+    "id": "pack_133",
+    "venue": "hospital",
+    "tag": "slow",
+    "speaker": "he",
+    "speaker_name": "何护士长",
+    "speaker_name_en": "Head Nurse He",
+    "speaker_color": "#5e9a9f",
+    "en": "Afternoon results are in. Take a seat.",
+    "zh": "下午结果出来了，先坐。",
+    "min_day": 1,
+    "requires_present": [
+      "he"
+    ],
+    "periods": [
+      1
+    ],
+    "affinity_char": "he"
+  },
+  {
+    "id": "pack_134",
+    "venue": "hospital",
+    "tag": "slow",
+    "speaker": "narrator",
+    "speaker_name": "旁白",
+    "speaker_name_en": "Narration",
+    "speaker_color": "#5b524a",
+    "en": "The afternoon corridor smells of disinfectant.",
+    "zh": "下午的走廊里满是消毒水味。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      1
+    ],
+    "affinity_char": "he"
+  },
+  {
+    "id": "pack_135",
+    "venue": "cinema",
+    "tag": "busy",
+    "speaker": "staff",
+    "speaker_name": "站务员",
+    "speaker_name_en": "Station Staff",
+    "speaker_color": "#8a8f9a",
+    "en": "The afternoon show is half empty. Pick any seat.",
+    "zh": "下午场人不多，随便坐。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      1
+    ],
+    "affinity_char": "xiaozhou"
+  },
+  {
+    "id": "pack_136",
+    "venue": "cinema",
+    "tag": "slow",
+    "speaker": "narrator",
+    "speaker_name": "旁白",
+    "speaker_name_en": "Narration",
+    "speaker_color": "#5b524a",
+    "en": "The afternoon lobby is bright and quiet.",
+    "zh": "下午的大厅明亮又安静。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      1
+    ],
+    "affinity_char": "xiaozhou"
+  },
+  {
+    "id": "pack_137",
+    "venue": "cinema",
+    "tag": "busy",
+    "speaker": "staff",
+    "speaker_name": "站务员",
+    "speaker_name_en": "Station Staff",
+    "speaker_color": "#8a8f9a",
+    "en": "The last show starts at ten. Don't miss the credits.",
+    "zh": "最后一场十点开始，字幕别错过。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      2
+    ],
+    "affinity_char": "xiaozhou"
+  },
+  {
+    "id": "pack_138",
+    "venue": "cinema",
+    "tag": "regular",
+    "speaker": "customer",
+    "speaker_name": "顾客",
+    "speaker_name_en": "Customer",
+    "speaker_color": "#b07a62",
+    "en": "The night show is packed tonight.",
+    "zh": "今晚夜场满座了。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      2
+    ],
+    "affinity_char": "xiaozhou"
+  },
+  {
+    "id": "pack_139",
+    "venue": "market",
+    "tag": "busy",
+    "speaker": "vendor",
+    "speaker_name": "摊主",
+    "speaker_name_en": "Vendor",
+    "speaker_color": "#8fa36b",
+    "en": "Morning vegetables are the freshest. Pick fast!",
+    "zh": "早上的菜最新鲜，快点挑！",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      0
+    ],
+    "affinity_char": "liu"
+  },
+  {
+    "id": "pack_140",
+    "venue": "market",
+    "tag": "regular",
+    "speaker": "customer",
+    "speaker_name": "顾客",
+    "speaker_name_en": "Customer",
+    "speaker_color": "#b07a62",
+    "en": "I come early before the good fish are gone.",
+    "zh": "我赶早来，怕好鱼卖完。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      0
+    ],
+    "affinity_char": "liu"
+  },
+  {
+    "id": "pack_141",
+    "venue": "market",
+    "tag": "slow",
+    "speaker": "vendor",
+    "speaker_name": "摊主",
+    "speaker_name_en": "Vendor",
+    "speaker_color": "#8fa36b",
+    "en": "Afternoon prices are lower. Take a look.",
+    "zh": "下午便宜了，来看看。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      1
+    ],
+    "affinity_char": "liu"
+  },
+  {
+    "id": "pack_142",
+    "venue": "market",
+    "tag": "slow",
+    "speaker": "liu",
+    "speaker_name": "刘婶",
+    "speaker_name_en": "Aunt Liu",
+    "speaker_color": "#8ca35e",
+    "en": "Afternoon is for cleaning up. Tomorrow's stock is coming.",
+    "zh": "下午收摊，明天的货快到了。",
+    "min_day": 1,
+    "requires_present": [
+      "liu"
+    ],
+    "periods": [
+      1
+    ],
+    "affinity_char": "liu"
+  },
+  {
+    "id": "pack_143",
+    "venue": "bus_station",
+    "tag": "regular",
+    "speaker": "laoma",
+    "speaker_name": "老马",
+    "speaker_name_en": "Lao Ma",
+    "speaker_color": "#7f8a96",
+    "en": "First bus leaves at six. You're early.",
+    "zh": "头班车六点发，你来早了。",
+    "min_day": 1,
+    "requires_present": [
+      "laoma"
+    ],
+    "periods": [
+      0
+    ],
+    "affinity_char": "laoma"
+  },
+  {
+    "id": "pack_144",
+    "venue": "bus_station",
+    "tag": "busy",
+    "speaker": "narrator",
+    "speaker_name": "旁白",
+    "speaker_name_en": "Narration",
+    "speaker_color": "#5b524a",
+    "en": "The morning platform fills with commuters.",
+    "zh": "早上站台挤满了赶车的人。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      0
+    ],
+    "affinity_char": "laoma"
+  },
+  {
+    "id": "pack_145",
+    "venue": "bus_station",
+    "tag": "slow",
+    "speaker": "laoma",
+    "speaker_name": "老马",
+    "speaker_name_en": "Lao Ma",
+    "speaker_color": "#7f8a96",
+    "en": "Afternoon is the slow stretch. Sit anywhere.",
+    "zh": "下午是最闲的时候，随便坐。",
+    "min_day": 1,
+    "requires_present": [
+      "laoma"
+    ],
+    "periods": [
+      1
+    ],
+    "affinity_char": "laoma"
+  },
+  {
+    "id": "pack_146",
+    "venue": "bus_station",
+    "tag": "busy",
+    "speaker": "staff",
+    "speaker_name": "站务员",
+    "speaker_name_en": "Station Staff",
+    "speaker_color": "#8a8f9a",
+    "en": "The afternoon bus is running ten minutes late.",
+    "zh": "下午的车晚点十分钟。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      1
+    ],
+    "affinity_char": "laoma"
+  },
+  {
+    "id": "pack_147",
+    "venue": "bus_station",
+    "tag": "slow",
+    "speaker": "narrator",
+    "speaker_name": "旁白",
+    "speaker_name_en": "Narration",
+    "speaker_color": "#5b524a",
+    "en": "The last bus waits under the station lights.",
+    "zh": "末班车停在车站的灯下。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      2
+    ],
+    "affinity_char": "laoma"
+  },
+  {
+    "id": "pack_148",
+    "venue": "bus_station",
+    "tag": "slow",
+    "speaker": "narrator",
+    "speaker_name": "旁白",
+    "speaker_name_en": "Narration",
+    "speaker_color": "#5b524a",
+    "en": "The evening bus map is lit by the ticket window.",
+    "zh": "傍晚的线路图被售票窗口的灯照亮。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      2
+    ],
+    "affinity_char": "laoma"
+  },
+  {
+    "id": "pack_149",
+    "venue": "community",
+    "tag": "slow",
+    "speaker": "narrator",
+    "speaker_name": "旁白",
+    "speaker_name_en": "Narration",
+    "speaker_color": "#5b524a",
+    "en": "Morning class starts soon. A few chairs are still empty.",
+    "zh": "上午的课快开始了，还有几把空椅子。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      0
+    ],
+    "affinity_char": "xiaoxu"
+  },
+  {
+    "id": "pack_150",
+    "venue": "community",
+    "tag": "slow",
+    "speaker": "narrator",
+    "speaker_name": "旁白",
+    "speaker_name_en": "Narration",
+    "speaker_color": "#5b524a",
+    "en": "Morning light fills the community room.",
+    "zh": "晨光铺满社区活动室。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      0
+    ],
+    "affinity_char": "xiaoxu"
+  },
+  {
+    "id": "pack_151",
+    "venue": "community",
+    "tag": "regular",
+    "speaker": "xiaoxu",
+    "speaker_name": "小徐",
+    "speaker_name_en": "Xiao Xu",
+    "speaker_color": "#7088bf",
+    "en": "Afternoon practice is easier. Fewer people, more talking.",
+    "zh": "下午练习轻松点，人少也能多聊。",
+    "min_day": 1,
+    "requires_present": [
+      "xiaoxu"
+    ],
+    "periods": [
+      1
+    ],
+    "affinity_char": "xiaoxu"
+  },
+  {
+    "id": "pack_152",
+    "venue": "community",
+    "tag": "slow",
+    "speaker": "narrator",
+    "speaker_name": "旁白",
+    "speaker_name_en": "Narration",
+    "speaker_color": "#5b524a",
+    "en": "The afternoon class is practicing introductions.",
+    "zh": "下午的课在练自我介绍。",
+    "min_day": 1,
+    "requires_present": [],
+    "periods": [
+      1
+    ],
     "affinity_char": "xiaoxu"
   }
 ]

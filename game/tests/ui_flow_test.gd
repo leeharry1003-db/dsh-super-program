@@ -1,5 +1,5 @@
 extends SceneTree
-## UI 流程测试：直接实例化 main.tscn，按真实按钮回调路径走通 新游戏→难度→地图→场景→判定→结算→日结→商店→存档→主线选择→交租→结局→第二个月。
+## UI 流程测试：直接实例化 main.tscn，按真实按钮回调路径走通 新游戏→难度→地图→场景→判定→结算→日结→地图商店→存档→主线选择→交租→结局→第二个月。
 
 var main
 var passed := 0
@@ -53,6 +53,15 @@ func _buttons_with(node: Node, text_part: String) -> Array:
 			filtered.append(b)
 	return filtered
 
+func _find_by_name(node: Node, target_name: String) -> Node:
+	if str(node.name) == target_name:
+		return node
+	for child in node.get_children():
+		var res := _find_by_name(child, target_name)
+		if res != null:
+			return res
+	return null
+
 func _press(node: Node, text_part: String, index: int = 0) -> bool:
 	var btns := _buttons_with(node, text_part)
 	if btns.size() <= index:
@@ -101,19 +110,30 @@ func _run() -> void:
 	await process_frame
 	check(main.current_screen == "hub", "单末结算后回到大厅")
 	check(int(main.state.state["period"]) == 1, "时段推进到下午")
-	# 商店购买 / 卸下 / 装备（通过真实按钮）
+	# 商店是地图上的一个地点，且购买占用一个时段（通过真实按钮）
 	main.show_hub()
 	await process_frame
-	check(_press(main.screen_root, Loc.t("shop")), "点击大厅“商店”按钮")
+	check(_buttons_with(main.screen_root, Loc.t("shop")).is_empty(), "大厅不再有独立“商店”入口")
+	check(_press(main.screen_root, Loc.t("map")), "点击大厅“地图”按钮")
 	await process_frame
-	check(main.current_screen == "shop", "打开商店")
+	check(main.current_screen == "map", "打开城市地图")
+	var store_btn := _find_by_name(main.screen_root, "map_hotspot_store")
+	check(store_btn != null and store_btn is Button, "地图上有杂货商店地点")
+	if store_btn != null and store_btn is Button:
+		store_btn.pressed.emit()
+	await process_frame
+	check(main.current_screen == "shop", "点击地图商店地点打开商店")
+	check(int(main.state.state["period"]) == 1, "进店尚未消耗时段")
 	check(_press(main.screen_root, "购买 ¥30"), "点击公交月卡购买按钮")
 	await process_frame
 	check(main.state.is_upgrade_active("bus_card"), "商店购买公交月卡并自动生效")
 	check(int(main.state.state["cash"]) == 114, "购买公交月卡后现金 144→114")
+	check(int(main.state.state["period"]) == 2, "购买占用 1 个时段（下午→晚上）")
+	check(main.current_screen == "shop", "购买后仍留在商店（时段未用完）")
 	check(_press(main.screen_root, Loc.t("unequip")), "点击“卸下”按钮")
 	await process_frame
 	check(not main.state.is_upgrade_active("bus_card"), "商店卸下公交月卡")
+	check(int(main.state.state["period"]) == 2, "卸下装备不额外占用时段")
 	check(_press(main.screen_root, Loc.t("equip")), "点击“装备”按钮")
 	await process_frame
 	check(main.state.is_upgrade_active("bus_card"), "商店重新装备公交月卡")

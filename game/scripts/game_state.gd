@@ -39,6 +39,8 @@ static func default_state() -> Dictionary:
 		"perks": {"fluency_bonus": 0.0, "coverage_penalty": 0.0},
 		"owned": {},
 		"played": {},
+		"met": {},
+		"contacts": {},
 		"daily": {
 			"income": 0, "orders": 0, "work_minutes": 0,
 			"skill_gain": {}, "skill_gain_total": 0,
@@ -132,6 +134,25 @@ func from_save(d: Dictionary) -> void:
 	if saved_played is Dictionary:
 		for k in saved_played.keys():
 			state["played"][str(k)] = int(saved_played[k])
+	# met / contacts（旧档按已看过的场景补记接触过的人物）
+	var saved_met = d.get("met", null)
+	if saved_met is Dictionary:
+		for k in saved_met.keys():
+			if bool(saved_met[k]) and not ContentDB.character(str(k)).is_empty():
+				state["met"][str(k)] = true
+	var saved_contacts = d.get("contacts", {})
+	if saved_contacts is Dictionary:
+		for k in saved_contacts.keys():
+			if not ContentDB.character(str(k)).is_empty():
+				state["contacts"][str(k)] = maxi(0, int(saved_contacts[k]))
+	if saved_met == null:
+		for cid in state["played"].keys():
+			var card := ContentDB.card(str(cid))
+			if card.is_empty():
+				continue
+			for ch in contacted_characters(card):
+				state["met"][ch] = true
+				state["contacts"][ch] = maxi(int(state["contacts"].get(ch, 0)), 1)
 	# daily
 	var saved_daily = d.get("daily", {})
 	if saved_daily is Dictionary:
@@ -446,6 +467,19 @@ func buy_upgrade(id: String) -> Dictionary:
 	_refresh_energy_max(true)
 	return {"ok": true, "message": "已购买「%s」" % up.get("name", id)}
 
+## 在杂货商店购买会占用 1 个时段；时段用完则不能再买。
+func purchase_with_time(id: String) -> Dictionary:
+	if int(state["period"]) > 2:
+		return {"ok": false, "reason": "今天的时间用完了"}
+	var res := buy_upgrade(id)
+	if bool(res.get("ok", false)):
+		var before := int(state["period"])
+		state["period"] = before + 1
+		record_daily_effect("杂货商店采购：占用 1 个时段（%s）" % period_name_for(before))
+		res["period_before"] = before
+		res["period_after"] = int(state["period"])
+	return res
+
 func _apply_consumed_effects(up: Dictionary) -> void:
 	var e: Dictionary = up.get("effects", {})
 	if e.has("fluency_bonus"):
@@ -525,6 +559,52 @@ func get_upgrade_state_label(id: String, active: bool) -> String:
 	if active:
 		return Loc.t("active")
 	return Loc.t("inactive")
+
+# ------------------------------------------------------------ 人物接触 / 玩家记录
+func contacted_characters(card: Dictionary) -> Array:
+	var out := []
+	for ch in card.get("requires_present", []):
+		var cid := str(ch)
+		if not ContentDB.character(cid).is_empty() and not out.has(cid):
+			out.append(cid)
+	for b in card.get("beats", []):
+		var speaker := str(b.get("speaker", ""))
+		if speaker != "" and not ContentDB.character(speaker).is_empty() and not out.has(speaker):
+			out.append(speaker)
+	return out
+
+func is_met(char_id: String) -> bool:
+	return bool(state.get("met", {}).get(char_id, false))
+
+func contacts_for(char_id: String) -> int:
+	return int(state.get("contacts", {}).get(char_id, 0))
+
+func _touch_contact(char_id: String) -> void:
+	if ContentDB.character(char_id).is_empty():
+		return
+	if not (state.get("met", null) is Dictionary):
+		state["met"] = {}
+	if not (state.get("contacts", null) is Dictionary):
+		state["contacts"] = {}
+	state["met"][char_id] = true
+	state["contacts"][char_id] = int(state["contacts"].get(char_id, 0)) + 1
+
+func unlocked_notes(char_id: String) -> Array:
+	var ch := ContentDB.character(char_id)
+	if ch.is_empty():
+		return []
+	var notes: Array = ch.get("player_notes", [])
+	var unlocked := mini(contacts_for(char_id), notes.size()) if is_met(char_id) else 0
+	var out := []
+	for i in range(notes.size()):
+		var note: Dictionary = notes[i]
+		out.append({
+			"kind": str(note.get("kind", "said")),
+			"zh": str(note.get("zh", "")),
+			"en": str(note.get("en", "")),
+			"unlocked": i < unlocked,
+		})
+	return out
 
 # ------------------------------------------------------------ 地点 / 卡片
 func _period_allowed(periods: Array, p: int) -> bool:
@@ -640,6 +720,9 @@ func pick_dialogue_pack(venue_id: String) -> Dictionary:
 			continue
 		if recent.has(str(p["id"])):
 			continue
+		var pack_periods: Array = p.get("periods", [])
+		if not pack_periods.is_empty() and not _period_allowed(pack_periods, int(state["period"])):
+			continue
 		var present_ok := true
 		for ch in p.get("requires_present", []):
 			if not is_character_present(str(ch), venue_id):
@@ -701,6 +784,11 @@ func begin_card(card_id: String) -> Dictionary:
 		record_daily_effect("防滑工鞋：本单体力消耗 -%d" % (base_cost - cost))
 	state["energy"] = int(state["energy"]) - cost
 	var pack := pick_dialogue_pack(venue)
+	for ch in contacted_characters(card):
+		_touch_contact(ch)
+	var pack_speaker := str(pack.get("speaker", ""))
+	if pack_speaker != "" and not contacted_characters(card).has(pack_speaker):
+		_touch_contact(pack_speaker)
 	return {"ok": true, "card": card, "pack": pack, "energy_cost": cost, "is_story": not is_work}
 
 # ------------------------------------------------------------ 判定 / 给钱 / 熟练度
@@ -813,8 +901,12 @@ func apply_choice(card_id: String, option_index: int) -> Dictionary:
 	var opt: Dictionary = options[option_index]
 	for f in opt.get("flags", []):
 		state["flags"][str(f)] = true
+	var contacted := contacted_characters(card)
 	for ch in opt.get("affinity", {}).keys():
-		add_affinity(str(ch), int(opt["affinity"][ch]))
+		var cid := str(ch)
+		if not contacted.has(cid):
+			continue
+		add_affinity(cid, int(opt["affinity"][ch]))
 	if opt.has("cash") and int(opt["cash"]) != 0:
 		var cval := int(opt["cash"])
 		state["cash"] = int(state["cash"]) + cval
@@ -841,10 +933,17 @@ func complete_card(card_id: String) -> Dictionary:
 		state["daily"]["work_minutes"] = int(state["daily"]["work_minutes"]) + 30
 	else:
 		state["daily"]["story_count"] = int(state["daily"]["story_count"]) + 1
+	var contacted := contacted_characters(card)
+	for ch in contacted:
+		if not is_met(str(ch)):
+			_touch_contact(str(ch))
 	for ch in rw.get("affinity", {}).keys():
+		var cid := str(ch)
+		if not contacted.has(cid):
+			continue
 		var delta := int(rw["affinity"][ch])
-		add_affinity(str(ch), delta)
-		gains["affinity"][str(ch)] = delta
+		add_affinity(cid, delta)
+		gains["affinity"][cid] = delta
 	for f in rw.get("flags", []):
 		state["flags"][str(f)] = true
 		gains["flags"].append(str(f))
