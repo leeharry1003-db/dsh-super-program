@@ -1,0 +1,46 @@
+{
+  "text_lines": 5903,
+  "words": 49353,
+  "chars": 262153,
+  "avg_line": 44.4,
+  "median_line": 40,
+  "p90_line": 79,
+  "max_line": 285,
+  "est_reading_min_at_250wpm": 197.4,
+  "est_reading_min_at_180wpm": 274.2,
+  "bg_effects": {
+    "3": 412,
+    "5": 385,
+    "1": 22,
+    "2": 2,
+    "10": 6
+  },
+  "sprites": {
+    "lsp": 29,
+    "csp": 52,
+    "vsp": 4
+  },
+  "empty_text_lines": 63,
+  "per_label": {
+    "honpen3": 21935,
+    "honpen3_voice": 20707,
+    "honpen4_voice": 17871,
+    "honpen4": 17660,
+    "honpen6": 16968,
+    "honpen6_voice": 16566,
+    "honpen2": 16057,
+    "honpen8_voice": 14780,
+    "honpen2_voice": 14624,
+    "honpen8": 14451,
+    "honpen7": 13583,
+    "honpen5": 13349,
+    "honpen7_voice": 12985,
+    "honpen5_voice": 11965,
+    "image_voice": 7489,
+    "image": 7453,
+    "honpen9_voice": 6178,
+    "honpen9": 5501,
+    "ns02": 2960,
+    "nsha": 2516
+  }
+}
