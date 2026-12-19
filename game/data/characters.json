@@ -1,0 +1,648 @@
+[
+  {
+    "id": "lin",
+    "name": "林",
+    "name_en": "Lin",
+    "role": "咖啡店同事",
+    "role_en": "Cafe coworker",
+    "age": 22,
+    "color": "#d78a6a",
+    "stance": "positive",
+    "stake_depth": "深",
+    "stance_reason": "你是她带的新人，她想在你身上看见自己没走错。",
+    "demand": "要你一句“别走”。",
+    "plan_b": "真的走，一个人去外地。",
+    "unrelated_deadline": "3 月底前决定走不走。",
+    "unchanging": "不同意“留下来就是因为怕输”。",
+    "indep_goal": "攒钱离开这座城市，又怕走了没人记得她。",
+    "low_aff": "客气，但不再主动搭话。",
+    "quote": "算了，反正也涨不了几块钱。",
+    "bio_zh": "小城市来的，大专毕业，来这座城市两年。句子短，遇到认真的话题就开玩笑岔开。",
+    "bio_en": "From a small town, two years in the city. Short sentences; jokes her way out of serious talks.",
+    "condition_note": "周末下午好感 ≥40 才会在公园出现。",
+    "schedule": [
+      {
+        "day_type": "weekday",
+        "period": 0,
+        "location": "cafe",
+        "condition": {}
+      },
+      {
+        "day_type": "weekday",
+        "period": 1,
+        "location": "cafe",
+        "condition": {}
+      },
+      {
+        "day_type": "weekend",
+        "period": 1,
+        "location": "park",
+        "condition": {
+          "affinity": {
+            "lin": 40
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "fang",
+    "name": "方姐",
+    "name_en": "Fang",
+    "role": "咖啡店店长",
+    "role_en": "Cafe manager",
+    "age": 41,
+    "color": "#b94b45",
+    "stance": "positive",
+    "stake_depth": "中",
+    "stance_reason": "你干活靠谱，店里缺人。",
+    "demand": "要你接排班与份额。",
+    "plan_b": "招新人，或自己撑到退休。",
+    "unrelated_deadline": "6 月咖啡师比赛报名。",
+    "unchanging": "不同意“对人好就是吃亏”。",
+    "indep_goal": "把开了九年的店继续撑下去。",
+    "low_aff": "只派工单，不解释原因。",
+    "quote": "客人骂你，你也要笑。这不是委屈，这是本事。",
+    "bio_zh": "这家店开了九年，她是第二任店长。永远穿黑衬衫，袖子挽到肘。夸人是“还行”，骂人是“你脑子呢”。",
+    "bio_en": "Nine years at the shop, second manager. Black shirt, rolled sleeves. Praise is 'not bad'; blame is loud.",
+    "condition_note": "工作日下午好感 ≥20 才会在店里。",
+    "schedule": [
+      {
+        "day_type": "weekday",
+        "period": 0,
+        "location": "cafe",
+        "condition": {}
+      },
+      {
+        "day_type": "weekday",
+        "period": 1,
+        "location": "cafe",
+        "condition": {
+          "affinity": {
+            "fang": 20
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "zhou",
+    "name": "周叔",
+    "name_en": "Mr. Zhou",
+    "role": "房东",
+    "role_en": "Landlord",
+    "age": 58,
+    "color": "#a87a52",
+    "stance": "neutral",
+    "stake_depth": "浅",
+    "stance_reason": "你是租客，按时交钱就行。",
+    "demand": "按时交租。",
+    "plan_b": "换租客，这楼不缺人租。",
+    "unrelated_deadline": "月底前修好三楼水管。",
+    "unchanging": "不同意“年轻人不必吃苦”。",
+    "indep_goal": "把楼里的事管好，等儿子一年回来一次。",
+    "low_aff": "按合同办事，不赊账。",
+    "quote": "押一付三，不讲价。橘子拿着，别客气。",
+    "bio_zh": "退休工人，这栋楼是他年轻时厂里分的。三句不离天气和房租，心软的时候只说“这个月算了”。",
+    "bio_en": "Retired factory worker who owns the building. Talks about weather and rent; softens by saying 'forget it this month'.",
+    "condition_note": "好感决定欠租缓冲：<30 为 0 天，30–59 为 3 天，≥60 为 7 天。",
+    "schedule": [
+      {
+        "day_type": "weekday",
+        "period": 0,
+        "location": "home",
+        "condition": {}
+      },
+      {
+        "day_type": "weekday",
+        "period": 1,
+        "location": "market",
+        "condition": {}
+      },
+      {
+        "day_type": "weekend",
+        "period": 1,
+        "location": "market",
+        "condition": {}
+      }
+    ]
+  },
+  {
+    "id": "alan",
+    "name": "阿岚",
+    "name_en": "Alan",
+    "role": "酒吧主唱",
+    "role_en": "Bar singer",
+    "age": 26,
+    "color": "#b06a9a",
+    "stance": "neutral",
+    "stake_depth": "中",
+    "stance_reason": "你坐前排听完她唱，不玩手机。",
+    "demand": "要你真听懂一首歌。",
+    "plan_b": "继续唱别人的歌，教琴。",
+    "unrelated_deadline": "年底前写完一首中文歌。",
+    "unchanging": "不同意“唱英文就是装”。",
+    "indep_goal": "写一首自己的中文歌，并敢唱出来。",
+    "low_aff": "唱完就走，不接话。",
+    "quote": "英文像一层壳，躲在里面唱，就不算我唱的。",
+    "bio_zh": "本地人，白天在琴行教课，晚上在酒吧唱。爱用比喻，回答问题常常反问。",
+    "bio_en": "Local singer and music teacher. Speaks in metaphors and answers questions with questions.",
+    "condition_note": "周末下午好感 ≥30 才会在公园遛狗。",
+    "schedule": [
+      {
+        "day_type": "weekday",
+        "period": 2,
+        "location": "bar",
+        "condition": {}
+      },
+      {
+        "day_type": "weekend",
+        "period": 1,
+        "location": "park",
+        "condition": {
+          "affinity": {
+            "alan": 30
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "chen",
+    "name": "陈先生",
+    "name_en": "Mr. Chen",
+    "role": "咖啡店常客",
+    "role_en": "Cafe regular",
+    "age": 47,
+    "color": "#6f7d8c",
+    "stance": "positive",
+    "stake_depth": "深",
+    "stance_reason": "你愿意读他的稿子。",
+    "demand": "要一个读者。",
+    "plan_b": "贴到网上，或者不写了。",
+    "unrelated_deadline": "年底前投一次稿。",
+    "unchanging": "不同意“写作要为读者改”。",
+    "indep_goal": "写完那本没人看的小说，找到一个真读者。",
+    "low_aff": "只点单，不聊稿子。",
+    "quote": "你的句子没错，只是不像活人说的。",
+    "bio_zh": "前出版社编辑，去年被裁。每天上午九点来，点一杯燕麦奶拿铁，坐靠窗位，写一本没人看的小说。",
+    "bio_en": "Former editor, laid off last year. Oat milk latte at nine, window seat, writing a novel nobody reads.",
+    "condition_note": "工作日下午好感 ≥20 才会在店里。",
+    "schedule": [
+      {
+        "day_type": "weekday",
+        "period": 0,
+        "location": "cafe",
+        "condition": {}
+      },
+      {
+        "day_type": "weekday",
+        "period": 1,
+        "location": "cafe",
+        "condition": {
+          "affinity": {
+            "chen": 20
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "wang",
+    "name": "王姐",
+    "name_en": "Wang",
+    "role": "便利店店长",
+    "role_en": "Store manager",
+    "age": 38,
+    "color": "#d08a4a",
+    "stance": "neutral",
+    "stake_depth": "浅",
+    "stance_reason": "你需要钱，她需要人。",
+    "demand": "可靠顶班。",
+    "plan_b": "找学生兼职，或自己熬。",
+    "unrelated_deadline": "女儿下月补习费。",
+    "unchanging": "不同意“女人不用那么拼”。",
+    "indep_goal": "把店撑住，把女儿带大。",
+    "low_aff": "只谈排班和工时。",
+    "quote": "我不看你英语几级，我看你能站几个小时。",
+    "bio_zh": "单亲妈妈，女儿上小学。白天管店，晚上盘货，常常连轴转。说话快，走路快，吃饭五分钟。",
+    "bio_en": "Single mother, runs the store day and night. Fast talker, fast walker, five-minute meals.",
+    "condition_note": "周末下午也在便利店。",
+    "schedule": [
+      {
+        "day_type": "weekday",
+        "period": 0,
+        "location": "convenience",
+        "condition": {}
+      },
+      {
+        "day_type": "weekday",
+        "period": 2,
+        "location": "convenience",
+        "condition": {}
+      },
+      {
+        "day_type": "weekend",
+        "period": 1,
+        "location": "convenience",
+        "condition": {}
+      }
+    ]
+  },
+  {
+    "id": "xiaotang",
+    "name": "小唐",
+    "name_en": "Xiaotang",
+    "role": "备考学生",
+    "role_en": "Exam student",
+    "age": 19,
+    "color": "#77a6c9",
+    "stance": "positive",
+    "stake_depth": "浅",
+    "stance_reason": "你陪她练过口语，不笑她。",
+    "demand": "练伴。",
+    "plan_b": "报班，或自己练。",
+    "unrelated_deadline": "下月 12 号考试。",
+    "unchanging": "不同意“考不过就完了”。",
+    "indep_goal": "雅思过线，也想被人肯定一次。",
+    "low_aff": "小声道歉，不敢打扰你。",
+    "quote": "不好意思，这个位置有人吗？",
+    "bio_zh": "大二，准备考雅思出国。说话时会不自觉地道歉，紧张时会重复你的问题。",
+    "bio_en": "Sophomore preparing for IELTS. Apologizes constantly and repeats questions when nervous.",
+    "condition_note": "周末下午在公园背单词。",
+    "schedule": [
+      {
+        "day_type": "weekday",
+        "period": 1,
+        "location": "library",
+        "condition": {}
+      },
+      {
+        "day_type": "weekend",
+        "period": 1,
+        "location": "park",
+        "condition": {}
+      }
+    ]
+  },
+  {
+    "id": "leo",
+    "name": "Leo",
+    "name_en": "Leo",
+    "role": "调酒师",
+    "role_en": "Bartender",
+    "age": 29,
+    "color": "#d1784f",
+    "stance": "neutral",
+    "stake_depth": "浅",
+    "stance_reason": "你敢念错酒名。",
+    "demand": "合伙人候选。",
+    "plan_b": "自己盘店，或继续打工。",
+    "unrelated_deadline": "隔壁铺子租约 3 个月后到期。",
+    "unchanging": "不同意“移民就该安分”。",
+    "indep_goal": "开一家自己的酒吧。",
+    "low_aff": "调酒时话多，擦杯子时话少。",
+    "quote": "念错没关系，敢念就行。",
+    "bio_zh": "移民二代，父母开中餐馆。在酒吧调酒六年，中英混说，英文比中文顺。",
+    "bio_en": "Second-generation immigrant, six years behind the bar. English comes easier than Chinese.",
+    "condition_note": "周末晚上也在酒吧。",
+    "schedule": [
+      {
+        "day_type": "weekday",
+        "period": 2,
+        "location": "bar",
+        "condition": {}
+      },
+      {
+        "day_type": "weekend",
+        "period": 2,
+        "location": "bar",
+        "condition": {}
+      }
+    ]
+  },
+  {
+    "id": "liu",
+    "name": "刘婶",
+    "name_en": "Aunt Liu",
+    "role": "菜市场摊主",
+    "role_en": "Market vendor",
+    "age": 52,
+    "color": "#8ca35e",
+    "stance": "neutral",
+    "stake_depth": "浅",
+    "stance_reason": "你常来买她的菜，不挑三拣四。",
+    "demand": "照价付钱，别磨叽。",
+    "plan_b": "卖给别的熟客。",
+    "unrelated_deadline": "儿子下月交房租。",
+    "unchanging": "不同意“小钱不算钱”。",
+    "indep_goal": "把摊子守到儿子成家。",
+    "low_aff": "只报价格，不搭话。",
+    "quote": "小钱也是钱，日子就是这么一分一分过的。",
+    "bio_zh": "只谈价、斤两，嘴上不饶人，秤却从来不缺。",
+    "bio_en": "Talks prices and weights, sharp-tongued but never short on the scale.",
+    "condition_note": "每天上午在菜市场。",
+    "schedule": [
+      {
+        "day_type": "weekday",
+        "period": 0,
+        "location": "market",
+        "condition": {}
+      },
+      {
+        "day_type": "weekend",
+        "period": 0,
+        "location": "market",
+        "condition": {}
+      }
+    ]
+  },
+  {
+    "id": "laozheng",
+    "name": "老郑",
+    "name_en": "Old Zheng",
+    "role": "酒吧常客",
+    "role_en": "Bar regular",
+    "age": 45,
+    "color": "#7f6a75",
+    "stance": "negative",
+    "stake_depth": "浅",
+    "stance_reason": "这位置是他唯一还占得住的东西。",
+    "demand": "别碰他的座位和杯子。",
+    "plan_b": "换一家酒吧继续坐。",
+    "unrelated_deadline": "没人知道。",
+    "unchanging": "不同意“新人该被照顾”。",
+    "indep_goal": "守住吧台最左边那个座位。",
+    "low_aff": "挑刺、阴阳怪气。",
+    "quote": "我在这儿坐了六年，你算老几？",
+    "bio_zh": "黑框眼镜，永远坐吧台最左边。他不是坏人，只是把“先来后到”看得比什么都重。",
+    "bio_en": "Black-framed glasses, always the leftmost stool. Not evil, just obsessed with being here first.",
+    "condition_note": "晚上在酒吧。",
+    "schedule": [
+      {
+        "day_type": "weekday",
+        "period": 2,
+        "location": "bar",
+        "condition": {}
+      },
+      {
+        "day_type": "weekend",
+        "period": 2,
+        "location": "bar",
+        "condition": {}
+      }
+    ]
+  },
+  {
+    "id": "xiaomei",
+    "name": "小梅",
+    "name_en": "Xiaomei",
+    "role": "隔壁租客",
+    "role_en": "Neighbor",
+    "age": 24,
+    "color": "#bf8193",
+    "stance": "negative",
+    "stake_depth": "浅",
+    "stance_reason": "你晚上的动静影响到她早班。",
+    "demand": "晚上十点后安静。",
+    "plan_b": "找房东投诉。",
+    "unrelated_deadline": "明天早班。",
+    "unchanging": "不同意“忍一忍就过去了”。",
+    "indep_goal": "把早班和睡眠都保住。",
+    "low_aff": "甩脸、敲门、投诉。",
+    "quote": "你能不能小点声？我明天早班。",
+    "bio_zh": "隔壁租客，早班，睡眠浅。说话不客气，但也不是无理取闹。",
+    "bio_en": "Next-door neighbor with an early shift and light sleep. Blunt, not unreasonable.",
+    "condition_note": "晚上在出租屋。",
+    "schedule": [
+      {
+        "day_type": "weekday",
+        "period": 2,
+        "location": "home",
+        "condition": {}
+      },
+      {
+        "day_type": "weekend",
+        "period": 2,
+        "location": "home",
+        "condition": {}
+      }
+    ]
+  },
+  {
+    "id": "qiangge",
+    "name": "强哥",
+    "name_en": "Qiang",
+    "role": "酒吧老板",
+    "role_en": "Bar owner",
+    "age": 50,
+    "color": "#8f4e56",
+    "stance": "negative",
+    "stake_depth": "浅",
+    "stance_reason": "他招你是因为便宜、能顶夜班。",
+    "demand": "少说话，多干活，别惹常客。",
+    "plan_b": "再招一个新人。",
+    "unrelated_deadline": "上游酒水款月底到期。",
+    "unchanging": "不同意“老板该给员工兜底”。",
+    "indep_goal": "把酒吧流水撑住，把欠款还上。",
+    "low_aff": "扣钱、加活、拖着不给。",
+    "quote": "我招谁惹谁了？",
+    "bio_zh": "说话像行规，算账像催债。他也被上游压着，所以只认得“顶得住”的人。",
+    "bio_en": "Speaks in house rules and collects like a debt collector. Pressured from above, he only trusts people who hold up.",
+    "condition_note": "工作日晚上在酒吧。",
+    "schedule": [
+      {
+        "day_type": "weekday",
+        "period": 2,
+        "location": "bar",
+        "condition": {}
+      }
+    ]
+  },
+  {
+    "id": "xiaoxu",
+    "name": "小徐",
+    "name_en": "Xiao Xu",
+    "role": "社区中心社工",
+    "role_en": "Community worker",
+    "age": 27,
+    "color": "#7088bf",
+    "stance": "neutral",
+    "stake_depth": "浅",
+    "stance_reason": "你愿意来参加活动，她就把你当邻居。",
+    "demand": "按时来、别怕开口。",
+    "plan_b": "把口语角办给下一个人。",
+    "unrelated_deadline": "月底活动材料要交。",
+    "unchanging": "不同意“成年人学不会新语言”。",
+    "indep_goal": "让社区中心晚上也亮着灯。",
+    "low_aff": "公事公办，发一张课程表。",
+    "quote": "说错了也没关系，这里没人收你的钱。",
+    "bio_zh": "社区中心社工，负责口语角和晚间课程。说话温和，做事利落。",
+    "bio_en": "Community worker running the speaking corner and evening classes. Gentle voice, efficient hands.",
+    "condition_note": "工作日下午和周末下午在社区中心。",
+    "schedule": [
+      {
+        "day_type": "weekday",
+        "period": 1,
+        "location": "community",
+        "condition": {}
+      },
+      {
+        "day_type": "weekend",
+        "period": 1,
+        "location": "community",
+        "condition": {}
+      }
+    ]
+  },
+  {
+    "id": "laoma",
+    "name": "老马",
+    "name_en": "Lao Ma",
+    "role": "公交司机",
+    "role_en": "Bus driver",
+    "age": 54,
+    "color": "#7f8a96",
+    "stance": "neutral",
+    "stake_depth": "浅",
+    "stance_reason": "你坐他的车，不催、不闹。",
+    "demand": "上车投币，别拉家常耽误发车。",
+    "plan_b": "照常开他的线路。",
+    "unrelated_deadline": "月底车队安全考核。",
+    "unchanging": "不同意“末班车可以早点走”。",
+    "indep_goal": "把每一班车准点开到终点。",
+    "low_aff": "只报站名，不多说一句。",
+    "quote": "上车坐稳。这座城市晚上风大。",
+    "bio_zh": "老司机，开了二十多年公交。话少，记得每一站的名字。",
+    "bio_en": "Veteran bus driver, twenty-odd years on the road. Quiet, knows every stop by name.",
+    "condition_note": "工作日白天在公交总站。",
+    "schedule": [
+      {
+        "day_type": "weekday",
+        "period": 0,
+        "location": "bus_station",
+        "condition": {}
+      },
+      {
+        "day_type": "weekday",
+        "period": 1,
+        "location": "bus_station",
+        "condition": {}
+      }
+    ]
+  },
+  {
+    "id": "xiaozhou",
+    "name": "小周",
+    "name_en": "Xiao Zhou",
+    "role": "电影院检票员",
+    "role_en": "Usher",
+    "age": 23,
+    "color": "#9072ad",
+    "stance": "neutral",
+    "stake_depth": "浅",
+    "stance_reason": "你常来看电影，从不迟到。",
+    "demand": "把票拿在手里，别挡后面的人。",
+    "plan_b": "照常检票、散场、关灯。",
+    "unrelated_deadline": "周末夜场排班。",
+    "unchanging": "不同意“一个人看电影很奇怪”。",
+    "indep_goal": "把每一场电影放完，把观众送走。",
+    "low_aff": "只报影厅号。",
+    "quote": "一个人看电影，也没什么不好。",
+    "bio_zh": "电影院检票员，爱记住常客坐哪一排。",
+    "bio_en": "Cinema usher who remembers which row the regulars prefer.",
+    "condition_note": "晚上在电影院。",
+    "schedule": [
+      {
+        "day_type": "weekday",
+        "period": 2,
+        "location": "cinema",
+        "condition": {}
+      },
+      {
+        "day_type": "weekend",
+        "period": 2,
+        "location": "cinema",
+        "condition": {}
+      }
+    ]
+  },
+  {
+    "id": "he",
+    "name": "何护士长",
+    "name_en": "Head Nurse He",
+    "role": "医院护士长",
+    "role_en": "Head nurse",
+    "age": 45,
+    "color": "#5e9a9f",
+    "stance": "neutral",
+    "stake_depth": "浅",
+    "stance_reason": "你按流程排队、按要求填表。",
+    "demand": "说清楚哪里不舒服，按流程来。",
+    "plan_b": "叫下一个号。",
+    "unrelated_deadline": "周五前交体检报告。",
+    "unchanging": "不同意“小毛病不用看”。",
+    "indep_goal": "让每个来医院的人被认真对待。",
+    "low_aff": "只讲流程和注意事项。",
+    "quote": "休息不是偷懒，是工作的一部分。",
+    "bio_zh": "护士长，说话简练，动作快，记得住每个复查病人的名字。",
+    "bio_en": "Head nurse, brisk and precise, remembers every returning patient's name.",
+    "condition_note": "工作日白天在医院。",
+    "schedule": [
+      {
+        "day_type": "weekday",
+        "period": 0,
+        "location": "hospital",
+        "condition": {}
+      },
+      {
+        "day_type": "weekday",
+        "period": 1,
+        "location": "hospital",
+        "condition": {}
+      }
+    ]
+  },
+  {
+    "id": "chenyi",
+    "name": "陈姨",
+    "name_en": "Aunt Chen",
+    "role": "小餐馆老板娘",
+    "role_en": "Restaurant owner",
+    "age": 49,
+    "color": "#c96a55",
+    "stance": "neutral",
+    "stake_depth": "浅",
+    "stance_reason": "你手脚利索，午市能顶住。",
+    "demand": "别上错菜，别让客人等太久。",
+    "plan_b": "再招一个熟手。",
+    "unrelated_deadline": "周末菜市场进货。",
+    "unchanging": "不同意“后厨忙就可以糊弄”。",
+    "indep_goal": "把这家小餐馆的午市稳住。",
+    "low_aff": "只报菜名、只催速度。",
+    "quote": "菜可以慢一点，话不能少一句。",
+    "bio_zh": "小餐馆老板娘，嗓门大，心不坏。忙起来连自己吃饭都忘。",
+    "bio_en": "Restaurant owner with a loud voice and a decent heart. Forgets her own meals during the rush.",
+    "condition_note": "工作日白天和周末上午在小餐馆。",
+    "schedule": [
+      {
+        "day_type": "weekday",
+        "period": 0,
+        "location": "restaurant",
+        "condition": {}
+      },
+      {
+        "day_type": "weekday",
+        "period": 1,
+        "location": "restaurant",
+        "condition": {}
+      },
+      {
+        "day_type": "weekend",
+        "period": 0,
+        "location": "restaurant",
+        "condition": {}
+      }
+    ]
+  }
+]
