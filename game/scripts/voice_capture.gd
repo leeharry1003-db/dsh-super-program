@@ -20,6 +20,7 @@ var _rec := PackedByteArray()
 var _recording := false
 var _silence_sec := 0.0
 var _analysis_leftover := PackedByteArray()
+var _live_bytes := 0
 var _max_sec := MAX_SEC
 
 func is_recording() -> bool:
@@ -30,6 +31,10 @@ func elapsed() -> float:
 
 func silence_seconds() -> float:
 	return _silence_sec
+
+## 本次按下后新采到的音频时长（不含预录），用于区分“轻点进入输入”和真正按住说话。
+func live_seconds() -> float:
+	return float(_live_bytes) / float(BYTES_PER_SEC)
 
 ## 按目标句子词数为录音留足时间：基础 20s + 每词 2s，限制在 20–60s。
 static func max_seconds_for_text(text: String) -> float:
@@ -48,6 +53,7 @@ func begin(max_sec: float = -1.0) -> void:
 	_recording = true
 	_silence_sec = 0.0
 	_analysis_leftover = PackedByteArray()
+	_live_bytes = 0
 	_max_sec = MAX_SEC if max_sec <= 0.0 else clampf(max_sec, 4.0, MAX_SEC_CAP)
 
 func release() -> String:
@@ -70,6 +76,7 @@ func feed(pcm: PackedByteArray) -> String:
 	if not _recording:
 		return ""
 	_rec.append_array(bytes)
+	_live_bytes += bytes.size()
 	var limit := int(_max_sec * float(BYTES_PER_SEC))
 	var reason := ""
 	if _rec.size() > limit:
@@ -92,6 +99,7 @@ func reset_recording() -> void:
 	_recording = false
 	_silence_sec = 0.0
 	_analysis_leftover = PackedByteArray()
+	_live_bytes = 0
 	_max_sec = MAX_SEC
 
 func _trim_ring() -> void:

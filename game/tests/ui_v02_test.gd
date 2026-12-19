@@ -223,6 +223,7 @@ func _run() -> void:
 	space_up.pressed = false
 	main._input(space_up)
 	check(not main.voice.is_recording(), "松开空格结束录音")
+	check(not bool(main.scene["beat_locked"]), "轻点空格不提交识别、不锁本拍")
 	main.voice._model_loaded = false
 	main.voice._mic_ready = false
 	main.scene["input_active"] = false

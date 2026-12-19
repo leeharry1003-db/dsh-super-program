@@ -11,6 +11,7 @@ const SAMPLE_BYTES_PER_SEC := 32000
 const MIC_BUS_NAME := "VoiceMic"
 const MODEL_DIR_NAME := "vosk-model-small-en-us-0.15"
 const CAPTURE_BUFFER_SEC := 2.0  # 音频帧在暂停/卡顿期间不丢，句首更稳
+const TAP_CANCEL_SEC := 0.3  # 按住不足 0.3s 视为轻点（只进入输入），不提交识别
 
 var capture := VoiceCapture.new()
 var model = null
@@ -214,6 +215,11 @@ func release_hold() -> void:
 	if not _recording:
 		return
 	capture.release()
+	if capture.live_seconds() < TAP_CANCEL_SEC:
+		# 轻点空格/按钮只用于进入输入状态，避免误提交一段空白录音
+		capture.reset_recording()
+		_recording = false
+		return
 	_finish_recording("released")
 
 func _finish_recording(reason: String) -> void:

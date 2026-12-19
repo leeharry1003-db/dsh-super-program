@@ -193,6 +193,7 @@ func _run() -> void:
 	var expected := latte_pcm.slice(12800, pre_feed + 19200)
 	check(got.size() == expected.size(), "预录缓冲：输出 1.0s+0.6s=1.6s PCM（实际 %d bytes）" % got.size())
 	check(got == expected, "预录缓冲：按下前的 1.0s 句首被完整保留")
+	near(cap.live_seconds(), 0.6, 0.01, "按下后新采音频 0.6s（不含 1.0s 预录）")
 	check(str(cap.release()) == "released", "松开结束返回 released")
 	check(not cap.is_recording(), "松开后停止录音")
 	var size_after_release := cap.take_pcm().size()
@@ -261,6 +262,23 @@ func _run() -> void:
 		speech_reason = cap_speech.feed(latte_pcm.slice(off, mini(off + 3200, latte_pcm.size())))
 		off += 3200
 	check(speech_reason == "", "正常语音期间不会触发静音自动停")
+	# 轻点取消：按住不足 0.3s 只进入输入状态，不提交识别
+	var svc_tap := VoiceService.new()
+	var tap_events := []
+	svc_tap.recording_finished.connect(func(_pcm: PackedByteArray, reason: String): tap_events.append(reason))
+	svc_tap.capture.feed(_make_capture_pcm(1.0, 0))
+	svc_tap.capture.begin()
+	svc_tap._recording = true
+	svc_tap.capture.feed(_make_capture_pcm(0.1, 262))
+	svc_tap.release_hold()
+	check(tap_events.is_empty(), "按住不足 0.3s 不提交识别（轻点只进入输入状态）")
+	check(not svc_tap.is_recording(), "轻点松开后结束录音状态")
+	svc_tap.capture.begin()
+	svc_tap._recording = true
+	svc_tap.capture.feed(_make_capture_pcm(0.4, 262))
+	svc_tap.release_hold()
+	check(tap_events.size() == 1 and str(tap_events[0]) == "released", "按住超过 0.3s 正常提交识别")
+	svc_tap.free()
 	# 重采样 / 立体声转单声道
 	var frames := PackedVector2Array()
 	frames.resize(44100)
