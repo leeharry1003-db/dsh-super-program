@@ -1,0 +1,335 @@
+{
+  "candidates": [
+    "Good morning, what can I get for you",
+    "I would like a large latte please",
+    "Would you like that with oat milk"
+  ],
+  "fixtures": {
+    "free_good_morning.wav": {
+      "duration": 2.97,
+      "free_text": "good morning what can i get for you",
+      "free_words": [
+        {
+          "word": "good",
+          "start": 0.06,
+          "end": 0.3
+        },
+        {
+          "word": "morning",
+          "start": 0.3,
+          "end": 0.75
+        },
+        {
+          "word": "what",
+          "start": 1.08,
+          "end": 1.32
+        },
+        {
+          "word": "can",
+          "start": 1.32,
+          "end": 1.5
+        },
+        {
+          "word": "i",
+          "start": 1.5,
+          "end": 1.56
+        },
+        {
+          "word": "get",
+          "start": 1.56,
+          "end": 1.8
+        },
+        {
+          "word": "for",
+          "start": 1.8,
+          "end": 1.92
+        },
+        {
+          "word": "you",
+          "start": 1.92,
+          "end": 2.25
+        }
+      ],
+      "grammar_text": "get for you what can get for you",
+      "grammar_words": [
+        {
+          "word": "get",
+          "start": 0.06,
+          "end": 0.285718
+        },
+        {
+          "word": "for",
+          "start": 0.33,
+          "end": 0.54
+        },
+        {
+          "word": "you",
+          "start": 0.54,
+          "end": 0.75
+        },
+        {
+          "word": "what",
+          "start": 1.08,
+          "end": 1.32
+        },
+        {
+          "word": "can",
+          "start": 1.32,
+          "end": 1.5
+        },
+        {
+          "word": "get",
+          "start": 1.56,
+          "end": 1.8
+        },
+        {
+          "word": "for",
+          "start": 1.8,
+          "end": 1.92
+        },
+        {
+          "word": "you",
+          "start": 1.92,
+          "end": 2.25
+        }
+      ]
+    },
+    "target_latte.wav": {
+      "duration": 2.795,
+      "free_text": "i would like a large latte please",
+      "free_words": [
+        {
+          "word": "i",
+          "start": 0.09,
+          "end": 0.21
+        },
+        {
+          "word": "would",
+          "start": 0.21,
+          "end": 0.39
+        },
+        {
+          "word": "like",
+          "start": 0.39,
+          "end": 0.63
+        },
+        {
+          "word": "a",
+          "start": 0.63,
+          "end": 0.69
+        },
+        {
+          "word": "large",
+          "start": 0.69,
+          "end": 1.05
+        },
+        {
+          "word": "latte",
+          "start": 1.05,
+          "end": 1.5
+        },
+        {
+          "word": "please",
+          "start": 1.5,
+          "end": 2.07
+        }
+      ],
+      "grammar_text": "a would like a large latte please",
+      "grammar_words": [
+        {
+          "word": "a",
+          "start": 0.09,
+          "end": 0.24
+        },
+        {
+          "word": "would",
+          "start": 0.24,
+          "end": 0.39
+        },
+        {
+          "word": "like",
+          "start": 0.39,
+          "end": 0.63
+        },
+        {
+          "word": "a",
+          "start": 0.63,
+          "end": 0.69
+        },
+        {
+          "word": "large",
+          "start": 0.69,
+          "end": 1.05
+        },
+        {
+          "word": "latte",
+          "start": 1.05,
+          "end": 1.5
+        },
+        {
+          "word": "please",
+          "start": 1.5,
+          "end": 2.07
+        }
+      ]
+    },
+    "target_oat_milk.wav": {
+      "duration": 2.345,
+      "free_text": "would you like that without milk",
+      "free_words": [
+        {
+          "word": "would",
+          "start": 0.06,
+          "end": 0.27
+        },
+        {
+          "word": "you",
+          "start": 0.27,
+          "end": 0.42
+        },
+        {
+          "word": "like",
+          "start": 0.42,
+          "end": 0.66
+        },
+        {
+          "word": "that",
+          "start": 0.66,
+          "end": 0.9
+        },
+        {
+          "word": "without",
+          "start": 0.9,
+          "end": 1.23
+        },
+        {
+          "word": "milk",
+          "start": 1.23,
+          "end": 1.62
+        }
+      ],
+      "grammar_text": "would you like that with oat milk",
+      "grammar_words": [
+        {
+          "word": "would",
+          "start": 0.06,
+          "end": 0.27
+        },
+        {
+          "word": "you",
+          "start": 0.27,
+          "end": 0.42
+        },
+        {
+          "word": "like",
+          "start": 0.42,
+          "end": 0.66
+        },
+        {
+          "word": "that",
+          "start": 0.66,
+          "end": 0.9
+        },
+        {
+          "word": "with",
+          "start": 0.9,
+          "end": 1.05
+        },
+        {
+          "word": "oat",
+          "start": 1.05,
+          "end": 1.23
+        },
+        {
+          "word": "milk",
+          "start": 1.23,
+          "end": 1.62
+        }
+      ]
+    },
+    "unrelated_weather.wav": {
+      "duration": 3.085,
+      "free_text": "purple elephants dance under the bright moon",
+      "free_words": [
+        {
+          "word": "purple",
+          "start": 0.09,
+          "end": 0.45
+        },
+        {
+          "word": "elephants",
+          "start": 0.45,
+          "end": 0.96
+        },
+        {
+          "word": "dance",
+          "start": 0.96,
+          "end": 1.32
+        },
+        {
+          "word": "under",
+          "start": 1.32,
+          "end": 1.53
+        },
+        {
+          "word": "the",
+          "start": 1.53,
+          "end": 1.62
+        },
+        {
+          "word": "bright",
+          "start": 1.62,
+          "end": 1.95
+        },
+        {
+          "word": "moon",
+          "start": 1.95,
+          "end": 2.34
+        }
+      ],
+      "grammar_text": "for would a for can get for milk",
+      "grammar_words": [
+        {
+          "word": "for",
+          "start": 0.09,
+          "end": 0.276534
+        },
+        {
+          "word": "would",
+          "start": 0.276534,
+          "end": 0.45
+        },
+        {
+          "word": "a",
+          "start": 0.48,
+          "end": 0.670571
+        },
+        {
+          "word": "for",
+          "start": 0.69,
+          "end": 0.9
+        },
+        {
+          "word": "can",
+          "start": 0.954596,
+          "end": 1.206894
+        },
+        {
+          "word": "get",
+          "start": 1.38385,
+          "end": 1.561875
+        },
+        {
+          "word": "for",
+          "start": 1.65,
+          "end": 1.845207
+        },
+        {
+          "word": "milk",
+          "start": 1.95,
+          "end": 2.34
+        }
+      ]
+    }
+  }
+}

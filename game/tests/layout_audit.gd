@@ -76,10 +76,22 @@ func _run() -> void:
 	var e: Dictionary = main.state.evaluate_ending(); main.show_ending(e, main._demo_ending_report(), false); await process_frame; audit("ending")
 	main._demo_prepare("read", 1, 0, 120); main.state.state["energy"] = 100; main._start_card("cafe_m01"); await process_frame; audit("scene-first")
 	main._demo_advance_to_say(); await process_frame; audit("scene-say")
+	main._activate_input_mode(); await process_frame; audit("scene-say-input")
 	main._on_say_submit(str(main.scene["beats"][int(main.scene["idx"])]["target_en"])); await process_frame; audit("scene-judged")
 	main._demo_prepare("choice", 1, 0, 120); main.state.state["energy"] = 100; main._start_card("cafe_m01"); main._demo_advance_to_say(); await process_frame; audit("scene-choice")
 	main._on_say_option(str(main.scene["beats"][int(main.scene["idx"])]["target_en"])); await process_frame; audit("scene-choice-judged")
 	main._demo_prepare("read", 1, 0, 120); main.state.state["energy"] = 100; main._start_card("cafe_m01"); await _beat_loop_for_audit(); audit("single-result")
+	main._demo_prepare("read", 14, 1, 420); main.state.state["affinity"]["lin"] = 45; main._start_card("park_a03"); main._demo_advance_to_say()
+	var guard3 := 0
+	while main.current_screen == "scene" and guard3 < 30 and not main.scene.is_empty() and int(main.scene["idx"]) < main.scene["beats"].size():
+		guard3 += 1
+		if not bool(main.scene["beat_locked"]):
+			main._on_say_submit(str(main.scene["beats"][int(main.scene["idx"])]["target_en"]))
+		else:
+			main._scene_advance()
+		await process_frame
+	main._scene_advance(); await process_frame; audit("scene-story-choice")
+	main._on_story_choice(0); await process_frame; audit("scene-story-choice-done")
 	main._demo_prepare("read", 1, 0, 120); main.state.state["affinity"]["fang"] = 55; main.state.state["skill"]["cafe"] = 35; main.state.state["owned"]["cafe_share"] = {"active": true, "state": "buyout", "expires_month": 0}
 	main.show_share_addon({}); await process_frame; audit("share-addon")
 	print("LAYOUT_AUDIT_TOTAL_ISSUES=", problems)

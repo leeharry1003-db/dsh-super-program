@@ -47,7 +47,7 @@ static func default_state() -> Dictionary:
 		"day_work_venues": [],
 		"pack_recent": [],
 		"slot": 1,
-		"settings": {"volume": 80, "mute": false, "vibration": true, "language": "zh"},
+		"settings": {"volume": 80, "mute": false, "vibration": true, "language": "zh", "text_speed": 45},
 		"ending_id": "",
 		"ending_priority": 0,
 		"month_income": 0,
@@ -176,6 +176,7 @@ func _merge_settings(s: Dictionary) -> void:
 	st["vibration"] = bool(s.get("vibration", st["vibration"]))
 	var lang := str(s.get("language", st["language"]))
 	st["language"] = "en" if lang == "en" else "zh"
+	st["text_speed"] = clampi(int(s.get("text_speed", st.get("text_speed", 45))), 15, 90)
 	Loc.set_lang(st["language"])
 
 func load_settings(s: Dictionary) -> void:
@@ -191,6 +192,8 @@ func set_setting(key: String, value) -> void:
 		state["settings"]["volume"] = clampi(int(value), 0, 100)
 	elif key == "mute" or key == "vibration":
 		state["settings"][key] = bool(value)
+	elif key == "text_speed":
+		state["settings"]["text_speed"] = clampi(int(value), 15, 90)
 
 func to_save() -> Dictionary:
 	return state.duplicate(true)
