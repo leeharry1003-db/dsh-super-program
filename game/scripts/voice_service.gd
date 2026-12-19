@@ -10,6 +10,8 @@ const SAMPLE_RATE := 16000.0
 const SAMPLE_BYTES_PER_SEC := 32000
 const MIC_BUS_NAME := "VoiceMic"
 const MODEL_DIR_NAME := "vosk-model-small-en-us-0.15"
+const CAPTURE_BUFFER_SEC := 2.0  # 音频帧在暂停/卡顿期间不丢，句首更稳
+const TAP_CANCEL_SEC := 0.3  # 按住不足 0.3s 视为轻点（只进入输入），不提交识别
 
 var capture := VoiceCapture.new()
 var model = null
@@ -182,6 +184,7 @@ func _setup_mic() -> bool:
 			AudioServer.add_bus_effect(bus_idx, _capture_fx, 0)
 	if _capture_fx == null:
 		return false
+	_capture_fx.buffer_length = CAPTURE_BUFFER_SEC
 	if _player == null:
 		var mic := AudioStreamMicrophone.new()
 		_player = AudioStreamPlayer.new()
@@ -208,7 +211,15 @@ func start_hold(max_sec: float = -1.0) -> bool:
 func release_hold() -> void:
 	if not _recording:
 		return
+	_pump_capture()
+	if not _recording:
+		return
 	capture.release()
+	if capture.live_seconds() < TAP_CANCEL_SEC:
+		# 轻点空格/按钮只用于进入输入状态，避免误提交一段空白录音
+		capture.reset_recording()
+		_recording = false
+		return
 	_finish_recording("released")
 
 func _finish_recording(reason: String) -> void:
@@ -220,6 +231,10 @@ func _finish_recording(reason: String) -> void:
 	recording_finished.emit(pcm, reason)
 
 func _process(_delta: float) -> void:
+	_pump_capture()
+
+## 取出麦克风采集缓冲里的全部音频送入采集器；松开时也会先抽干缓冲，避免句尾丢失。
+func _pump_capture() -> void:
 	if not _mic_ready or _capture_fx == null or _resampler == null:
 		return
 	var frames_available := _capture_fx.get_frames_available()

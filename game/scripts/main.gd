@@ -354,6 +354,10 @@ func _input(event: InputEvent) -> void:
 					return
 				if not bool(scene.get("input_active", false)):
 					_activate_input_mode()
+					if voice.is_available() and not bool(scene.get("use_keyboard", false)):
+						# 首次按下空格就直接进入录音，避免这次按住说的句首被吞掉
+						_space_hold = true
+						_start_voice_hold()
 					get_viewport().set_input_as_handled()
 					return
 				if voice.is_available() and not bool(scene.get("use_keyboard", false)):
@@ -2179,7 +2183,8 @@ func _start_voice_hold() -> void:
 		return
 	if not bool(scene.get("input_active", false)):
 		_activate_input_mode()
-		return
+		if not bool(scene.get("input_active", false)):
+			return
 	if not voice.is_available():
 		scene["use_keyboard"] = true
 		show_scene(false)

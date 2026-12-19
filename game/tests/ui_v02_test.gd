@@ -208,6 +208,30 @@ func _run() -> void:
 	check(not bool(main.scene["input_active"]), "台词拍先显示“你的台词”，不直接进入输入")
 	check(_line_edit(main.screen_root) == null, "未点击/按键前不显示输入框")
 	check(main.voice.is_available() == false, "headless 下语音不可用（走键盘回退）")
+	# 语音可用时：第一次按下空格就进入输入并直接开始录音，避免这次按住的句首被吞掉
+	main.voice._model_loaded = true
+	main.voice._mic_ready = true
+	var space_down := InputEventKey.new()
+	space_down.keycode = KEY_SPACE
+	space_down.pressed = true
+	main._input(space_down)
+	check(bool(main.scene["input_active"]), "语音可用时首次按下空格进入输入状态")
+	check(main.voice.is_recording(), "首次按下空格即开始录音（无需按两次）")
+	check(not bool(main.scene["use_keyboard"]), "语音可用时不回退键盘输入")
+	var space_up := InputEventKey.new()
+	space_up.keycode = KEY_SPACE
+	space_up.pressed = false
+	main._input(space_up)
+	check(not main.voice.is_recording(), "松开空格结束录音")
+	check(not bool(main.scene["beat_locked"]), "轻点空格不提交识别、不锁本拍")
+	main.voice._model_loaded = false
+	main.voice._mic_ready = false
+	main.scene["input_active"] = false
+	main.scene["use_keyboard"] = true
+	main.scene["voice_error"] = ""
+	main.show_scene(false)
+	await process_frame
+	check(main.voice.is_available() == false, "恢复 headless 语音不可用状态")
 	# 点击/按键进入输入
 	main._on_stage_click()
 	await process_frame
