@@ -2,7 +2,7 @@ class_name StageMapView
 extends Control
 ## 城市全图：等距视角的彩色城市街区插图地图。
 ## 以出租屋为圆心保留各地点原来的方向与距离关系（等距投影），把城市画成浅色纸质地图：
-## 网格道路、街区、立体建筑、绿地公园、车辆、行人、树木、指北针与比例尺；悬浮建筑时高亮并显示信息浮窗。
+## 交互地标与街区分层绘制，当前地点详情只由舞台底边显示。
 
 const MAX_DISTANCE := 12.0
 const ANGLES_DEG := {
@@ -22,14 +22,14 @@ const ANGLES_DEG := {
 }
 const ISO_X := 0.8660254
 const ISO_Y := 0.5
-const INNER_RADIUS := 34.0
-const GRID_STEP := 92.0
-const BLOCK_USABLE := 62.0
+const INNER_RADIUS := 89.0
+const GRID_STEP := 146.0
+const BLOCK_USABLE := 110.0
 
-const PAPER_BG := Color("#e8e1d0")
-const SIDEWALK_COL := Color("#f3eddf")
-const ROAD_COL := Color("#b9b4a9")
-const MAIN_ROAD_COL := Color("#b0aba0")
+const PAPER_BG := Color("#f3ddbd")
+const SIDEWALK_COL := Color("#fce8cc")
+const ROAD_COL := Color("#c9b098")
+const MAIN_ROAD_COL := Color("#bea38b")
 const INK := Color("#2b2420")
 const INK_SOFT := Color("#6f6154")
 const AMBER := Color("#c08a2e")
@@ -41,7 +41,7 @@ const BLOCK_TINTS := [Color("#e8e0cf"), Color("#e4dcc9"), Color("#ebe4d6"), Colo
 const WALL_COLS := [Color("#f2ead8"), Color("#f5efe0"), Color("#e8d5ae"), Color("#e6c4aa"), Color("#e0dacd"), Color("#d6e1e4"), Color("#dbe2cf"), Color("#ead4c8")]
 const ROOF_COLS := [Color("#c97a56"), Color("#b45d47"), Color("#6f88a4"), Color("#85a1b8"), Color("#9a7253"), Color("#6f9a94"), Color("#7e7b76"), Color("#d2a85a"), Color("#8fa878"), Color("#8a7f9c")]
 const CAR_COLS := [Color("#d4553f"), Color("#e0b03f"), Color("#4f7da8"), Color("#e8e2d4"), Color("#5f9a82"), Color("#9a6a8c")]
-const TREE_COLS := [Color("#7da55b"), Color("#6f9a5b"), Color("#5f8c52")]
+const TREE_COLS := [Color("#99a061"), Color("#84905d"), Color("#808654")]
 const GRASS_COLS := [Color("#aac483"), Color("#a0be7a"), Color("#b3cc8f")]
 const LANDMARK_SPECS := {
 	"home": {"w": 34.0, "d": 28.0, "h": 16.0},
@@ -61,9 +61,6 @@ const LANDMARK_SPECS := {
 
 var locations: Array = []
 var access_by_id: Dictionary = {}
-var present_by_id: Dictionary = {}
-var available_count_by_id: Dictionary = {}
-var radius_km := 2.0
 var hovered_id := ""
 var lang := "zh"
 var max_radius := 230.0
@@ -82,12 +79,9 @@ func _on_resized() -> void:
 	_refresh_geometry()
 	queue_redraw()
 
-func set_map_data(locs: Array, access_map: Dictionary, present_map: Dictionary, avail_map: Dictionary, current_radius: float, current_lang: String) -> void:
+func set_map_data(locs: Array, access_map: Dictionary, current_lang: String) -> void:
 	locations = locs
 	access_by_id = access_map
-	present_by_id = present_map
-	available_count_by_id = avail_map
-	radius_km = current_radius
 	lang = current_lang
 	_refresh_geometry()
 	queue_redraw()
@@ -95,10 +89,10 @@ func set_map_data(locs: Array, access_map: Dictionary, present_map: Dictionary, 
 func _refresh_geometry() -> void:
 	if size.x <= 1.0 or size.y <= 1.0:
 		return
-	center = Vector2(size.x * 0.5, size.y * 0.5 + 8.0)
+	center = Vector2(size.x * 0.5, size.y * 0.5 + 3.0)
 	var rx_limit := (size.x * 0.5 - 46.0) / 1.2247449
 	var ry_limit := (size.y * 0.5 - 92.0) / 0.7071068
-	max_radius = clampf(minf(rx_limit, ry_limit), 130.0, 320.0)
+	max_radius = clampf(minf(rx_limit, ry_limit), 130.0, 384.0)
 	if _city_size != size or _city_sig != _locations_sig():
 		_build_city()
 
@@ -112,7 +106,8 @@ func point_for(loc_id: String) -> Vector2:
 	var loc := _loc_by_id(loc_id)
 	if loc.is_empty():
 		return center
-	return _project(_ground_for(loc_id))
+	var height := float(LANDMARK_SPECS[loc_id]["h"])
+	return _project(_ground_for(loc_id)) - Vector2(0, height * 0.96)
 
 ## 通勤半径（地面坐标系下的距离；等距投影后成为椭圆）。
 func radius_for(km: float) -> float:
@@ -142,47 +137,6 @@ func _locations_sig() -> String:
 	for loc in locations:
 		parts.append(str(loc.get("id", "")))
 	return "|".join(parts)
-
-func _kind_color(kind: String) -> Color:
-	match kind:
-		"work":
-			return Color("#c8553d")
-		"study":
-			return Color("#6f8cc4")
-		"service":
-			return Color("#4f8a86")
-		"transport":
-			return Color("#8a8f99")
-		"home":
-			return Color("#c98b5e")
-		"story":
-			return Color("#7fa27f")
-		"shop":
-			return Color("#c9a24a")
-	return Color("#c9a24a")
-
-func _kind_label(kind: String) -> String:
-	if lang == "en":
-		match kind:
-			"work": return "Work"
-			"study": return "Study"
-			"service": return "Service"
-			"transport": return "Transit"
-			"home": return "Home"
-			"story": return "Park / Story"
-			"life": return "Daily Life"
-			"shop": return "Shop"
-		return kind
-	match kind:
-		"work": return "打工"
-		"study": return "学习/练习"
-		"service": return "办事"
-		"transport": return "交通"
-		"home": return "出租屋"
-		"story": return "公园/剧情"
-		"life": return "生活"
-		"shop": return "商店"
-	return kind
 
 func _loc_name(loc: Dictionary) -> String:
 	var loc_id := str(loc.get("id", ""))
@@ -233,15 +187,6 @@ func _draw_string_centered(font: Font, pos: Vector2, text: String, font_size: in
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	draw_string(font, pos + Vector2(-width * 0.5, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 
-func _draw_character_names(loc_id: String, _sans: Font) -> String:
-	var names := []
-	for cid in present_by_id.get(loc_id, []):
-		var ch := ContentDB.character(str(cid))
-		if not ch.is_empty():
-			names.append(str(ch.get("name", cid)) if lang == "zh" else str(ch.get("name_en", ch.get("name", cid))))
-	return "、".join(names) if lang == "zh" else ", ".join(names)
-
-# ------------------------------------------------------------ 城市生成（确定性，缓存）
 func _block_hash(i: int, j: int) -> int:
 	var n: int = (i * 73856093) ^ (j * 19349663) ^ 20261219
 	n = (n * 1103515245 + 12345) & 0x7fffffff
@@ -278,7 +223,7 @@ func _build_city() -> void:
 				continue
 			var near := false
 			for g in landmark_ground:
-				if gc.distance_to(g) < 58.0:
+				if gc.distance_to(g) < 64.0:
 					near = true
 					break
 			if near:
@@ -314,14 +259,14 @@ func _build_city() -> void:
 				var pos: Vector2 = gc + (cell[0] as Vector2) + Vector2((brng.randf() - 0.5) * 3.0, (brng.randf() - 0.5) * 3.0)
 				var blocked := false
 				for lg in landmark_ground:
-					if pos.distance_to(lg) < 46.0:
+					if pos.distance_to(lg) < 75.0:
 						blocked = true
 						break
 				if blocked:
 					continue
 				var bw: float = float(cell[1]) * (0.86 + brng.randf() * 0.22)
 				var bd: float = float(cell[2]) * (0.86 + brng.randf() * 0.22)
-				var bh: float = 10.0 + brng.randf() * 20.0
+				var bh: float = 19.0 + brng.randf() * 32.0
 				if pattern == 0:
 					bh += 9.0
 				buildings.append({
@@ -331,10 +276,10 @@ func _build_city() -> void:
 					"gable": brng.randf() < 0.16,
 					"seed": brng.randi() & 0x7fffffff,
 				})
-			if brng.randf() < 0.26:
+			if brng.randf() < 0.72:
 				var side := -1.0 if brng.randf() < 0.5 else 1.0
 				var off2 := Vector2((brng.randf() - 0.5) * usable * 0.7, side * (usable * 0.5 - 2.0))
-				trees.append({"g": gc + off2, "r": 5.2 + brng.randf() * 1.8, "tone": brng.randf()})
+				trees.append({"g": gc + off2, "r": 7.2 + brng.randf() * 2.8, "tone": brng.randf()})
 	for c in range(11):
 		var along_u := (c % 2) == 0
 		var k := rng.randi_range(-kmax + 2, kmax - 2)
@@ -441,7 +386,7 @@ func _iso_box(g: Vector2, w: float, d: float, h: float, roof: Color, wall: Color
 	draw_colored_polygon(PackedVector2Array([sb, eb, et, st]), wall)
 	draw_colored_polygon(PackedVector2Array([nt, et, st, wt]), roof)
 	if outline:
-		var line_dark := roof.darkened(0.36)
+		var line_dark := roof.darkened(0.09)
 		draw_polyline(PackedVector2Array([wt, st, et]), line_dark, 1.0, true)
 		draw_line(wt, wb, line_dark, 1.0, true)
 		draw_line(et, eb, line_dark, 1.0, true)
@@ -467,21 +412,22 @@ func _draw_gable(g: Vector2, w: float, d: float, h: float, roof: Color, wall: Co
 	draw_colored_polygon(PackedVector2Array([wv, s, s + up, wv + up]), wall.darkened(0.13))
 	draw_colored_polygon(PackedVector2Array([s, e, e + up, s + up]), wall)
 	draw_colored_polygon(PackedVector2Array([s + up, e + up, rb]), wall.lightened(0.05))
-	draw_polyline(PackedVector2Array([s + up, rb, e + up]), roof.darkened(0.36), 1.2, true)
+	draw_polyline(PackedVector2Array([s + up, rb, e + up]), roof.darkened(0.09), 1.2, true)
 	draw_colored_polygon(PackedVector2Array([ra, rb, s + up, wv + up]), roof)
-	draw_polyline(PackedVector2Array([wv + up, s + up, rb]), roof.darkened(0.38), 1.4, true)
+	draw_polyline(PackedVector2Array([wv + up, s + up, rb]), roof.darkened(0.09), 1.4, true)
 	draw_line(ra, rb, roof.lightened(0.3), 1.6, true)
 	draw_line(ra, wv + up, roof.lightened(0.12), 1.0, true)
-	draw_line(s, wv, roof.darkened(0.4), 1.0, true)
-	draw_line(s, e, roof.darkened(0.4), 1.0, true)
-	draw_line(wv + up, wv, roof.darkened(0.36), 1.0, true)
-	draw_line(e + up, e, roof.darkened(0.36), 1.0, true)
+	draw_line(s, wv, roof.darkened(0.08), 1.0, true)
+	draw_line(s, e, roof.darkened(0.08), 1.0, true)
+	draw_line(wv + up, wv, roof.darkened(0.09), 1.0, true)
+	draw_line(e + up, e, roof.darkened(0.09), 1.0, true)
 	return {"cn": n, "ce": e, "cs": s, "cw": wv, "up": up, "top_y": rb.y, "roof": roof, "wall": wall, "w": w, "d": d, "h": h, "rise": rise, "g": g, "lift": 0.0}
 
 func _draw_tree(g: Vector2, r: float, tone: float) -> void:
 	var p := _project(g)
 	draw_circle(p + Vector2(2.4, 1.6), r * 0.95, Color(0.2, 0.16, 0.11, 0.14))
 	draw_line(p + Vector2(0.0, 1.0), p + Vector2(0.0, -r * 0.95), Color("#7a5a3c"), 2.2, true)
+	r *= 1.45
 	var base_col: Color = TREE_COLS[0].lerp(TREE_COLS[1], tone)
 	draw_circle(p + Vector2(0.0, -r * 1.15), r, base_col.darkened(0.14))
 	draw_circle(p + Vector2(-r * 0.32, -r * 1.36), r * 0.72, base_col)
@@ -518,35 +464,21 @@ func _draw_backdrop() -> void:
 		draw_colored_polygon(dia, t["col"])
 		draw_polyline(PackedVector2Array([dia[0], dia[1], dia[2], dia[3], dia[0]]), Color(0.63, 0.57, 0.46, 0.16), 1.0, true)
 
-func _draw_commute_fill() -> void:
-	var r := radius_for(radius_km)
-	if r <= 1.0:
-		return
-	draw_colored_polygon(_ellipse_pts(center, r * 1.2247449, r * 0.7071068, 56), Color(0.80, 0.56, 0.18, 0.055))
-
-func _draw_commute_dash() -> void:
-	var r := radius_for(radius_km)
-	if r <= 1.0:
-		return
-	var rx := r * 1.2247449
-	var ry := r * 0.7071068
-	var n := 72
-	var prev := Vector2.ZERO
-	for i in range(n + 1):
-		var a := TAU * float(i % n) / float(n)
-		var p := center + Vector2(cos(a) * rx, sin(a) * ry)
-		if i % 2 == 0 and i < n:
-			var a2 := TAU * float((i + 1) % n) / float(n)
-			var p2 := center + Vector2(cos(a2) * rx, sin(a2) * ry)
-			draw_line(p, p2, Color(0.75, 0.54, 0.18, 0.62), 1.8, true)
-		prev = p
-
 func _draw_hover_route() -> void:
 	if hovered_id == "" or hovered_id == "home":
 		return
 	var g := _ground_for(hovered_id)
+	var from := center
+	var via := _project(Vector2(g.x,0))
 	var target := _project(g)
-	draw_dashed_line(center + Vector2(0.0, 4.0), target + Vector2(0.0, -3.0), Color(0.72, 0.50, 0.16, 0.55), 2.0, 8.0, true, true)
+	for segment in [[from,via], [via,target]]:
+		var a: Vector2 = segment[0]
+		var b: Vector2 = segment[1]
+		var n := maxi(1,roundi(a.distance_to(b) / 11.0))
+		for i in n:
+			var p := a.lerp(b, float(i) / n)
+			draw_circle(p,4,Color("#fff2cb"),true,-1,true)
+			draw_circle(p,2.7,Color("#c17728"),true,-1,true)
 
 func _draw_roads() -> void:
 	var S := GRID_STEP
@@ -671,6 +603,21 @@ func _draw_hover_ground(g: Vector2, r: float) -> void:
 	draw_colored_polygon(_ellipse_pts(c, rx, ry, 40), Color(0.85, 0.64, 0.25, 0.18))
 	draw_polyline(_ellipse_pts(c, rx, ry, 40), Color(0.80, 0.58, 0.20, 0.92), 2.2, true)
 
+func _shop_front(box: Dictionary, accent: Color, glass: Color) -> void:
+	var a: Vector2 = box["cw"]
+	var b: Vector2 = box["cs"]
+	var top: Vector2 = box["up"]
+	for j in 4:
+		var t := 0.06 + j*0.23
+		draw_colored_polygon(_wall_rect(a,b,a+top,b+top,t,t+0.19,0.49,0.91),glass)
+	for i in 7:
+		var p := a.lerp(b,i/7.0) + top*0.73
+		var q := a.lerp(b,(i+1)/7.0) + top*0.73
+		var e := Vector2(-7,10)
+		var color := accent if i%2 == 0 else Color("#fff1d2")
+		draw_colored_polygon(PackedVector2Array([p,q,q+e,p+e]),color)
+		draw_line(p+e,q+e,color.darkened(0.13),4,true)
+
 func _draw_shop_windows(box: Dictionary, accent: Color, win_col: Color, lit: bool = false) -> void:
 	var s: Vector2 = box["cs"]
 	var e: Vector2 = box["ce"]
@@ -699,6 +646,8 @@ func _draw_awning(box: Dictionary, col: Color, stripes: int = 5, f0: float = 0.2
 	draw_line(_quad_pt(s, e, st, et, 0.06, f1) + Vector2(0.0, 2.2), _quad_pt(s, e, st, et, 0.94, f1) + Vector2(0.0, 2.2), col.darkened(0.32), 1.2, true)
 
 func _draw_wall_sign(box: Dictionary, text: String, accent: Color, f: float = 0.2) -> void:
+	if text.is_empty():
+		return
 	var s: Vector2 = box["cs"]
 	var e: Vector2 = box["ce"]
 	var st: Vector2 = s + box["up"]
@@ -712,27 +661,6 @@ func _draw_chimney(g: Vector2, w: float, d: float, h: float, roof: Color, _wall:
 	var lift := h + rise * 0.45
 	_iso_box(g + Vector2(w * 0.2, -d * 0.08), 5.5, 5.5, 9.0, brick.darkened(0.18), brick, false, true, lift)
 
-func _draw_present_badges(present: Array, anchor: Vector2) -> void:
-	var n := mini(3, present.size())
-	for i in range(n):
-		var ch := ContentDB.character(str(present[i]))
-		var col := Color(str(ch.get("color", "#c98b5e"))) if not ch.is_empty() else Color("#c98b5e")
-		var p := anchor + Vector2((float(i) - float(n - 1) * 0.5) * 14.0, 0.0)
-		draw_circle(p + Vector2(0.8, 1.6), 7.4, Color(0.2, 0.16, 0.11, 0.24))
-		draw_circle(p, 7.2, Color("#fffaf0"))
-		draw_circle(p, 5.2, col)
-
-func _draw_pin(tip: Vector2, accent: Color, loc: Dictionary) -> void:
-	var c := tip + Vector2(0.0, -11.0)
-	draw_circle(c + Vector2(1.2, 2.0), 10.5, Color(0.2, 0.16, 0.11, 0.22))
-	draw_colored_polygon(PackedVector2Array([tip + Vector2(0.0, 1.0), c + Vector2(-5.6, 2.8), c + Vector2(5.6, 2.8)]), accent.darkened(0.18))
-	draw_circle(c, 10.0, accent.darkened(0.18))
-	draw_circle(c, 8.2, accent)
-	draw_arc(c, 9.2, 0.0, TAU, 24, Color("#fffaf0"), 1.6, true)
-	var glyph := _loc_name(loc).substr(0, 1)
-	if glyph != "":
-		_draw_string_centered(UiKit.sans_font(), c + Vector2(0.0, 3.5), glyph, 10, Color("#fffaf0"))
-
 func _decorate_landmark(loc_id: String, box: Dictionary, accent: Color, accessible: bool, loc: Dictionary) -> void:
 	var s: Vector2 = box["cs"]
 	var e: Vector2 = box["ce"]
@@ -741,7 +669,7 @@ func _decorate_landmark(loc_id: String, box: Dictionary, accent: Color, accessib
 	var et: Vector2 = e + box["up"]
 	var wt: Vector2 = wv + box["up"]
 	var win_col := WINDOW_COL if accessible else _fade_color(WINDOW_COL)
-	var sign_text := _loc_name(loc)
+	var sign_text := _loc_name(loc) if accessible else ""
 	match loc_id:
 		"cafe":
 			_draw_shop_windows(box, accent, win_col)
@@ -769,7 +697,8 @@ func _decorate_landmark(loc_id: String, box: Dictionary, accent: Color, accessib
 			_draw_awning(box, accent, 4, 0.28, 0.42)
 			_draw_wall_sign(box, sign_text, accent, 0.19)
 			draw_colored_polygon(PackedVector2Array([et + Vector2(6.0, -10.0), et + Vector2(18.0, -6.0), et + Vector2(18.0, 0.0), et + Vector2(6.0, -4.0)]), accent.lightened(0.25) if accessible else _fade_color(accent))
-			_draw_string_centered(UiKit.sans_font(), Vector2(et.x + 12.0, et.y - 2.0), "酒", 9, Color("#fffaf0"))
+			if accessible:
+				_draw_string_centered(UiKit.sans_font(), Vector2(et.x + 12.0, et.y - 2.0), sign_text.left(1), 9, Color("#fffaf0"))
 		"market":
 			# 屋顶浅色条纹
 			var n_top: Vector2 = (box["cn"] as Vector2) + (box["up"] as Vector2)
@@ -840,8 +769,8 @@ func _decorate_landmark(loc_id: String, box: Dictionary, accent: Color, accessib
 
 func _draw_landmark_park(g: Vector2, w: float, d: float, accessible: bool, accent: Color) -> void:
 	var c := _project(g)
-	var rx := 27.0 * 1.2247449
-	var ry := 27.0 * 0.7071068
+	var rx := 51.0 * 1.2247449
+	var ry := 51.0 * 0.7071068
 	var grass: Color = Color("#a6c47e") if accessible else _fade_color(Color("#a6c47e"))
 	draw_colored_polygon(_ellipse_pts(c + Vector2(2.0, 3.0), rx, ry, 48), Color(0.2, 0.16, 0.11, 0.12))
 	draw_colored_polygon(_ellipse_pts(c, rx, ry, 48), grass)
@@ -849,19 +778,19 @@ func _draw_landmark_park(g: Vector2, w: float, d: float, accessible: bool, accen
 	draw_polyline(_ellipse_pts(c, rx * 0.72, ry * 0.72, 40), Color(0.96, 0.93, 0.84, 0.85 if accessible else 0.4), 2.4, true)
 	# 喷泉
 	var pool := Color("#9cc3d2") if accessible else _fade_color(Color("#9cc3d2"))
-	draw_colored_polygon(_ellipse_pts(c, 13.0, 7.4, 28), Color("#f6f0e2") if accessible else _fade_color(Color("#f6f0e2")))
-	draw_colored_polygon(_ellipse_pts(c, 10.5, 5.8, 28), pool)
+	draw_colored_polygon(_ellipse_pts(c, 23.0, 13.4, 28), Color("#f6f0e2") if accessible else _fade_color(Color("#f6f0e2")))
+	draw_colored_polygon(_ellipse_pts(c, 19.5, 10.8, 28), pool)
 	draw_arc(c + Vector2(-1.0, -1.0), 5.0, PI * 1.05, PI * 1.95, 12, Color(1.0, 1.0, 1.0, 0.75 if accessible else 0.35), 1.6, true)
 	draw_circle(c + Vector2(0.0, -2.2), 2.4, Color("#f6f0e2") if accessible else _fade_color(Color("#f6f0e2")))
 	# 环绕树木
 	for i in range(7):
 		var a := TAU * float(i) / 7.0 + 0.25
-		var gp := Vector2(cos(a), sin(a)) * 21.0
-		_draw_tree(g + gp, 6.6, float(i % 3) / 2.0)
+		var gp := Vector2(cos(a), sin(a)) * 42.0
+		_draw_tree(g + gp, 8.1, float(i % 3) / 2.0)
 	# 长椅
 	for i in range(2):
 		var a2 := 0.55 + float(i) * PI
-		var gp2 := Vector2(cos(a2), sin(a2)) * 15.0
+		var gp2 := Vector2(cos(a2), sin(a2)) * 27.0
 		_iso_box(g + gp2, 9.0, 4.0, 3.0, Color("#c49a6c") if accessible else _fade_color(Color("#c49a6c")), Color("#a87f55") if accessible else _fade_color(Color("#a87f55")), false, false)
 
 func _draw_bus_station(g: Vector2, w: float, d: float, roof: Color, wall: Color, accent: Color, accessible: bool, loc: Dictionary) -> Dictionary:
@@ -885,10 +814,11 @@ func _draw_bus_station(g: Vector2, w: float, d: float, roof: Color, wall: Color,
 	var sp := _project(g + Vector2(w * 0.5 + 2.0, -d * 0.25))
 	draw_line(sp + Vector2(0.0, 2.0), sp + Vector2(0.0, -24.0), Color("#7d7468"), 2.2, true)
 	_rounded(Rect2(sp.x - 10.0, sp.y - 36.0, 20.0, 15.0), Color("#4f7da8") if accessible else _fade_color(Color("#4f7da8")), Color("#fffaf0"), 3, 1)
-	_draw_string_centered(UiKit.sans_font(), Vector2(sp.x, sp.y - 25.0), _loc_name(loc).substr(0, 1), 9, Color("#fffaf0"))
+	if accessible:
+		_draw_string_centered(UiKit.sans_font(), Vector2(sp.x, sp.y - 25.0), _loc_name(loc).left(1), 9, Color("#fffaf0"))
 	return bus
 
-func _draw_landmark(loc: Dictionary, accessible: bool, hovered: bool) -> Dictionary:
+func _draw_landmark(loc: Dictionary, accessible: bool, hovered: bool) -> void:
 	var loc_id := str(loc.get("id", ""))
 	var g := _ground_for(loc_id)
 	var pos := _project(g)
@@ -896,6 +826,9 @@ func _draw_landmark(loc: Dictionary, accessible: bool, hovered: bool) -> Diction
 	var w: float = float(spec.get("w", 36.0))
 	var d: float = float(spec.get("d", 28.0))
 	var h: float = float(spec.get("h", 20.0))
+	w *= 1.93
+	d *= 1.93
+	h *= 1.93
 	var roof := _landmark_roof(loc_id)
 	var wall := _landmark_wall(loc_id)
 	var accent := roof
@@ -920,195 +853,40 @@ func _draw_landmark(loc: Dictionary, accessible: bool, hovered: bool) -> Diction
 		top_y = pos.y - h - (w + d) * 0.25 - 12.0
 	else:
 		var box := _iso_box(g, w, d, h, roof, wall, true, true)
-		var win_col2 := WINDOW_COL if accessible else _fade_color(WINDOW_COL)
+		var front_color := WINDOW_LIT if hovered else (WINDOW_COL if accessible else _fade_color(WINDOW_COL))
+		if loc_id in ["store","cafe","restaurant","market","bar","convenience"]:
+			_shop_front(box,accent,front_color)
+		else:
+			_draw_wall_windows(box["cw"],box["cs"],box["cw"]+box["up"],box["cs"]+box["up"],3,2,front_color)
 		_decorate_landmark(loc_id, box, accent, accessible, loc)
-		if loc_id == "bar":
-			pass
 		top_y = float(box["top_y"])
-	var present: Array = present_by_id.get(loc_id, [])
-	if accessible and not present.is_empty():
-		_draw_present_badges(present, Vector2(pos.x, top_y - 9.0))
 	if hovered:
-		_draw_pin(Vector2(pos.x, top_y - 10.0), accent if accessible else _fade_color(accent), loc)
-	var star := accessible and int(available_count_by_id.get(loc_id, 0)) > 0
-	return {"text": _loc_name(loc), "x": pos.x, "y": pos.y + (w + d) * 0.25 + 6.0, "star": star, "accessible": accessible, "hovered": hovered}
-
-# ------------------------------------------------------------ 地图装饰与文字
-func _draw_labels(labels: Array, sans: Font) -> void:
-	var fs := 14 if lang == "zh" else 13
-	var items: Array = []
-	for item in labels:
-		var text := str(item["text"])
-		var tw := sans.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var star := bool(item["star"])
-		var acc := bool(item["accessible"])
-		var hov := bool(item["hovered"])
-		var star_w := 15.0 if star else 0.0
-		var pw := tw + 16.0 + star_w
-		var ph := 22.0
-		items.append({
-			"text": text, "pw": pw, "ph": ph,
-			"x": float(item["x"]) - pw * 0.5, "y": float(item["y"]),
-			"star": star, "acc": acc, "hov": hov, "star_w": star_w, "tw": tw,
-		})
-	# 简单避让：相邻标签若重叠则把靠下的标签向下移，保证中/英文都不互相遮挡
-	for i in range(items.size()):
-		var it: Dictionary = items[i]
-		for j in range(i):
-			var oth: Dictionary = items[j]
-			var ox0 := float(oth["x"])
-			var oy0 := float(oth["y"])
-			var ix0 := float(it["x"])
-			var iy0 := float(it["y"])
-			if ix0 < ox0 + float(oth["pw"]) + 4.0 and ox0 < ix0 + float(it["pw"]) + 4.0 and iy0 < oy0 + float(oth["ph"]) + 2.0 and oy0 < iy0 + float(it["ph"]) + 2.0:
-				it["y"] = oy0 + float(oth["ph"]) + 2.0
-	for item in items:
-		var x := clampf(float(item["x"]), 6.0, size.x - float(item["pw"]) - 6.0)
-		var y := clampf(float(item["y"]), 6.0, size.y - float(item["ph"]) - 6.0)
-		var acc := bool(item["acc"])
-		var hov := bool(item["hov"])
-		var star := bool(item["star"])
-		var pw := float(item["pw"])
-		var ph := float(item["ph"])
-		var star_w := float(item["star_w"])
-		var bg := Color(0.985, 0.965, 0.92, 0.95) if acc else Color(0.94, 0.91, 0.84, 0.82)
-		var border := Color(0.70, 0.60, 0.43, 0.7) if acc else Color(0.76, 0.70, 0.60, 0.5)
-		var fg := INK if acc else Color(0.36, 0.31, 0.26, 0.66)
-		if hov:
-			bg = Color("#fff2d6")
-			border = GOLD
-			fg = INK
-		draw_rect(Rect2(x + 1.5, y + 2.0, pw, ph), Color(0.2, 0.16, 0.11, 0.16))
-		_rounded(Rect2(x, y, pw, ph), bg, border, 6, 1)
-		if star:
-			_draw_string_centered(sans, Vector2(x + 15.0, y + 15.8), "★", 11, GOLD if acc else Color(0.62, 0.57, 0.47, 0.7))
-		draw_string(sans, Vector2(x + 8.0 + star_w, y + 15.8), str(item["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, fg)
-
-func _draw_district_names(serif: Font) -> void:
-	var entries := [
-		["老城", "OLD TOWN", Vector2(64.0, size.y - 86.0)],
-		["商业区", "COMMERCIAL", Vector2(size.x - 170.0, size.y - 92.0)],
-		["学区", "ACADEMIC", Vector2(size.x - 122.0, 126.0)],
-		["医疗区", "MEDICAL", Vector2(size.x * 0.28, 86.0)],
-	]
-	for e in entries:
-		var txt: String = str(e[0]) if lang == "zh" else str(e[1])
-		var pos: Vector2 = e[2]
-		draw_string_outline(serif, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 3, Color(0.93, 0.90, 0.82, 0.82))
-		draw_string(serif, pos, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.34, 0.29, 0.23, 0.42))
-
-func _draw_compass() -> void:
-	var c := Vector2(size.x - 46.0, 52.0)
-	draw_circle(c + Vector2(1.5, 2.0), 26.0, Color(0.2, 0.16, 0.11, 0.12))
-	draw_circle(c, 25.0, Color(0.99, 0.97, 0.93, 0.96))
-	draw_arc(c, 25.0, 0.0, TAU, 40, Color(0.70, 0.60, 0.43, 0.85), 1.5, true)
-	draw_arc(c, 19.5, 0.0, TAU, 36, Color(0.70, 0.60, 0.43, 0.35), 1.0, true)
-	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -18), c + Vector2(5.5, 2), c + Vector2(0, 0)]), Color("#b5533c"))
-	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -18), c + Vector2(0, 0), c + Vector2(-5.5, 2)]), Color("#8f3f2d"))
-	draw_colored_polygon(PackedVector2Array([c + Vector2(0, 18), c + Vector2(5.5, -2), c + Vector2(0, 0)]), Color("#9b9488"))
-	draw_colored_polygon(PackedVector2Array([c + Vector2(0, 18), c + Vector2(0, 0), c + Vector2(-5.5, -2)]), Color("#c7c0b2"))
-	draw_circle(c, 2.4, Color("#fffaf0"))
-	draw_string_outline(UiKit.sans_font(), Vector2(c.x - 4.5, 15.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 2, Color(0.99, 0.97, 0.93, 0.9))
-	draw_string(UiKit.sans_font(), Vector2(c.x - 4.5, 15.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.30, 0.25, 0.20, 0.88))
-
-func _draw_commute_label(sans: Font) -> void:
-	var txt := ("通勤范围 %.1f km" % radius_km) if lang == "zh" else ("Commute %.1f km" % radius_km)
-	var tw := sans.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-	var pw := tw + 58.0
-	_rounded(Rect2(14.0, 14.0, pw, 28.0), Color(0.99, 0.97, 0.93, 0.93), Color(0.75, 0.54, 0.18, 0.55), 8, 1)
-	draw_dashed_line(Vector2(24.0, 28.0), Vector2(50.0, 28.0), Color(0.75, 0.54, 0.18, 0.85), 2.0, 6.0, true, true)
-	draw_string(sans, Vector2(56.0, 32.0), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.33, 0.28, 0.22, 0.82))
-
-func _draw_scale_and_legend(sans: Font) -> void:
-	var by := size.y - 48.0
-	var ink := Color(0.28, 0.23, 0.18, 0.88)
-	_rounded(Rect2(14.0, by, 146.0, 32.0), Color(0.99, 0.97, 0.93, 0.93), Color(0.72, 0.62, 0.46, 0.55), 8, 1)
-	var ly := by + 23.0
-	draw_line(Vector2(28.0, ly), Vector2(104.0, ly), ink, 1.8, true)
-	draw_line(Vector2(28.0, ly - 5.0), Vector2(28.0, ly + 5.0), ink, 1.6, true)
-	draw_line(Vector2(66.0, ly - 3.0), Vector2(66.0, ly + 3.0), ink, 1.2, true)
-	draw_line(Vector2(104.0, ly - 5.0), Vector2(104.0, ly + 5.0), ink, 1.6, true)
-	_draw_string_centered(sans, Vector2(66.0, by + 13.5), "500 m", 11, ink)
-	var lx := size.x - 236.0
-	_rounded(Rect2(lx, by, 222.0, 32.0), Color(0.99, 0.97, 0.93, 0.93), Color(0.72, 0.62, 0.46, 0.55), 8, 1)
-	var cy := by + 16.0
-	draw_circle(Vector2(lx + 16.0, cy), 5.2, Color("#fffaf0"))
-	draw_circle(Vector2(lx + 16.0, cy), 3.8, Color("#c98b5e"))
-	if lang == "zh":
-		draw_string(sans, Vector2(lx + 25.0, cy + 4.0), "在场", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, ink)
-		draw_string(sans, Vector2(lx + 68.0, cy + 4.5), "★", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, GOLD)
-		draw_string(sans, Vector2(lx + 84.0, cy + 4.0), "可触发", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, ink)
-		draw_rect(Rect2(lx + 134.0, cy - 4.0, 8.0, 8.0), Color(0.72, 0.68, 0.62, 0.85))
-		draw_string(sans, Vector2(lx + 148.0, cy + 4.0), "未开放", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, ink)
-	else:
-		draw_string(sans, Vector2(lx + 25.0, cy + 4.0), "Here", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, ink)
-		draw_string(sans, Vector2(lx + 64.0, cy + 4.5), "★", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, GOLD)
-		draw_string(sans, Vector2(lx + 78.0, cy + 4.0), "Scenes", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, ink)
-		draw_rect(Rect2(lx + 132.0, cy - 4.0, 8.0, 8.0), Color(0.72, 0.68, 0.62, 0.85))
-		draw_string(sans, Vector2(lx + 146.0, cy + 4.0), "Locked", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, ink)
-
-func _draw_hover_tooltip(sans: Font, serif: Font) -> void:
-	if hovered_id == "":
-		return
-	var loc := _loc_by_id(hovered_id)
-	if loc.is_empty():
-		return
-	var pos := point_for(hovered_id)
-	var access: Dictionary = access_by_id.get(hovered_id, {"ok": false})
-	var accessible := bool(access.get("ok", false))
-	var name_txt := _loc_name(loc)
-	var line2 := "%.1f km · %s" % [float(loc.get("distance", 0.0)), _kind_label(str(loc.get("kind", "")))]
-	var present_names := _draw_character_names(hovered_id, sans)
-	var status_txt := ("可进入" if lang == "zh" else "Open") if accessible else (str(access.get("reason", Loc.t("locked"))) if lang == "zh" else "Locked")
-	var tw := 246.0
-	var th := 108.0
-	var tx := clampf(pos.x + 32.0, 8.0, size.x - tw - 8.0)
-	if tx < pos.x + 28.0:
-		tx = clampf(pos.x - tw - 32.0, 8.0, size.x - tw - 8.0)
-	var ty := clampf(pos.y - th - 22.0, 8.0, size.y - th - 8.0)
-	var rect := Rect2(tx, ty, tw, th)
-	var kind_col := _kind_color(str(loc.get("kind", "")))
-	draw_rect(Rect2(tx + 2.5, ty + 3.5, tw, th), Color(0.2, 0.16, 0.11, 0.22))
-	_rounded(rect, Color(0.985, 0.965, 0.925, 0.985), Color(0.72, 0.56, 0.32, 0.85), 8, 1)
-	draw_rect(Rect2(tx + 1.0, ty + 9.0, 4.0, th - 18.0), kind_col)
-	draw_string(serif, Vector2(tx + 16, ty + 28), name_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, INK)
-	draw_string(sans, Vector2(tx + 16, ty + 50), line2, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, INK_SOFT)
-	var y := ty + 71.0
-	if present_names != "":
-		draw_string(sans, Vector2(tx + 16, y), (("在场：" if lang == "zh" else "Here: ") + present_names).substr(0, 24), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#5a4a3a"))
-		y += 18.0
-	draw_string(sans, Vector2(tx + 16, y), status_txt.substr(0, 26), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#3f6b46") if accessible else Color("#a2542e"))
+		var tip := Vector2(pos.x,maxf(top_y-19,18))
+		for r in [11,8]:
+			var diamond := PackedVector2Array([tip+Vector2.UP*r,tip+Vector2.RIGHT*r,tip+Vector2.DOWN*r,tip+Vector2.LEFT*r])
+			draw_colored_polygon(diamond, Color("#fff7cf") if r == 11 else Color("#e38920"))
 
 func _draw() -> void:
 	if size.x <= 1.0 or size.y <= 1.0:
 		return
 	_refresh_geometry()
-	var sans := UiKit.sans_font()
-	var serif := UiKit.serif_font()
 	_draw_backdrop()
-	_draw_commute_fill()
 	_draw_roads()
 	_draw_plaza()
 	_draw_generic_parks()
-	_draw_commute_dash()
-	_draw_hover_route()
 	_draw_generic_layer()
 	_draw_people()
+	# Morning haze separates scenery from destinations without a field of labels.
+	draw_rect(Rect2(Vector2.ZERO,size),Color("#ffe5c49e"))
+	_draw_hover_route()
 	var order: Array = []
 	for loc in locations:
 		var loc_id := str(loc.get("id", ""))
 		var base_y := _project(_ground_for(loc_id)).y
 		order.append([base_y + (10000.0 if hovered_id == loc_id else 0.0), loc])
 	order.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
-	var labels: Array = []
 	for pair in order:
 		var loc: Dictionary = pair[1]
-		var lid := str(loc.get("id", ""))
-		var access: Dictionary = access_by_id.get(lid, {"ok": false})
-		labels.append(_draw_landmark(loc, bool(access.get("ok", false)), hovered_id == lid))
-	_draw_commute_label(sans)
-	_draw_district_names(serif)
-	_draw_compass()
-	_draw_scale_and_legend(sans)
-	_draw_labels(labels, sans)
-	_draw_hover_tooltip(sans, serif)
+		var lid := str(loc["id"])
+		var open := bool(access_by_id.get(lid,{}).get("ok",false))
+		_draw_landmark(loc, open, lid == hovered_id)

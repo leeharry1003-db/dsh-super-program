@@ -1,14 +1,10 @@
 class_name CharacterSilhouette
 extends Control
-## 程序化人物剪影：靠轮廓、发型与少量色块区分人物。
-
+## 侧身剪影。局部坐标 360 × 410，人物以吧台为基线。
 var character_id := "customer"
 var accent := Color("#b07a62")
 var dimmed := false
 var flip := false
-
-const INK := Color("#2b2420")
-const LIGHT := Color("#fff6e3")
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -21,81 +17,72 @@ func set_character(id: String, color: Color, is_dimmed: bool = false, is_flip: b
 	flip = is_flip
 	queue_redraw()
 
-func _hashv(s: String) -> int:
-	var h := 0
-	for i in range(s.length()):
-		h = (h * 31 + s.unicode_at(i)) & 0x7fffffff
-	return h
+func _piece(points: Array, ink: Color) -> void:
+	var path := PackedVector2Array()
+	for i in range(0, points.size(), 2):
+		path.append(Vector2(points[i],points[i+1]))
+	draw_colored_polygon(path, ink)
+	path.append(path[0])
+	draw_polyline(path, ink, 1.2, true)
 
 func _draw() -> void:
-	var w := size.x
-	var h := size.y
-	if w <= 2.0 or h <= 2.0:
-		return
-	var cx := w * 0.5
+	var scale_factor := minf(size.x / 360.0, size.y / 410.0)
+	var base := Vector2((size.x - 360 * scale_factor) * 0.5, size.y - 410 * scale_factor)
 	if flip:
-		cx = w * 0.5
-	var body_col := accent
-	var skin := Color("#e8c7a8")
-	var hair := Color("#2b2420")
-	var alpha := 0.42 if dimmed else 1.0
+		base.x += 360 * scale_factor
+	draw_set_transform(base, 0, Vector2(-scale_factor if flip else scale_factor, scale_factor))
+	var server := character_id in ["lin", "fang", "leo", "chenyi", "laozheng", "liu"]
+	var bun := character_id in ["lin","he","chenyi"]
+	var bob := character_id in ["xiaotang","xiaomei","xiaozhou","fang","xiaoxu"]
+	var cap := character_id in ["leo","laozheng","laoma","wang"]
+	var elder := character_id in ["zhou","chen","laoma","qiangge","liu"]
+	var hair := Color("#3d2a2a") if not elder else Color("#64524b")
+	var skin := Color("#df9f72")
+	var cloth := Color("#ffe2b8") if server else accent.lightened(0.17)
+	var crease := cloth.lerp(Color("#7f4332"),0.38)
+	var apron := accent.lerp(Color("#57221c"),0.66)
+	var rim := Color("#ffdfa2")
+	if bob:
+		_piece([134,70,249,82,253,152,265,198,226,217,148,190,99,217,109,163],hair)
+	if bun:
+		draw_circle(Vector2(258,124),52,rim,true,-1,true)
+		draw_circle(Vector2(259,125),51,hair,true,-1,true)
+		draw_arc(Vector2(257,122),47,0.25,1.9,25,Color("#90604a"),1.4,true)
+		draw_arc(Vector2(255,129),54,-1.3,-0.5,18,rim,1.4,true)
+	_piece([140,139,210,121,211,171,223,201,185,296,134,222,150,197],skin.darkened(0.13))
+	_piece([148,159,206,163,156,211,145,222], Color("#b47455"))
+	# 逆光下的侧脸
+	_piece([96,84,108,53,158,34,210,70,200,130,177,151,149,170,119,177,110,174,107,161,100,156,103,150,98,148,100,141,89,137,87,133,98,114,96,106],skin)
+	draw_polyline(PackedVector2Array([Vector2(96,85),Vector2(98,114),Vector2(87,133),Vector2(89,137),Vector2(100,141),Vector2(99,149),Vector2(103,151),Vector2(101,157),Vector2(108,161),Vector2(111,175),Vector2(119,178),Vector2(148,171)]),rim,2,true)
+	_piece([93,100,85,78,86,57,99,39,121,32,141,17,172,10,202,14,232,29,250,52,256,87,250,113,229,143,208,173,186,152,174,122,142,102,116,63,115,83,104,93,95,116],hair)
+	draw_arc(Vector2(136,75),50,2.9,4.8,24,rim,2.3,true)
+	draw_arc(Vector2(176,101),91,3.98,5.2,24,rim,1.7,true)
+	if bun or bob:
+		_piece([111,40,127,75,150,98,164,122,161,143,157,154,163,174,153,157,157,140,155,122,142,107,119,86],hair)
+		draw_arc(Vector2(174,77),65,2.9,4.8,24,Color("#845340"),1.6,true)
+	else:
+		_piece([110,65,169,91,174,122,181,115,189,136,197,148,184,91],hair)
+		draw_circle(Vector2(181,117),10,skin,true,-1,true)
+	if cap:
+		_piece([76,66,107,21,145,8,205,11,245,31,258,75,127,62,51,92,30,90],apron)
+		_piece([38,88,116,55,239,68,119,66],accent)
+	if character_id in ["chen","fang","zhou","he"]:
+		draw_line(Vector2(91,102),Vector2(175,108),hair,3,true)
+		draw_arc(Vector2(106,104),14,0,PI,15,hair,2,true)
+	# 衣领和肩膀
+	_piece([35,410,43,360,35,329,53,261,71,230,130,213,144,193,173,269,217,180,249,207,297,226,316,259,327,327,340,359,330,390,324,410],cloth)
+	_piece([43,360,53,265,73,232,84,230,62,320,80,366],crease)
+	_piece([223,188,238,226,162,322,179,267],crease)
+	_piece([141,193,123,215,112,258,141,238,170,278],Color("#fff0d0"))
+	_piece([218,181,181,261,219,231,248,243,244,205],Color("#fff1d4"))
+	_piece([271,230,304,258,325,328,313,318,333,376,275,400,220,389,245,322],crease)
+	_piece([279,228,303,255,318,322,285,298,305,343,253,322],cloth)
+	_piece([42,358,128,375,202,410,57,410],crease)
+	if server:
+		_piece([79,410,110,308,120,238,131,232,124,314,200,325,242,207,261,213,227,319,218,410],apron)
+		_piece([103,409,115,321,183,331,124,333],accent.darkened(0.22))
+	_piece([86,410,108,384,185,370,246,377,292,367,301,410],skin.darkened(0.1))
+	_piece([113,410,190,392,249,396,258,410],skin)
+	draw_polyline(PackedVector2Array([Vector2(36,328),Vector2(54,259),Vector2(72,231),Vector2(127,213),Vector2(144,192)]),rim,3,true)
 	if dimmed:
-		body_col = accent.lerp(Color("#b9ad9e"), 0.55)
-		skin = skin.lerp(Color("#cfc2b0"), 0.55)
-		hair = hair.lerp(Color("#8d8175"), 0.55)
-	var base_y := h * 0.92
-	var head_cy := h * 0.30
-	var head_r := h * 0.11
-	# 肩膀/身体
-	var shoulder_y := h * 0.45
-	var body := PackedVector2Array([
-		Vector2(cx - w * 0.09, shoulder_y),
-		Vector2(cx - w * 0.30, shoulder_y + h * 0.10),
-		Vector2(cx - w * 0.36, base_y),
-		Vector2(cx + w * 0.36, base_y),
-		Vector2(cx + w * 0.30, shoulder_y + h * 0.10),
-		Vector2(cx + w * 0.09, shoulder_y),
-	])
-	draw_colored_polygon(body, Color(body_col, alpha))
-	# 衣领
-	draw_line(Vector2(cx - 10, head_cy + head_r + 6), Vector2(cx, shoulder_y + h * 0.03), Color(INK, alpha), 3.0, true)
-	draw_line(Vector2(cx + 10, head_cy + head_r + 6), Vector2(cx, shoulder_y + h * 0.03), Color(INK, alpha), 3.0, true)
-	# 脖子
-	draw_rect(Rect2(cx - head_r * 0.35, head_cy + head_r * 0.8, head_r * 0.7, h * 0.07), Color(skin, alpha), true)
-	# 头
-	draw_circle(Vector2(cx, head_cy), head_r, Color(skin, alpha))
-	# 头发（按 id 变体）
-	var variant := _hashv(character_id) % 5
-	var hair_col := Color(hair, alpha)
-	match variant:
-		0:
-			# 短发/圆帽
-			draw_arc(Vector2(cx, head_cy - head_r * 0.18), head_r * 1.03, PI, TAU, 24, hair_col, 10.0, true)
-			draw_circle(Vector2(cx, head_cy - head_r * 0.82), head_r * 0.42, hair_col)
-		1:
-			# 长发
-			draw_arc(Vector2(cx, head_cy - head_r * 0.18), head_r * 1.05, PI, TAU, 24, hair_col, 11.0, true)
-			draw_rect(Rect2(cx - head_r * 1.05, head_cy - head_r * 0.35, head_r * 0.42, h * 0.24), hair_col, true)
-			draw_rect(Rect2(cx + head_r * 0.63, head_cy - head_r * 0.35, head_r * 0.42, h * 0.24), hair_col, true)
-		2:
-			# 扎起的发髻
-			draw_arc(Vector2(cx, head_cy - head_r * 0.15), head_r * 1.03, PI, TAU, 24, hair_col, 9.0, true)
-			draw_circle(Vector2(cx + head_r * 0.45, head_cy - head_r * 0.95), head_r * 0.34, hair_col)
-		3:
-			# 光头/极短发
-			draw_arc(Vector2(cx, head_cy - head_r * 0.1), head_r * 1.02, PI, TAU, 24, hair_col, 5.0, true)
-		_:
-			# 帽子
-			draw_rect(Rect2(cx - head_r * 1.2, head_cy - head_r * 1.35, head_r * 2.4, head_r * 0.6), body_col.darkened(0.15), true)
-			draw_rect(Rect2(cx - head_r * 1.55, head_cy - head_r * 1.0, head_r * 3.1, head_r * 0.25), body_col.darkened(0.15), true)
-	# 轮廓重描，保证暗色衣身也能读出形状
-	var outline := Color(INK, alpha)
-	draw_line(Vector2(cx - w * 0.09, shoulder_y), Vector2(cx - w * 0.30, shoulder_y + h * 0.10), outline, 3.0, true)
-	draw_line(Vector2(cx - w * 0.30, shoulder_y + h * 0.10), Vector2(cx - w * 0.36, base_y), outline, 3.0, true)
-	draw_line(Vector2(cx + w * 0.09, shoulder_y), Vector2(cx + w * 0.30, shoulder_y + h * 0.10), outline, 3.0, true)
-	draw_line(Vector2(cx + w * 0.30, shoulder_y + h * 0.10), Vector2(cx + w * 0.36, base_y), outline, 3.0, true)
-	draw_arc(Vector2(cx, head_cy), head_r, 0, TAU, 32, outline, 2.6, true)
-	# 眼睛（非剪影纯黑，留两个小点）
-	if variant != 3:
-		draw_circle(Vector2(cx - head_r * 0.34, head_cy + head_r * 0.08), 2.6, outline)
-		draw_circle(Vector2(cx + head_r * 0.34, head_cy + head_r * 0.08), 2.6, outline)
+		modulate = Color("#968584")

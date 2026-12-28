@@ -9,7 +9,7 @@ const INK := Color("#2b2420")
 const MUTED := Color("#7b6b5d")
 const RED := Color("#c8553d")
 const RED_DARK := Color("#9e3f2d")
-const GOLD := Color("#d9a441")
+const GOLD := Color("#f5bd76")
 const GOLD_DARK := Color("#a97b25")
 const TEAL := Color("#3d6b6b")
 const GREEN := Color("#6f8f6a")
@@ -42,10 +42,13 @@ static func serif_font() -> Font:
 	if _font_serif == null:
 		_font_serif = SystemFont.new()
 		_font_serif.font_names = PackedStringArray([
-			"Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun",
-			"Georgia", "Times New Roman", "DejaVu Serif", "serif",
+			"Georgia", "Times New Roman", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun", "DejaVu Serif", "serif",
 		])
-		_font_serif.font_weight = 600
+		_font_serif.font_weight = 400
+		var song := SystemFont.new()
+		song.font_names = PackedStringArray(["Noto Serif SC", "SimSun", "Songti SC", "Noto Serif CJK SC"])
+		song.font_weight = 550
+		_font_serif.fallbacks = [song]
 	return _font_serif
 
 static func stylebox(bg: Color, border: Color = Color(0, 0, 0, 0), radius: int = 12, bw: int = 1, pad: int = 14, shadow: bool = false) -> StyleBoxFlat:
@@ -245,23 +248,41 @@ static func vn_button(text: String, primary: bool = false, min_width: int = 0, m
 	b.custom_minimum_size = Vector2(min_width, min_height)
 	b.add_theme_font_override("font", sans_font())
 	b.add_theme_font_size_override("font_size", font_size)
-	var normal_bg := Color(0.078, 0.063, 0.051, 0.62)
-	var hover_bg := Color(0.85, 0.64, 0.25, 0.22)
-	if primary:
-		normal_bg = Color(0.784, 0.333, 0.239, 0.92)
-		hover_bg = Color(0.867, 0.376, 0.275, 0.96)
-	b.add_theme_stylebox_override("normal", stylebox(normal_bg, Color(0.96, 0.92, 0.89, 0.2), 8, 1, 12, false))
-	b.add_theme_stylebox_override("hover", stylebox(hover_bg, GOLD, 8, 1, 12, false))
-	b.add_theme_stylebox_override("pressed", stylebox(Color(0.663, 0.482, 0.145, 0.9), GOLD, 8, 1, 12, false))
-	b.add_theme_stylebox_override("disabled", stylebox(Color(0.216, 0.188, 0.165, 0.55), Color(0.96, 0.92, 0.89, 0.1), 8, 1, 12, false))
-	b.add_theme_stylebox_override("focus", stylebox(Color(0, 0, 0, 0), GOLD, 8, 3, 12, false))
-	var fg := WHITE if not primary else WHITE
-	b.add_theme_color_override("font_color", fg)
-	b.add_theme_color_override("font_hover_color", WHITE if not primary else WHITE)
-	b.add_theme_color_override("font_pressed_color", WHITE)
-	b.add_theme_color_override("font_focus_color", WHITE)
-	b.add_theme_color_override("font_disabled_color", Color(0.957, 0.918, 0.851, 0.35))
+	style_action(b, primary)
 	return b
+
+# The label and its hit target are independent. Only the focus line needs a border.
+static func style_action(b: Button, selected: bool, on_paper: bool = false) -> void:
+	var accent := Color("#984524") if on_paper else GOLD
+	var ink := INK if on_paper else WHITE
+	b.add_theme_font_override("font", serif_font())
+	for mode in ["normal", "pressed", "hover", "focus", "disabled"]:
+		var focused: bool = mode in ["hover", "pressed", "focus"]
+		var line := stylebox(Color(accent, 0.08) if focused else Color.TRANSPARENT, accent, 0, 0, 6)
+		line.border_width_bottom = 2 if focused or (selected and mode == "normal") else 0
+		b.add_theme_stylebox_override(mode, line)
+	b.add_theme_color_override("font_color", accent if selected else ink)
+	for key in ["font_pressed_color","font_hover_color","font_focus_color"]:
+		b.add_theme_color_override(key, accent)
+	b.add_theme_color_override("font_disabled_color", Color(ink, 0.5))
+
+static func fade(from: Color, to: Color, horizontal: bool = false) -> TextureRect:
+	var tex := GradientTexture2D.new()
+	tex.gradient = Gradient.new()
+	tex.gradient.colors = PackedColorArray([from, to])
+	tex.width = 256 if horizontal else 2
+	tex.height = 2 if horizontal else 256
+	tex.fill_to = Vector2.RIGHT if horizontal else Vector2.DOWN
+	var layer := TextureRect.new()
+	layer.texture = tex
+	layer.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return layer
+
+static func place(parent: Control, item: Control, x: float, y: float, w: float, h: float) -> void:
+	item.position = Vector2(x,y)
+	item.size = Vector2(w,h)
+	parent.add_child(item)
 
 static func vn_label(text: String, size: int = 20, color: Color = Color("#f4ead9"), serif: bool = false, align: int = HORIZONTAL_ALIGNMENT_LEFT, wrap: bool = true) -> Label:
 	return label(text, size, color, serif, align, wrap)
@@ -274,17 +295,19 @@ static func vn_slider(value: float, min_value: float, max_value: float, step: fl
 	slider.value = value
 	slider.custom_minimum_size = Vector2(0, 30)
 	slider.focus_mode = Control.FOCUS_ALL
-	slider.add_theme_stylebox_override("slider", stylebox(Color(0.227, 0.192, 0.169), Color(0.96, 0.92, 0.89, 0.15), 5, 0, 0))
-	slider.add_theme_stylebox_override("grabber_area", stylebox(GOLD, GOLD, 5, 0, 0))
-	slider.add_theme_stylebox_override("grabber_area_highlight", stylebox(Color("#f0c06a"), GOLD, 5, 0, 0))
+	slider.add_theme_stylebox_override("slider", stylebox(Color("#836758"), Color.TRANSPARENT, 0, 0, 2))
+	slider.add_theme_stylebox_override("grabber_area", stylebox(GOLD, GOLD, 0, 0, 2))
+	slider.add_theme_stylebox_override("grabber_area_highlight", stylebox(Color("#f0c06a"), GOLD, 0, 0, 2))
 	return slider
 
 static func vn_line_edit(placeholder: String = "") -> LineEdit:
 	var le := LineEdit.new()
 	le.placeholder_text = placeholder
 	le.custom_minimum_size = Vector2(0, 46)
-	le.add_theme_stylebox_override("normal", stylebox(Color(0.094, 0.075, 0.063, 0.9), Color(0.96, 0.92, 0.89, 0.22), 8, 1, 12, false))
-	le.add_theme_stylebox_override("focus", stylebox(Color(0.11, 0.086, 0.071, 0.96), GOLD, 8, 2, 12, false))
+	for mode in ["normal", "focus"]:
+		var line := stylebox(Color("#ffffff08"), GOLD if mode == "focus" else MUTED, 0, 0, 8)
+		line.border_width_bottom = 1
+		le.add_theme_stylebox_override(mode, line)
 	le.add_theme_color_override("font_color", Color("#fff6e3"))
 	le.add_theme_color_override("font_placeholder_color", Color(0.957, 0.918, 0.851, 0.4))
 	le.add_theme_color_override("caret_color", GOLD)

@@ -141,7 +141,7 @@ func _run() -> void:
 	check(_press(main.screen_root, "在这里开始"), "空槽“在这里开始”")
 	await process_frame
 	check(main.current_screen == "difficulty", "进入难度选择")
-	check(_press(main.screen_root, "选这个难度", 1), "选择朗读难度")
+	check(_press(main.screen_root, Loc.t("difficulty_read")), "选择朗读难度")
 	await process_frame
 	check(main.current_screen == "map", "进入地图")
 	check(main.state.state["difficulty"] == "read", "难度写入 read")
@@ -168,6 +168,14 @@ func _run() -> void:
 		hotspots["store"].pressed.emit()
 		await process_frame
 		check(main.current_screen == "shop", "点击地图商店进入商店界面")
+		check(_find_by_name(main.screen_root,"shelf_cafe_share") == null, "首日货架不提前展示咖啡店份额")
+		var bike := _find_by_name(main.screen_root,"shelf_bike")
+		check(bike is Button, "货架上可以选中二手自行车")
+		if bike is Button:
+			var cash_before := int(main.state.state["cash"])
+			bike.pressed.emit()
+			await process_frame
+			check(main.shop_selected == "bike" and int(main.state.state["cash"]) == cash_before, "查看货品详情不等于购买")
 		check(_press(main.screen_root, Loc.t("back")), "商店返回地图")
 		await process_frame
 		check(main.current_screen == "map", "商店返回后回到城市地图")
@@ -205,7 +213,8 @@ func _run() -> void:
 	var reached_say: bool = await _goto_say_unactivated()
 	check(reached_say, "推进到台词判定拍")
 	check(main.scene.has("history") and main.scene["history"].size() >= 1, "推进后仍保留回想历史")
-	check(not bool(main.scene["input_active"]), "台词拍先显示“你的台词”，不直接进入输入")
+	check(not bool(main.scene["input_active"]), "先显示对方台词，不直接进入输入")
+	check(not scene_texts.contains(Loc.t("your_line")), "听对方说话时不抢先展示玩家回答")
 	check(_line_edit(main.screen_root) == null, "未点击/按键前不显示输入框")
 	check(main.voice.is_available() == false, "headless 下语音不可用（走键盘回退）")
 	# 语音可用时：第一次按下空格就进入输入并直接开始录音，避免这次按住的句首被吞掉
@@ -237,6 +246,8 @@ func _run() -> void:
 	await process_frame
 	check(bool(main.scene["input_active"]), "点击舞台进入“你的台词”输入状态")
 	check(bool(main.scene["use_keyboard"]), "语音不可用时回退键盘输入")
+	var speaking := "\n".join(_labels(main.screen_root))
+	check(speaking.contains(Loc.t("your_line")) and not speaking.contains(str(main._current_beat()["npc_zh"])), "应答时原位换成玩家台词")
 	var le := _line_edit(main.screen_root)
 	check(le != null, "显示文本输入框")
 	var beat: Dictionary = main._current_beat()
@@ -362,11 +373,11 @@ func _run() -> void:
 	for ch in ContentDB.characters():
 		if _find_by_name(main.screen_root, "char_btn_" + str(ch["id"])) != null:
 			char_btn_count += 1
-	check(char_btn_count == 17, "人物面板列出 17 人（实际 %d）" % char_btn_count)
+	check(char_btn_count == 4 and ContentDB.characters().size() == 17, "17 人中仅列出已遇见的 4 人（实际 %d）" % char_btn_count)
 	var lin_btn := _find_by_name(main.screen_root, "char_btn_lin")
 	check(lin_btn != null and str(lin_btn.text) == "林", "已遇见人物显示姓名")
 	var xiaotang_btn := _find_by_name(main.screen_root, "char_btn_xiaotang")
-	check(xiaotang_btn != null and str(xiaotang_btn.text) == Loc.t("char_unknown"), "未遇见人物列表显示问号")
+	check(xiaotang_btn == null, "未遇见人物不生成热区")
 	var fang_btn := _find_by_name(main.screen_root, "char_btn_fang")
 	if fang_btn != null:
 		fang_btn.pressed.emit()
@@ -380,22 +391,20 @@ func _run() -> void:
 		check(not people_texts.contains(str(fang.get(planner_key, ""))), "人物详情隐藏策划字段：%s" % planner_key)
 	var fang_notes: Array = fang.get("player_notes", [])
 	check(people_texts.contains(str(fang_notes[0]["zh"])), "方姐已解锁第一条玩家记录")
-	check(people_texts.split("？？？").size() > 1, "未解锁记录显示问号")
+	check(not people_texts.contains("？？？") and not people_texts.contains(str(fang_notes[2]["zh"])), "未解锁记录留白且不显示内容")
 	check(people_texts.contains("42/100") or people_texts.contains("%d/100" % int(main.state.state["affinity"]["fang"])), "人物详情仍显示好感度")
-	# 未遇见人物：全部问号，但好感仍可见
-	var xb := _find_by_name(main.screen_root, "char_btn_xiaotang")
-	if xb != null:
-		xb.pressed.emit()
+	# 未遇见人物不允许经回调打开，也不透露好感值。
+	main._on_character_selected("xiaotang")
 	await process_frame
-	check(main.characters_selected == "xiaotang", "切换到未遇见人物小唐")
+	check(main.characters_selected == "fang", "拒绝切换到未遇见人物小唐")
 	var unknown_texts := "\n".join(_labels(main.screen_root))
-	check(unknown_texts.contains(Loc.t("char_not_met")), "未遇见人物提示尚未遇见")
+	check(not unknown_texts.contains("小唐") and not unknown_texts.contains(Loc.t("char_not_met")), "未遇见人物不透露姓名或占位提示")
 	check(not main.state.is_met("xiaotang"), "小唐仍未被标记为已遇见")
 	var xt := ContentDB.character("xiaotang")
 	var xt_notes: Array = xt.get("player_notes", [])
 	for note in xt_notes:
 		check(not unknown_texts.contains(str(note["zh"])), "未遇见人物不泄露玩家记录")
-	check(unknown_texts.contains("0/100"), "未遇见人物的好感度仍可见")
+	check(not unknown_texts.contains("0/100") and unknown_texts == people_texts, "不展示未遇见的人物好感")
 	# ---------------------------------------------------- 设置（文字速度）
 	main.show_settings("title")
 	await process_frame
@@ -427,6 +436,20 @@ func _run() -> void:
 	check(not hub_texts.contains("生效中的升级") and not hub_texts.contains("今日升级变化"), "大厅不再堆叠升级/统计面板")
 	check(_buttons_with(main.screen_root, Loc.t("shop")).is_empty(), "大厅不再有独立商店入口（商店在地图上）")
 	check(_buttons_with(main.screen_root, Loc.t("map")).size() == 1, "大厅保留地图入口")
+	var sample := "You must be the new hire. The morning rush is about to start."
+	var wrapped: String = main._line_breaks(sample)
+	check(wrapped.split("\n").size() == 2 and wrapped.replace("\n"," ") == sample, "英文按单词换行，不修改原句")
+	main.state.state["met"] = {}
+	main.show_characters(false)
+	await process_frame
+	check(main.characters_selected == "" and _find_by_name(main.screen_root,"char_btn_lin") == null, "空档案不展示上次选中的人物")
+	main._demo_prepare("memorize",1,0,120)
+	main._start_card("cafe_m01")
+	main._demo_advance_to_say()
+	main._activate_input_mode()
+	await process_frame
+	var prompt := "\n".join(_labels(main.screen_root))
+	check(prompt.contains(str(main._current_beat()["target_zh"])) and not prompt.contains(str(main._current_beat()["target_en"])), "背诵只给中文，不提前展示英文")
 	check(main.TRANSITION_NORMAL == 0.6 and main.TRANSITION_EMPHASIS == 0.8, "转场仅两档 600ms / 800ms")
 	# 清理
 	main.state.set_setting("language", "zh")
@@ -441,4 +464,6 @@ func _run() -> void:
 	if main != null:
 		main.queue_free()
 		await process_frame
+	# Give the audio mixer time to release queued click playbacks after teardown.
+	await create_timer(0.25).timeout
 	quit(1 if failed > 0 else 0)

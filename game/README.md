@@ -1,8 +1,30 @@
-# 城市交流物语：这座城市的时薪 · v0.4
+# 城市交流物语：这座城市的时薪 · v0.5
 
-英语口语练习 × 打工模拟经营 × 城市关系叙事。Godot **4.3**，Windows 桌面 1100×760，纯离线，全部美术用 `_draw` 程序化绘制，无外部图片/音频素材；v0.3 在 v0.2 视觉小说舞台与 Vosk 语音流程之上，集中修复玩家反馈的录音时长、话题时段、好感绑定、人物档案、城市地图与商店入口问题；v0.4 按玩家参考图把城市地图重做为明亮浅色调的等距城市街区插画（见 §7），并进一步修复录音时长上限与句首漏录。玩法与数值不变。
+英语口语练习 × 打工模拟经营 × 城市关系叙事。Godot 4.3，Windows 桌面 1100×760，离线运行。画面使用程序绘制与系统字体。
 
-> 一句话验收：打开游戏 → 开始 → 选难度 → 在城市地图上悬浮/点击建筑（商店也是地图坐标）→ 舞台式对话/朗读或按住说话 → 拿钱和熟练度 → 日结 → 第 30 天交租 → 结局 → 再来一个月。
+## v0.5 界面与操作
+
+- 标题页从晨间列车开始。开始、读档、设置和退出均为文字热区。三槽存档和旧档字段不变。
+- 地图中悬停或用键盘聚焦建筑，底边显示目的地信息。点击可进入的建筑直接前往。商店里先选货物，再购买或装备。购买仍占用一个时段。
+- 台词与应答共用底部正文区。点击或回车切到「你的台词」，也可直接按住空格录音。背诵仅给中文，语音不可用时回退到键盘。选择档点选三个答案之一。右键可回想、存档、读档、隐藏文本框或回标题。
+- 未遇见的人物与尚未解锁的记录留白。收入、时薪、体力、费用与期限在相关决策和结算时显示。
+- [标题](screenshots/v05_after_title.png) · [地图](screenshots/v05_after_map_hover.png) · [应答](screenshots/v05_after_scene_input.png) · [商店](screenshots/v05_after_shop.png) · [人物](screenshots/v05_after_characters.png) · [日结](screenshots/v05_after_daily.png)
+
+### 复查截图与测试
+
+**请使用独立的测试存档目录。** 部分演示会自动保存，流程测试还会清理测试槽位。在 Windows 上可在专用 PowerShell 进程中设置临时 APPDATA，退出该进程后恢复原环境。
+
+```powershell
+$env:APPDATA = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $env:APPDATA | Out-Null
+$godot = "D:\DB-tools\godot\Godot_v4.3-stable_win64.exe\Godot_v4.3-stable_win64_console.exe"
+$out = Join-Path (Resolve-Path game/screenshots) "v05_after_scene_input.png"
+& $godot --path game -- --demo=scene_input "--screenshot=$out"
+```
+
+截图目录中有 18 组 `v05_before_*` 与 `v05_after_*`，另有 `scene_input`、`scene_memorize`、`scene_keyboard`、`scene_options` 四种应答状态。演示导出会等待转场并显示完整台词。语音模型建议放在不含中文的工程路径下，模型不随仓库提交。
+
+Windows 验证通过 2412 项规则测试、81 项 UI 流程测试、137 项交互测试和 84 项语音测试（含 Vosk 模型与已有录音样本），共 2714 项。布局检查覆盖 33 个状态。下方第 2–7 节保留 v0.3–v0.4 的历史设计与验证记录。
 
 ---
 
@@ -44,10 +66,10 @@ godot --headless --path game --script res://tests/test_all.gd
 # 真实 main.tscn 按钮回调 UI 流程（含地图商店与占时段，81 条断言）
 godot --headless --path game --script res://tests/ui_flow_test.gd
 
-# v0.3/v0.4 UI 流程：舞台 / 右键菜单 / 城市全图 / 地图商店 / 玩家视角人物档案 / 设置 / 语音回退与注入（129 条断言）
+# v0.5 UI 流程，137 条断言
 godot --headless --path game --script res://tests/ui_v02_test.gd
 
-# 语音流水线（fixtures 转录 → 闸门 / 语法选句 / 三维评分 / 四档；采集缓冲与长句自适应上限；75 条断言）
+# 语音流水线（fixtures 转录 → 闸门 / 语法选句 / 三维评分 / 四档；采集缓冲与长句自适应上限，含模型 84 条断言）
 godot --headless --path game --script res://tests/voice_test.gd
 
 # 1100×760 布局体检（Linux 需要显示环境，如 DISPLAY=:0）

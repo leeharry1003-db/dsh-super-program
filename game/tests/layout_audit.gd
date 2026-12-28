@@ -28,6 +28,8 @@ func audit(name: String) -> void:
 	for c in controls:
 		if not c.is_visible_in_tree():
 			continue
+		if c.name == "VenueTitle" and c is Label and c.size.x < 280:
+			bad.append("Narrow venue title: %s %s" % [c.text, c.size])
 		if _inside_scroll(c):
 			continue
 		var r: Rect2 = c.get_global_rect()
@@ -94,9 +96,31 @@ func _run() -> void:
 	main._on_story_choice(0); await process_frame; audit("scene-story-choice-done")
 	main._demo_prepare("read", 1, 0, 120); main.state.state["affinity"]["fang"] = 55; main.state.state["skill"]["cafe"] = 35; main.state.state["owned"]["cafe_share"] = {"active": true, "state": "buyout", "expires_month": 0}
 	main.show_share_addon({}); await process_frame; audit("share-addon")
+	Loc.set_lang("en")
+	main.show_title(); await process_frame; audit("title-en")
+	main.show_settings(); await process_frame; audit("settings-en")
+	main.show_difficulty(); await process_frame; audit("difficulty-en")
+	main._demo_prepare("read", 15, 1, 1240)
+	main.show_shop(); await process_frame; audit("shop-en")
+	main.show_map(); await process_frame; audit("map-en")
+	main.show_characters(); await process_frame; audit("characters-en")
+	main.show_venue("cafe"); await process_frame; audit("venue-en")
+	Loc.set_lang("zh")
+	main._demo_prepare("memorize",1,0,120)
+	main._start_card("cafe_m01")
+	main._demo_advance_to_say()
+	main._activate_input_mode()
+	await process_frame
+	audit("scene-memorize")
+	main.scene["use_keyboard"] = true
+	main.show_scene(false)
+	await process_frame
+	audit("scene-typed")
 	print("LAYOUT_AUDIT_TOTAL_ISSUES=", problems)
 	main.queue_free()
 	await process_frame
+	# Give the audio mixer time to release queued click playbacks after teardown.
+	await create_timer(0.25).timeout
 	quit(0 if problems == 0 else 1)
 
 func _beat_loop_for_audit() -> void:

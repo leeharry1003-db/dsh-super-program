@@ -1,14 +1,14 @@
 extends Control
-## 《城市交流物语：这座城市的时薪》v0.2 主控制器。
+## 《城市交流物语：这座城市的时薪》v0.5 主控制器。
 ## Narcissu 式视觉小说舞台（1100×760）：背景 + 左右剪影 + 下部单一规格对话框；
 ## 全部界面由代码构建，美术由 _draw 程序化生成；Vosk 语音（朗读/背诵）不可用时回退键盘输入。
 
 const TRANSITION_NORMAL := 0.6
 const TRANSITION_EMPHASIS := 0.8
-const DIALOG_LEFT := 48.0
-const DIALOG_TOP := 432.0
-const DIALOG_W := 1004.0
-const DIALOG_H := 312.0
+const DIALOG_LEFT := 112.0
+const DIALOG_TOP := 484.0
+const DIALOG_W := 876.0
+const DIALOG_H := 252.0
 const SCREEN_W := 1100.0
 const SCREEN_H := 760.0
 
@@ -55,6 +55,8 @@ var map_view_ref: StageMapView = null
 var slots_mode := "new"
 var slots_return := "title"
 var characters_selected := "lin"
+var shop_selected := "bus_card"
+const ShelfItem := preload("res://scripts/shelf_item.gd")
 var _space_hold := false
 
 # demo/screenshot
@@ -134,7 +136,7 @@ func _process(delta: float) -> void:
 			mic_status_label.text = Loc.tf("recording", [voice.elapsed()])
 			mic_status_label.add_theme_color_override("font_color", Color("#f0b6a6"))
 		else:
-			mic_status_label.text = Loc.t("hold_to_speak") + " · Space"
+			mic_status_label.text = Loc.t("hold_space")
 			mic_status_label.add_theme_color_override("font_color", Color("#e5d6bf"))
 
 func toast(text: String, seconds: float = 2.0) -> void:
@@ -197,28 +199,23 @@ func _new_screen(fade: bool = false, duration: float = TRANSITION_NORMAL) -> Con
 		tw.tween_property(root, "modulate:a", 1.0, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	return root
 
-## 菜单面板；从下往上滑入（600ms 常规 / 800ms 情绪强调）。面板高 720，初始下移 40，保证不超出 760。
+# Menus share one continuous shadow. The lit edge of the city stays visible.
 func _new_panel_screen(duration: float = TRANSITION_NORMAL, dim_alpha: float = 0.6) -> Control:
-	_clear_screen()
-	if dim_alpha > 0.0:
-		var shade := ColorRect.new()
-		shade.color = Color(0.04, 0.031, 0.024, dim_alpha)
-		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		UiKit.full_rect(shade)
-		screen_root.add_child(shade)
-	var holder := Control.new()
-	holder.name = "PanelScreen"
-	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	holder.size = Vector2(SCREEN_W, SCREEN_H - 40.0)
-	holder.theme = UiKit.theme()
-	screen_root.add_child(holder)
-	if duration > 0.0:
-		holder.position = Vector2(0.0, 40.0)
-		var tw := holder.create_tween()
-		tw.tween_property(holder, "position:y", 0.0, duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	else:
-		holder.position = Vector2.ZERO
-	return holder
+	var root := _new_screen(duration > 0.0, duration)
+	var shade := UiKit.fade(Color("#281c1cee"), Color(Color("#352320"), dim_alpha), true)
+	UiKit.place(root, shade, 0, 0, SCREEN_W, SCREEN_H)
+	return root
+
+func _ledger(root: Control, x: int, y: int, w: int, h: int, spacing: int = 12) -> VBoxContainer:
+	var margin := MarginContainer.new()
+	UiKit.place(root, margin, x, y, w, h)
+	var column := UiKit.vbox(spacing)
+	margin.add_child(column)
+	return column
+
+func _side_page(root: Control, width: float = 740) -> void:
+	UiKit.place(root, UiKit.fade(Color("#2c1e1efa"),Color("#302020f6"),true),0,0,width,760)
+	UiKit.place(root, UiKit.fade(Color("#302020f6"),Color("#30202000"),true),width,0,210,760)
 
 func _panel_margin(holder: Control, left: int = 28, top: int = 16, right: int = 28, bottom: int = 14) -> MarginContainer:
 	var m := MarginContainer.new()
@@ -240,6 +237,8 @@ func _set_bg(location_id: String, period: int = -1, dim: bool = false) -> void:
 		var loc := ContentDB.location(location_id)
 		if not loc.is_empty():
 			accent = Color(str(loc.get("accent", "#c98b5e")))
+	bg_art.modulate = Color.WHITE
+	bg_art.framing = 0
 	bg_art.dim = dim
 	bg_art.set_location(location_id, p, accent)
 
@@ -270,24 +269,12 @@ func _panel_header(title: String, back_cb: Callable, right_text: String = "") ->
 		h.add_child(r)
 	return h
 
-func _stat_block(title: String, value: String, value_color: Color = Color("#fff6e3")) -> VBoxContainer:
+func _stat_block(title: String, value: String, value_color: Color = UiKit.INK) -> VBoxContainer:
 	var v := UiKit.vbox(1)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	v.add_child(UiKit.vn_label(title, 12, Color(0.957, 0.918, 0.851, 0.55), false, HORIZONTAL_ALIGNMENT_LEFT, false))
-	v.add_child(UiKit.vn_label(value, 22, value_color, true, HORIZONTAL_ALIGNMENT_LEFT, false))
+	v.add_child(UiKit.vn_label(title, 14, Color("#6e4c3d"), false, HORIZONTAL_ALIGNMENT_LEFT, false))
+	v.add_child(UiKit.vn_label(value, 25, value_color, true, HORIZONTAL_ALIGNMENT_LEFT, false))
 	return v
-
-func _bar(value: float, max_value: float, color: Color, height: int = 12) -> ProgressBar:
-	var pb := ProgressBar.new()
-	pb.min_value = 0
-	pb.max_value = maxf(1.0, max_value)
-	pb.value = clampf(value, 0.0, maxf(1.0, max_value))
-	pb.show_percentage = false
-	pb.custom_minimum_size = Vector2(0, height)
-	pb.add_theme_stylebox_override("background", UiKit.stylebox(Color(0.227, 0.192, 0.169), Color(0, 0, 0, 0), 5, 0, 0))
-	pb.add_theme_stylebox_override("fill", UiKit.stylebox(color, Color(0, 0, 0, 0), 5, 0, 0))
-	pb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return pb
 
 func _close_overlays() -> void:
 	_close_scene_menu()
@@ -336,6 +323,10 @@ func _input(event: InputEvent) -> void:
 		return
 	var focus := get_viewport().gui_get_focus_owner()
 	var editing := focus is LineEdit and is_instance_valid(focus)
+	if state.state["difficulty"] == "choice" and not scene.get("beat_locked",false) and not scene.get("text_hidden",false) and _current_beat().get("type") == "say":
+		if key.pressed and key.keycode in [KEY_ENTER, KEY_SPACE, KEY_KP_ENTER]:
+			_finish_typing()
+		return
 	if key.keycode == KEY_SPACE:
 		if key.echo:
 			if _space_hold:
@@ -440,6 +431,9 @@ func _on_stage_click() -> void:
 		return
 	var beat: Dictionary = beats[idx]
 	if str(beat.get("type", "")) == "say" and not bool(scene["beat_locked"]):
+		if state.state["difficulty"] == "choice":
+			_finish_typing()
+			return
 		if typing_active:
 			_finish_typing()
 		if not bool(scene.get("input_active", false)):
@@ -488,7 +482,7 @@ func _open_scene_menu() -> void:
 	if current_screen != "scene" or scene.is_empty():
 		return
 	_close_scene_menu()
-	var panel := UiKit.vn_panel(Color(0.063, 0.051, 0.043, 0.97), UiKit.rgba("#d9a441", 0.45), 8, 8, true)
+	var panel := UiKit.vn_panel(Color("#281d1bf7"), Color.TRANSPARENT, 0, 18, true)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.z_index = 100
 	panel.custom_minimum_size = Vector2(180, 0)
@@ -562,7 +556,7 @@ func _open_lookback() -> void:
 		return
 	var base := _make_overlay_base()
 	overlay_kind = "lookback"
-	var panel := UiKit.vn_panel(Color(0.071, 0.055, 0.047, 0.97), UiKit.rgba("#d9a441", 0.35), 10, 18, true)
+	var panel := UiKit.vn_panel(Color("#2e2020f7"),Color.TRANSPARENT,0,32,true)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.position = Vector2(180, 70)
 	panel.size = Vector2(740, 600)
@@ -590,7 +584,7 @@ func _open_lookback() -> void:
 	else:
 		for entry in hist:
 			var ev: Dictionary = entry
-			var box := UiKit.vn_panel(Color(0.957, 0.918, 0.851, 0.04), Color(0.957, 0.918, 0.851, 0.08), 6, 10, false)
+			var box := UiKit.vn_panel(Color.TRANSPARENT,Color.TRANSPARENT,0,12)
 			var bv := UiKit.vbox(2)
 			box.add_child(bv)
 			var who := str(ev.get("speaker", ""))
@@ -605,7 +599,7 @@ func _open_lookback() -> void:
 func _open_title_confirm() -> void:
 	var base := _make_overlay_base()
 	overlay_kind = "confirm_title"
-	var panel := UiKit.vn_panel(Color(0.071, 0.055, 0.047, 0.97), UiKit.rgba("#d9a441", 0.4), 10, 22, true)
+	var panel := UiKit.vn_panel(Color("#302020fa"),Color.TRANSPARENT,0,26,true)
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.position = Vector2(320, 270)
 	panel.size = Vector2(460, 210)
@@ -633,43 +627,24 @@ func show_title() -> void:
 	scene_result = {}
 	_set_bg("title", 1)
 	var root := _new_screen(true, TRANSITION_NORMAL)
-	root.add_child(_make_bottom_gradient(0.78))
-	var title_lbl := UiKit.vn_label(Loc.t("game_title"), 58 if Loc.lang == "en" else 72, Color("#fff6e3"), true, HORIZONTAL_ALIGNMENT_LEFT, true)
-	title_lbl.position = Vector2(84, 326)
-	title_lbl.size = Vector2(780, 200)
-	title_lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
-	title_lbl.add_theme_constant_override("shadow_offset_x", 2)
-	title_lbl.add_theme_constant_override("shadow_offset_y", 3)
-	root.add_child(title_lbl)
-	var sub := UiKit.vn_label(Loc.t("game_subtitle"), 20, Color("#e7d6bd"), false, HORIZONTAL_ALIGNMENT_LEFT, false)
-	sub.position = Vector2(90, 536)
-	root.add_child(sub)
-	var tag := UiKit.vn_label(Loc.t("tagline"), 16, Color(0.957, 0.918, 0.851, 0.75), false, HORIZONTAL_ALIGNMENT_LEFT, false)
-	tag.position = Vector2(90, 568)
-	root.add_child(tag)
-	var menu := UiKit.vbox(6)
-	menu.position = Vector2(790, 448)
-	menu.size = Vector2(230, 250)
-	root.add_child(menu)
+	var title_lbl := UiKit.vn_label(Loc.t("game_title"), 49 if Loc.lang == "en" else 60, Color("#452b24"), true, HORIZONTAL_ALIGNMENT_LEFT, false)
+	UiKit.place(root, title_lbl, 102, 166, 935, 100)
+	var subtitle := UiKit.vn_label(Loc.t("game_subtitle"), 21, Color("#57372c"), true, HORIZONTAL_ALIGNMENT_LEFT, false)
+	UiKit.place(root, subtitle, 108, 132, 460, 32)
+	var menu := UiKit.hbox(38)
+	UiKit.place(root, menu, 76, 663, 840, 53)
 	var items := [
 		[Loc.t("new_game"), func(): sfx.click(); show_slots("new")],
 		[Loc.t("load_game"), func(): sfx.click(); show_slots("load")],
 		[Loc.t("settings"), func(): sfx.click(); settings_return = "title"; show_settings("title")],
 		[Loc.t("quit"), func(): get_tree().quit()],
 	]
-	var first := true
 	for item in items:
-		var b := UiKit.vn_button(str(item[0]), first, 0, 48, 22 if first else 19)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var b := UiKit.vn_button(str(item[0]), false, 80, 48, 25)
 		b.pressed.connect(item[1])
 		menu.add_child(b)
-		first = false
-	var ver := UiKit.vn_label("v0.3", 12, Color(0.957, 0.918, 0.851, 0.4), false, HORIZONTAL_ALIGNMENT_RIGHT, false)
-	ver.position = Vector2(990, 722)
-	ver.size = Vector2(80, 18)
-	root.add_child(ver)
+	menu.get_child(0).grab_focus()
 
-# ------------------------------------------------------------ 存档槽
 func _slot_card_info_short(info: Dictionary) -> String:
 	if not bool(info.get("exists", false)):
 		return Loc.t("empty_slot")
@@ -691,7 +666,7 @@ func show_slots(mode: String, return_to: String = "title") -> void:
 	_close_overlays()
 	_set_bg("title", 1)
 	var holder := _new_panel_screen(TRANSITION_NORMAL, 0.64)
-	var margin := _panel_margin(holder, 80, 18, 80, 16)
+	var margin := _panel_margin(holder, 92, 115, 92, 92)
 	var v := UiKit.vbox(10)
 	margin.add_child(v)
 	var title := Loc.t("manage_slots_title")
@@ -700,13 +675,16 @@ func show_slots(mode: String, return_to: String = "title") -> void:
 	elif mode == "load":
 		title = Loc.t("load_slot_title")
 	v.add_child(_panel_header(title, func(): _show_after_slots(mode, return_to)))
+	v.add_child(UiKit.spacer(Vector2(0, 46), false))
 	for slot in range(1, 4):
+		v.add_child(UiKit.hsep(Color("#f8d4a540")))
 		v.add_child(_build_slot_row(slot, mode, return_to))
 	v.add_child(UiKit.spacer())
 
 func _build_slot_row(slot: int, mode: String, return_to: String) -> PanelContainer:
 	var info := SaveSystem.slot_info(slot)
-	var row_panel := UiKit.vn_panel(Color(0.957, 0.918, 0.851, 0.045), UiKit.rgba("#d9a441", 0.22), 8, 14, false)
+	var row_panel := UiKit.vn_panel(Color.TRANSPARENT, Color.TRANSPARENT, 0, 17, false)
+	row_panel.custom_minimum_size.y = 92
 	var row := UiKit.hbox(14)
 	row_panel.add_child(row)
 	var slot_lbl := UiKit.vn_label(Loc.tf("slot", [slot]), 22, Color("#fff6e3"), true, HORIZONTAL_ALIGNMENT_LEFT, false)
@@ -822,45 +800,25 @@ func show_difficulty() -> void:
 	_close_overlays()
 	_set_bg("cafe", 0)
 	var root := _new_screen(true, TRANSITION_NORMAL)
-	root.add_child(_make_bottom_gradient(0.74))
-	var margin := MarginContainer.new()
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UiKit.full_rect(margin)
-	margin.add_theme_constant_override("margin_left", 80)
-	margin.add_theme_constant_override("margin_right", 80)
-	margin.add_theme_constant_override("margin_top", 24)
-	margin.add_theme_constant_override("margin_bottom", 24)
-	root.add_child(margin)
-	var v := UiKit.vbox(12)
-	margin.add_child(v)
+	_side_page(root, 610)
+	var v := _ledger(root, 66, 106, 555, 565, 52)
 	v.add_child(_panel_header(Loc.t("difficulty_title"), func(): show_slots("new"), Loc.tf("slot", [current_slot])))
-	var rows := UiKit.vbox(10)
-	rows.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var rows := UiKit.vbox(26)
 	v.add_child(rows)
 	var order := ["choice", "read", "memorize"]
-	var cols := [Color("#4f8a86"), Color("#c8553d"), Color("#d9a441")]
-	for i in range(order.size()):
-		var id: String = order[i]
+	for id in order:
 		var diff: Dictionary = state.cfg["difficulties"][id]
-		var col: Color = cols[i]
-		var panel := UiKit.vn_panel(Color(0.078, 0.063, 0.051, 0.72), Color(col.r, col.g, col.b, 0.6), 10, 16, true)
-		panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		var row := UiKit.hbox(18)
-		panel.add_child(row)
-		var name_col := UiKit.vbox(2)
-		name_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(name_col)
-		name_col.add_child(UiKit.vn_label(Loc.t("difficulty_" + id), 28, Color("#fff6e3"), true, HORIZONTAL_ALIGNMENT_LEFT, false))
-		name_col.add_child(UiKit.vn_label(Loc.t("diff_short_" + id), 15, Color("#d9c9b4"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
-		var mult := UiKit.vn_label(str(diff.get("mult", 1.0)) + "×", 34, col, true, HORIZONTAL_ALIGNMENT_RIGHT, false)
-		mult.custom_minimum_size = Vector2(90, 0)
-		mult.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(mult)
-		var b := UiKit.vn_button("选这个难度" if Loc.lang == "zh" else "Choose", i == 1, 150, 46, 18)
-		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var row := UiKit.hbox(20)
+		rows.add_child(row)
+		var b := UiKit.vn_button(Loc.t("difficulty_" + id), id == "read", 240, 50, 26)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(_choose_difficulty.bind(id))
 		row.add_child(b)
-		rows.add_child(panel)
+		var mult := UiKit.vn_label(str(diff["mult"]) + "×", 25, UiKit.GOLD, true, HORIZONTAL_ALIGNMENT_RIGHT, false)
+		mult.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		row.add_child(mult)
+		rows.add_child(UiKit.vn_label(Loc.t("diff_short_" + id), 16, Color("#e6ccaf")))
 
 func _choose_difficulty(id: String) -> void:
 	sfx.click()
@@ -907,20 +865,19 @@ func show_hub() -> void:
 	top_right.position = Vector2(780, 24)
 	top_right.size = Vector2(288, 20)
 	root.add_child(top_right)
-	var quote_panel := UiKit.vn_panel(Color(0.063, 0.051, 0.043, 0.82), UiKit.rgba("#d9a441", 0.24), 10, 18, false)
-	quote_panel.position = Vector2(56, 438)
-	quote_panel.size = Vector2(988, 176)
-	root.add_child(quote_panel)
-	var qv := UiKit.vbox(6)
-	quote_panel.add_child(qv)
+	for label in [top_left,top_right]:
+		label.add_theme_color_override("font_color", UiKit.WHITE)
+		label.add_theme_color_override("font_shadow_color", Color("#2e1818"))
+		label.add_theme_constant_override("shadow_outline_size", 4)
+	var qv := _ledger(root, 103, 543, 890, 93)
 	qv.add_child(UiKit.vn_label(_hub_quote(), 24, Color("#fff6e3"), true, HORIZONTAL_ALIGNMENT_LEFT, true))
 	if bool(state.state["in_arrears"]):
 		qv.add_child(UiKit.vn_label(Loc.tf("arrears_warning", [int(state.state["arrears_left"])]), 14, Color("#f0b6a6"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
 	elif int(state.state["day"]) >= 30:
 		qv.add_child(UiKit.vn_label(Loc.t("rent_warning_30"), 14, UiKit.GOLD, false, HORIZONTAL_ALIGNMENT_LEFT, true))
 	var row := UiKit.hbox(10)
-	row.position = Vector2(56, 636)
-	row.size = Vector2(988, 52)
+	row.position = Vector2(93, 663)
+	row.size = Vector2(620, 52)
 	root.add_child(row)
 	var items := [
 		[Loc.t("map"), func(): sfx.click(); show_map()],
@@ -929,8 +886,7 @@ func show_hub() -> void:
 		[Loc.t("end_day"), func(): sfx.click(); _end_day_early()],
 	]
 	for item in items:
-		var b := UiKit.vn_button(str(item[0]), false, 0, 48, 18)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var b := UiKit.vn_button(str(item[0]), false, 110, 48, 21)
 		b.pressed.connect(item[1])
 		row.add_child(b)
 
@@ -948,83 +904,33 @@ func _names_join(ids: Array) -> String:
 			names.append(str(c.get("name", id)) if Loc.lang == "zh" else str(c.get("name_en", id)))
 	return "、".join(names) if Loc.lang == "zh" else ", ".join(names)
 
-func _kind_label(kind: String) -> String:
-	match kind:
-		"work": return "打工"
-		"home": return "生活"
-		"story": return "剧情/练习"
-		"study": return "学习/练习"
-		"transport": return "交通"
-		"life": return "生活/剧情"
-		"service": return "办事"
-		"shop": return "商店"
-	return kind
-
-func _kind_color(kind: String) -> Color:
-	match kind:
-		"work": return UiKit.RED
-		"study": return Color("#6f8cc4")
-		"service": return Color("#4f8a86")
-		"transport": return Color("#8a8f99")
-		"shop": return Color("#c9a24a")
-	return UiKit.GOLD_DARK
-
 func show_map() -> void:
 	current_screen = "map"
 	has_active_game = true
-	_close_overlays()
 	_set_bg("title", 1)
-	var holder := _new_panel_screen(TRANSITION_NORMAL, 0.58)
-	var content := Control.new()
-	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UiKit.full_rect(content)
-	holder.add_child(content)
-	var header := UiKit.hbox(12)
-	header.position = Vector2(24, 12)
-	header.size = Vector2(1052, 48)
-	content.add_child(header)
-	var back := UiKit.vn_button("← " + Loc.t("back"), false, 96, 38, 15)
-	back.pressed.connect(func(): sfx.click(); show_hub())
-	header.add_child(back)
-	var title_lbl := UiKit.vn_label(Loc.t("map_title"), 27, Color("#fff6e3"), true, HORIZONTAL_ALIGNMENT_LEFT, false)
-	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	header.add_child(title_lbl)
-	var eff := state.get_effects()
-	var meta := UiKit.vn_label("%s · %s %s" % [Loc.tf("map_radius", [float(eff["radius_km"])]), Loc.tf("day", [int(state.state["day"])]), state.period_name()], 14, Color(0.957, 0.918, 0.851, 0.72), false, HORIZONTAL_ALIGNMENT_RIGHT, false)
-	meta.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	header.add_child(meta)
+	var root := _new_screen(true, TRANSITION_NORMAL)
 	var access_map := {}
-	var present_map := {}
-	var avail_map := {}
 	for loc in ContentDB.locations():
 		var lid := str(loc["id"])
 		access_map[lid] = state.get_venue_access(lid)
-		present_map[lid] = state.get_present_characters(lid)
-		avail_map[lid] = state.get_available_cards(lid).size()
-	# 纸质地图卡片：浅色圆角纸边 + 投影，内部为等距城市插画地图
-	var map_panel := Panel.new()
-	map_panel.position = Vector2(12, 72)
-	map_panel.size = Vector2(700, 632)
-	map_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	map_panel.add_theme_stylebox_override("panel", UiKit.stylebox(Color("#f3e8d5"), UiKit.rgba("#a98752", 0.7), 12, 2, 0, true))
-	content.add_child(map_panel)
 	var map_view := StageMapView.new()
-	map_view.position = Vector2(4, 4)
-	map_view.size = Vector2(692, 624)
-	map_view.clip_contents = true
-	map_view.set_map_data(ContentDB.locations(), access_map, present_map, avail_map, float(eff["radius_km"]), Loc.lang)
-	map_panel.add_child(map_view)
+	UiKit.place(root, map_view, 0, 0, SCREEN_W, SCREEN_H)
+	map_view.set_map_data(ContentDB.locations(), access_map, Loc.lang)
 	map_view_ref = map_view
 	for loc in ContentDB.locations():
 		map_view.add_child(_make_map_hotspot(loc, access_map[str(loc["id"])], map_view))
-	var detail := UiKit.vn_panel(Color(0.953, 0.910, 0.839, 0.98), UiKit.rgba("#a98752", 0.6), 12, 18, true)
-	detail.position = Vector2(724, 72)
-	detail.size = Vector2(352, 632)
-	content.add_child(detail)
-	var dv := UiKit.vbox(8)
-	detail.add_child(dv)
-	map_detail_box = dv
+	var paper := Color("#ffecd2")
+	UiKit.place(root, UiKit.fade(paper, Color(paper,0)),0,0,1100,113)
+	UiKit.place(root, UiKit.fade(Color(paper,0),paper),0,557,1100,106)
+	UiKit.place(root, UiKit.fade(paper,Color("#fce7ca")),0,663,1100,97)
+	var back := UiKit.vn_button("←  " + Loc.t("back"), false, 96, 44, 20)
+	UiKit.style_action(back, false, true)
+	back.pressed.connect(func(): sfx.click(); show_hub())
+	UiKit.place(root,back,18,12,110,48)
+	var day := Loc.tf("day", [int(state.state["day"])]) + "　" + state.period_name()
+	UiKit.place(root,UiKit.vn_label(day, 20, UiKit.INK, true, HORIZONTAL_ALIGNMENT_RIGHT, false),800,24,260,40)
+	map_detail_box = UiKit.vbox(6)
+	UiKit.place(root,map_detail_box,42,652,1016,104)
 	_update_map_detail("home")
 
 func _make_map_hotspot(loc: Dictionary, access: Dictionary, map_view: StageMapView) -> Button:
@@ -1032,19 +938,19 @@ func _make_map_hotspot(loc: Dictionary, access: Dictionary, map_view: StageMapVi
 	var b := Button.new()
 	b.name = "map_hotspot_" + lid
 	b.text = str(loc["name"]) if Loc.lang == "zh" else str(loc.get("name_en", loc["name"]))
-	b.tooltip_text = b.text
 	b.focus_mode = Control.FOCUS_ALL
 	b.flat = true
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.size = Vector2(66, 66)
-	b.position = map_view.point_for(lid) - Vector2(33, 33)
+	b.size = Vector2(80, 68)
+	b.position = map_view.point_for(lid) - b.size * 0.5
 	for state_name in ["normal", "hover", "pressed", "focus", "disabled"]:
 		b.add_theme_stylebox_override(state_name, StyleBoxEmpty.new())
 	for color_name in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
 		b.add_theme_color_override(color_name, Color(0, 0, 0, 0))
 	b.add_theme_font_size_override("font_size", 2)
-	b.mouse_entered.connect(_on_map_hotspot_hover.bind(lid, map_view))
-	b.mouse_exited.connect(_on_map_hotspot_exit.bind(lid, map_view))
+	if screenshot_path.is_empty():
+		b.mouse_entered.connect(_on_map_hotspot_hover.bind(lid, map_view))
+	b.focus_entered.connect(_on_map_hotspot_hover.bind(lid, map_view))
 	b.pressed.connect(_on_map_location_clicked.bind(lid, access))
 	return b
 
@@ -1053,54 +959,48 @@ func _on_map_hotspot_hover(lid: String, map_view: StageMapView) -> void:
 		map_view.set_hovered(lid)
 	_update_map_detail(lid)
 
-func _on_map_hotspot_exit(lid: String, map_view: StageMapView) -> void:
-	if map_view != null and is_instance_valid(map_view) and map_view.hovered_id == lid:
-		map_view.set_hovered("")
-
 func _update_map_detail(loc_id: String) -> void:
-	if map_detail_box == null or not is_instance_valid(map_detail_box):
+	if not is_instance_valid(map_detail_box):
 		return
 	for c in map_detail_box.get_children():
 		map_detail_box.remove_child(c)
 		c.queue_free()
 	var loc := ContentDB.location(loc_id)
-	if loc.is_empty():
-		return
 	var access := state.get_venue_access(loc_id)
-	var name_txt := str(loc.get("name", loc_id)) if Loc.lang == "zh" else str(loc.get("name_en", loc.get("name", loc_id)))
-	map_detail_box.add_child(UiKit.vn_label(name_txt, 30, UiKit.INK, true, HORIZONTAL_ALIGNMENT_LEFT, true))
-	map_detail_box.add_child(UiKit.vn_label("%.1f km · %s" % [float(loc.get("distance", 0.0)), _kind_label(str(loc.get("kind", "")))], 14, _kind_color(str(loc.get("kind", ""))).darkened(0.22), false, HORIZONTAL_ALIGNMENT_LEFT, false))
-	map_detail_box.add_child(UiKit.hsep(UiKit.rgba("#2b2420", 0.14)))
-	var present: Array = state.get_present_characters(loc_id)
-	if present.is_empty():
-		map_detail_box.add_child(UiKit.vn_label("现在没有熟人在场" if Loc.lang == "zh" else "No one you know here now", 14, Color(0.30, 0.25, 0.20, 0.62), false, HORIZONTAL_ALIGNMENT_LEFT, true))
-	else:
-		map_detail_box.add_child(UiKit.vn_label(Loc.t("present_here") + " · " + _names_join(present), 15, Color("#4a3f35"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
-	if bool(access.get("ok", false)):
-		if str(loc.get("kind", "")) == "shop":
-			map_detail_box.add_child(UiKit.vn_label("购买道具与装备 · 每次购买占用 1 个时段" if Loc.lang == "zh" else "Upgrades and gear · each purchase costs one time slot", 14, UiKit.GOLD_DARK, false, HORIZONTAL_ALIGNMENT_LEFT, true))
+	var row := UiKit.hbox(18)
+	map_detail_box.add_child(row)
+	var name_txt := str(loc["name"] if Loc.lang == "zh" else loc.get("name_en",loc["name"]))
+	row.add_child(UiKit.vn_label(name_txt, 32, UiKit.INK, true, HORIZONTAL_ALIGNMENT_LEFT, false))
+	var dist := UiKit.vn_label("%.1f km" % float(loc["distance"]), 19, Color("#815538"), true, HORIZONTAL_ALIGNMENT_LEFT, false)
+	dist.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(dist)
+	row.add_child(UiKit.spacer())
+	var detail := str(access.get("reason",""))
+	if bool(access.get("ok",false)):
+		var present := state.get_present_characters(loc_id)
+		var info := PackedStringArray()
+		if loc_id == "store":
+			info.append(Loc.t("shop_time_note"))
 		else:
-			var cards := state.get_available_cards(loc_id)
-			var avail_txt := ("可触发 %d 张场景" % cards.size()) if Loc.lang == "zh" else ("%d scene(s) available" % cards.size())
-			if cards.is_empty():
-				avail_txt = Loc.t("no_cards")
-			map_detail_box.add_child(UiKit.vn_label(avail_txt, 14, UiKit.GOLD_DARK, false, HORIZONTAL_ALIGNMENT_LEFT, true))
-		map_detail_box.add_child(_make_map_enter_button(loc_id, access, name_txt))
-	else:
-		map_detail_box.add_child(UiKit.vn_label(str(access.get("reason", "")), 14, Color("#a24a32"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
-	map_detail_box.add_child(UiKit.spacer())
-	map_detail_box.add_child(UiKit.vn_label("悬浮建筑查看信息，点击进入" if Loc.lang == "zh" else "Hover a building for details, click to enter", 12, Color(0.30, 0.25, 0.20, 0.55), false, HORIZONTAL_ALIGNMENT_LEFT, false))
-
-func _make_map_enter_button(loc_id: String, access: Dictionary, name_txt: String) -> Button:
-	var enter := UiKit.vn_button(Loc.t("enter") + " · " + name_txt, true, 0, 44, 17)
-	enter.pressed.connect(func(): _on_map_location_clicked(loc_id, access))
-	return enter
+			if not present.is_empty():
+				info.append(_names_join(present))
+			if loc_id == "home":
+				info.append(Loc.tf("map_radius", [float(state.get_effects()["radius_km"])]))
+			elif state.get_available_cards(loc_id).is_empty():
+				info.append(Loc.t("no_cards"))
+			else:
+				info.append(Loc.t("available_cards"))
+		detail = "    ·    ".join(info)
+		var enter := UiKit.vn_button(Loc.t("enter") + "    →", false, 118, 44, 22)
+		UiKit.style_action(enter,false,true)
+		enter.pressed.connect(_on_map_location_clicked.bind(loc_id,access))
+		row.add_child(enter)
+	map_detail_box.add_child(UiKit.vn_label(detail,17,Color("#634532"),false))
 
 func _on_map_location_clicked(loc_id: String, access: Dictionary) -> void:
 	if not bool(access.get("ok", false)):
 		sfx.deny()
 		_update_map_detail(loc_id)
-		toast(str(access.get("reason", Loc.t("locked"))))
 		return
 	sfx.click()
 	if loc_id == "store":
@@ -1112,7 +1012,6 @@ func _on_map_location_clicked(loc_id: String, access: Dictionary) -> void:
 func show_shop() -> void:
 	var access := state.get_venue_access("store")
 	if not bool(access.get("ok", false)):
-		toast(str(access.get("reason", Loc.t("locked"))))
 		show_map()
 		return
 	current_screen = "shop"
@@ -1120,90 +1019,95 @@ func show_shop() -> void:
 	_close_overlays()
 	var p := clampi(int(state.state["period"]), 0, 2)
 	_set_bg("store", p)
-	var holder := _new_panel_screen(TRANSITION_NORMAL, 0.64)
-	var margin := _panel_margin(holder, 28, 12, 28, 12)
-	var v := UiKit.vbox(8)
-	margin.add_child(v)
-	var eff := state.get_effects()
-	var right_txt := "¥%d · %s · 设备 %d/3 · 身份 %d/1 · 月费 ¥%d" % [int(state.state["cash"]), state.period_name(), _active_count("gear"), _active_count("identity"), int(eff["monthly_fee"])]
-	v.add_child(_panel_header(Loc.t("shop_title"), func(): show_map(), right_txt))
-	v.add_child(UiKit.vn_label(Loc.t("shop_time_note") + (" · 当前 " + state.period_name()) if Loc.lang == "zh" else Loc.t("shop_time_note") + " · Now: " + state.period_name(), 13, UiKit.GOLD, false, HORIZONTAL_ALIGNMENT_LEFT, true))
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	v.add_child(scroll)
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
-	scroll.add_child(grid)
-	for up in ContentDB.upgrades():
-		grid.add_child(_build_shop_card(up))
+	var root := _new_screen(true)
+	UiKit.place(root,UiKit.fade(Color("#241a1b38"),Color("#241a1bc4")),0,0,1100,760)
+	_side_page(root,350)
+	var back := UiKit.vn_button("←  " + Loc.t("back"),false,105,44,18)
+	back.pressed.connect(func(): show_map())
+	UiKit.place(root,back,39,31,114,48)
+	var title := ContentDB.location("store")
+	UiKit.place(root, UiKit.vn_label(str(title["name"] if Loc.lang == "zh" else title["name_en"]),29,UiKit.WHITE,true),54,119,366,51)
+	var info := _ledger(root,54,218,336,450,17)
+	var shelf := Control.new()
+	UiKit.place(root,shelf,428,130,656,435)
+	var upgrades := ContentDB.upgrades()
+	for i in upgrades.size():
+		var up: Dictionary = upgrades[i]
+		if not _on_shelf(up):
+			continue
+		var item := ShelfItem.new(up, false)
+		item.pressed.connect(_inspect_item.bind(item,shelf,info))
+		item.focus_entered.connect(_inspect_item.bind(item,shelf,info))
+		UiKit.place(shelf,item,(i%5)*130, floori(i/5.0)*144,126,130)
+	if shelf.get_child_count() > 0:
+		var selected := shelf.get_node_or_null("shelf_" + shop_selected)
+		_inspect_item(selected if selected != null else shelf.get_child(0),shelf,info)
+	var status := "¥%d    ·    %s    ·    %s" % [state.state["cash"],state.period_name(),Loc.t("shop_time_note")]
+	UiKit.place(root,UiKit.vn_label(status,17,UiKit.WHITE,false,HORIZONTAL_ALIGNMENT_RIGHT),425,639,614,38)
+	var slots := ("设备 %d/3    身份 %d/1    月费 ¥%d" if Loc.lang == "zh" else "Gear %d/3    ID %d/1    Monthly ¥%d") % [_active_count("gear"), _active_count("identity"), state.get_effects()["monthly_fee"]]
+	UiKit.place(root,UiKit.vn_label(slots,15,Color("#e4c8ab"),false,HORIZONTAL_ALIGNMENT_RIGHT),425,677,614,38)
 
-func _build_shop_card(up: Dictionary) -> PanelContainer:
+# Filter undiscovered stock only. Affordability, exclusions and slot limits
+# remain visible in the description and are enforced by GameState.can_buy.
+func _on_shelf(up: Dictionary) -> bool:
 	var id := str(up["id"])
-	var col := Color(str(up.get("color", "#c8553d")))
+	if state.state["owned"].has(id) or state.state["consumed"].has(id):
+		return true
+	var unlock: Dictionary = up.get("unlock", {})
+	for key in ["month","day"]:
+		if int(state.state[key]) < int(unlock.get("min_" + key,1)):
+			return false
+	for key in ["skill","affinity"]:
+		for target in unlock.get(key,{}):
+			if int(state.state[key].get(target,0)) < int(unlock[key][target]):
+				return false
+	for required in unlock.get("requires_consumed",[]):
+		if not state.state["consumed"].has(required):
+			return false
+	return true
+
+func _inspect_item(item: ShelfItem, shelf: Control, info: VBoxContainer) -> void:
+	if shop_selected == item.item_id and info.get_child_count() > 0:
+		return
+	shop_selected = item.item_id
+	for other in shelf.get_children():
+		other.selected = other == item
+		other.queue_redraw()
+	for child in info.get_children():
+		info.remove_child(child)
+		child.queue_free()
+	var id := item.item_id
+	var up := ContentDB.upgrade(id)
+	var en := Loc.lang == "en"
 	var owned: bool = state.state["owned"].has(id)
+	var active: bool = owned and bool(state.state["owned"][id].get("active",false))
 	var consumed: bool = state.state["consumed"].has(id)
-	var active: bool = owned and bool(state.state["owned"][id].get("active", false))
-	var panel := UiKit.vn_panel(Color(0.094, 0.075, 0.063, 0.72), Color(col.r, col.g, col.b, 0.7) if (owned or consumed) else Color(0.957, 0.918, 0.851, 0.14), 8, 12, false)
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.custom_minimum_size = Vector2(0, 154)
-	var cv := UiKit.vbox(4)
-	panel.add_child(cv)
-	var top := UiKit.hbox(8)
-	var icon_box := PanelContainer.new()
-	icon_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	icon_box.add_theme_stylebox_override("panel", UiKit.stylebox(col.darkened(0.15), Color(0.957, 0.918, 0.851, 0.2), 6, 1, 8, false))
-	var icon_lbl := UiKit.vn_label(str(up.get("icon", "·")), 20, Color("#fff6e3"), true, HORIZONTAL_ALIGNMENT_CENTER, false)
-	icon_lbl.custom_minimum_size = Vector2(26, 26)
-	icon_box.add_child(icon_lbl)
-	top.add_child(icon_box)
-	var name_lbl := UiKit.vn_label(str(up["name"]), 18, Color("#fff6e3"), true, HORIZONTAL_ALIGNMENT_LEFT, true)
-	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(name_lbl)
-	var state_txt := ""
-	if active:
-		state_txt = Loc.t("active")
-	elif owned:
-		state_txt = Loc.t("inactive")
-	elif consumed:
-		state_txt = Loc.t("consumed")
-	if state_txt != "":
-		top.add_child(UiKit.vn_label(state_txt, 11, Color("#b9d9a8") if active else Color(0.957, 0.918, 0.851, 0.5), false, HORIZONTAL_ALIGNMENT_RIGHT, false))
-	cv.add_child(top)
-	var price_txt := "¥%d" % int(up.get("price", 0))
-	if int(up.get("monthly_fee", 0)) > 0:
-		price_txt += " + 月费 ¥%d" % int(up.get("monthly_fee", 0))
-	cv.add_child(UiKit.vn_label(price_txt, 16, UiKit.GOLD, true, HORIZONTAL_ALIGNMENT_LEFT, false))
-	var countable := str(up.get("countable_en" if Loc.lang == "en" else "countable", up.get("countable", "")))
-	cv.add_child(UiKit.vn_label(countable, 12, Color("#e3d6c2"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
-	cv.add_child(UiKit.spacer())
+	var subtitle := str(up["category_en" if en else "category"])
+	if owned or consumed:
+		subtitle += "    ·    " + Loc.t("consumed" if consumed else ("active" if active else "inactive"))
+	_caption(info,subtitle)
+	info.add_child(UiKit.vn_label(item.label,32,UiKit.WHITE,true))
+	var price := "¥%d" % int(up["price"])
+	if int(up.get("monthly_fee",0)) > 0:
+		price += ("    +    ¥%d / month" if en else "    +    月费 ¥%d") % up["monthly_fee"]
+	info.add_child(UiKit.vn_label(price,23,UiKit.GOLD,true))
+	info.add_child(UiKit.hsep(Color("#eac49855")))
+	info.add_child(UiKit.vn_label(str(up.get("countable_en" if en else "countable","")),17,Color("#efdbc3")))
+	info.add_child(UiKit.spacer())
+	var action: Button
 	if owned:
-		if active:
-			var ub := UiKit.vn_button(Loc.t("unequip"), false, 0, 32, 14)
-			ub.pressed.connect(func(): _toggle_equip(id))
-			cv.add_child(ub)
+		action = UiKit.vn_button(Loc.t("unequip" if active else "equip"),true,150,46,20)
+		action.pressed.connect(_toggle_equip.bind(id))
+	elif not consumed:
+		var access := state.can_buy(id)
+		if access.get("ok",false):
+			action = UiKit.vn_button(Loc.t("buy") + " ¥%d" % up["price"],true,155,46,20)
+			action.pressed.connect(_buy_upgrade.bind(id))
 		else:
-			var eb := UiKit.vn_button(Loc.t("equip"), false, 0, 32, 14)
-			eb.pressed.connect(func(): _toggle_equip(id))
-			cv.add_child(eb)
-	elif consumed:
-		var cb := UiKit.vn_button(Loc.t("consumed"), false, 0, 32, 14)
-		cb.disabled = true
-		cv.add_child(cb)
-	else:
-		var chk := state.can_buy(id)
-		if bool(chk.get("ok", false)):
-			var b := UiKit.vn_button(Loc.t("buy") + " ¥%d" % int(up.get("price", 0)), true, 0, 34, 15)
-			b.pressed.connect(func(): _buy_upgrade(id))
-			cv.add_child(b)
-		else:
-			cv.add_child(UiKit.vn_label(str(chk.get("reason", "")), 12, Color("#f0b6a6"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
-	return panel
+			info.add_child(UiKit.vn_label(str(access.get("reason","")),16,Color("#f2b596")))
+	if action != null:
+		action.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		info.add_child(action)
 
 func _buy_upgrade(id: String) -> void:
 	var res := state.purchase_with_time(id)
@@ -1232,18 +1136,6 @@ func _toggle_equip(id: String) -> void:
 		toast(str(res.get("reason", "不能这样做")))
 
 # ------------------------------------------------------------ 人物
-func _stance_label(s: String) -> String:
-	match s:
-		"positive": return Loc.t("stance_positive")
-		"negative": return Loc.t("stance_negative")
-	return Loc.t("stance_neutral")
-
-func _stance_color(s: String) -> Color:
-	match s:
-		"positive": return UiKit.GREEN
-		"negative": return UiKit.RED
-	return UiKit.GOLD_DARK
-
 func _present_locations(char_id: String) -> Array:
 	var out := []
 	for loc in ContentDB.locations():
@@ -1254,107 +1146,69 @@ func _present_locations(char_id: String) -> Array:
 func show_characters(animate: bool = true) -> void:
 	current_screen = "characters"
 	has_active_game = true
-	_close_overlays()
-	_set_bg("park", 1)
-	var holder := _new_panel_screen(TRANSITION_NORMAL if animate else 0.0, 0.64)
-	var margin := _panel_margin(holder, 24, 12, 24, 12)
-	var v := UiKit.vbox(8)
-	margin.add_child(v)
-	v.add_child(_panel_header(Loc.t("characters_title"), func(): show_hub(), "%s · %s" % [Loc.tf("day", [int(state.state["day"])]), state.period_name()]))
-	var body := UiKit.hbox(14)
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(body)
-	var left_panel := UiKit.vn_panel(Color(0.078, 0.063, 0.051, 0.62), UiKit.rgba("#d9a441", 0.22), 8, 10, false)
-	left_panel.custom_minimum_size = Vector2(260, 0)
-	left_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_child(left_panel)
-	var lscroll := ScrollContainer.new()
-	lscroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	lscroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	left_panel.add_child(lscroll)
-	var llist := UiKit.vbox(4)
-	llist.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lscroll.add_child(llist)
+	_set_bg("park",1)
+	var root := _new_screen(animate)
+	UiKit.place(root,UiKit.fade(Color("#36232535"),Color("#21171aed")),0,0,1100,760)
+	_side_page(root,627)
+	var header := _panel_header(Loc.t("player_record"),func(): show_hub())
+	UiKit.place(root,header,47,45,550,52)
+	var names := ScrollContainer.new()
+	names.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	names.follow_focus = true
+	UiKit.place(root,names,59,142,172,562)
+	var list := UiKit.vbox(10)
+	names.add_child(list)
+	var met := []
 	for ch in ContentDB.characters():
-		var cid := str(ch["id"])
-		var cname := str(ch["name"]) if Loc.lang == "zh" else str(ch.get("name_en", ch["name"]))
-		var met := state.is_met(cid)
-		var btn := UiKit.vn_button(cname if met else Loc.t("char_unknown"), cid == characters_selected, 0, 36, 15)
-		btn.name = "char_btn_" + cid
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.clip_text = true
-		btn.tooltip_text = cname if met else Loc.t("char_unknown")
-		btn.pressed.connect(_on_character_selected.bind(cid))
-		llist.add_child(btn)
-	var detail := UiKit.vn_panel(Color(0.078, 0.063, 0.051, 0.62), UiKit.rgba("#d9a441", 0.22), 8, 16, false)
-	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_child(detail)
-	var dscroll := ScrollContainer.new()
-	dscroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	dscroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	dscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	detail.add_child(dscroll)
-	var dv := UiKit.vbox(8)
-	dv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	dscroll.add_child(dv)
-	_fill_character_detail(dv, characters_selected)
+		if state.is_met(str(ch["id"])):
+			met.append(str(ch["id"]))
+	if not characters_selected in met:
+		characters_selected = str(met[0]) if not met.is_empty() else ""
+	for cid in met:
+		var ch := ContentDB.character(cid)
+		var b := UiKit.vn_button(str(ch["name"] if Loc.lang == "zh" else ch["name_en"]),cid == characters_selected,141,43,19)
+		b.name = "char_btn_" + cid
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.pressed.connect(_on_character_selected.bind(cid))
+		list.add_child(b)
+		if cid == characters_selected:
+			names.ensure_control_visible.call_deferred(b)
+	if characters_selected.is_empty():
+		UiKit.place(root,UiKit.vn_label(Loc.t("empty_diary"),21,Color("#ead4bb"),true),82,311,520,80)
+		return
+	var cid := characters_selected
+	var ch := ContentDB.character(cid)
+	var detail := _ledger(root,264,139,420,558,15)
+	var caption := str(ch["name"] if Loc.lang == "zh" else ch["name_en"])
+	detail.add_child(UiKit.vn_label(caption,40,UiKit.WHITE,true))
+	var role := str(ch["role"] if Loc.lang == "zh" else ch["role_en"])
+	var location := "、".join(_present_locations(cid))
+	detail.add_child(UiKit.vn_label(role + ("    ·    " + location if location != "" else ""),16,UiKit.GOLD))
+	detail.add_child(UiKit.hsep(Color("#e7c09955")))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	detail.add_child(scroll)
+	var notes := UiKit.vbox(13)
+	notes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(notes)
+	for note in state.unlocked_notes(cid):
+		if not note["unlocked"]:
+			continue
+		var kind := "note_said" if note["kind"] == "said" else "note_impression"
+		notes.add_child(UiKit.vn_label(Loc.t(kind),14,Color("#d6aa82")))
+		notes.add_child(UiKit.vn_label(str(note["zh" if Loc.lang == "zh" else "en"]),19,UiKit.WHITE,true))
+	var summary := Loc.tf("contacts_count",[state.contacts_for(cid)]) + "    ·    " + Loc.t("affinity_label") + "  %d/100" % state.state["affinity"].get(cid,0)
+	detail.add_child(UiKit.vn_label(summary,16,Color("#edca9e")))
+	_add_silhouette(root,cid,_silhouette_color(cid),false,Vector2(696,117),Vector2(400,469))
+	UiKit.place(root,UiKit.fade(Color("#20181a00"),Color("#23191b")),663,426,437,158)
+	UiKit.place(root,UiKit.fade(Color("#23191b"),Color("#23191b00")),663,584,437,176)
 
 func _on_character_selected(cid: String) -> void:
-	sfx.click()
-	characters_selected = cid
-	show_characters(false)
-
-func _fill_character_detail(dv: VBoxContainer, cid: String) -> void:
-	var ch := ContentDB.character(cid)
-	if ch.is_empty():
-		dv.add_child(UiKit.vn_label(Loc.t("char_unknown"), 20, Color("#fff6e3")))
-		return
-	var met := state.is_met(cid)
-	var col := Color(str(ch.get("color", "#c98b5e")))
-	var top := UiKit.hbox(16)
-	var sil := CharacterSilhouette.new()
-	sil.custom_minimum_size = Vector2(140, 190)
-	sil.set_character(cid, col if met else Color("#4a423b"), false, false)
-	top.add_child(sil)
-	var tv := UiKit.vbox(4)
-	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(tv)
-	var chname := str(ch["name"]) if Loc.lang == "zh" else str(ch.get("name_en", ch["name"]))
-	var role := str(ch.get("role", "")) if Loc.lang == "zh" else str(ch.get("role_en", ch.get("role", "")))
-	tv.add_child(UiKit.vn_label((chname + "  ·  " + role) if met else Loc.t("char_unknown"), 30, Color("#fff6e3"), true, HORIZONTAL_ALIGNMENT_LEFT, true))
-	if met:
-		tv.add_child(UiKit.vn_label(Loc.tf("contacts_count", [state.contacts_for(cid)]), 13, Color("#d9c9b4"), false, HORIZONTAL_ALIGNMENT_LEFT, false))
-	else:
-		tv.add_child(UiKit.vn_label(Loc.t("char_not_met"), 14, Color(0.957, 0.918, 0.851, 0.55), false, HORIZONTAL_ALIGNMENT_LEFT, true))
-	var aff := int(state.state["affinity"].get(cid, 0))
-	tv.add_child(UiKit.vn_label(Loc.t("affinity_label"), 13, Color(0.957, 0.918, 0.851, 0.62), false, HORIZONTAL_ALIGNMENT_LEFT, false))
-	tv.add_child(_bar(float(aff), 100.0, col if met else Color("#8a7a66"), 10))
-	tv.add_child(UiKit.vn_label("%d/100" % aff, 13, Color(0.957, 0.918, 0.851, 0.75), false, HORIZONTAL_ALIGNMENT_LEFT, false))
-	if met:
-		var plocs := _present_locations(cid)
-		var presence := UiKit.vn_label(("当前在场 · " + "、".join(plocs)) if not plocs.is_empty() else ("现在不在这里" if Loc.lang == "zh" else "Not here now"), 13, Color("#9fd0a8") if not plocs.is_empty() else Color(0.957, 0.918, 0.851, 0.45), true, HORIZONTAL_ALIGNMENT_LEFT, true)
-		tv.add_child(presence)
-	else:
-		tv.add_child(UiKit.vn_label(Loc.t("char_unknown"), 13, Color(0.957, 0.918, 0.851, 0.45), false, HORIZONTAL_ALIGNMENT_LEFT, false))
-	dv.add_child(top)
-	dv.add_child(UiKit.hsep(UiKit.rgba("#f4ead9", 0.12)))
-	dv.add_child(UiKit.vn_label(Loc.t("player_record"), 17, UiKit.GOLD, true, HORIZONTAL_ALIGNMENT_LEFT, false))
-	var notes := state.unlocked_notes(cid)
-	for i in range(notes.size()):
-		var note: Dictionary = notes[i]
-		var row := UiKit.vn_panel(Color(0.957, 0.918, 0.851, 0.035), Color(0.957, 0.918, 0.851, 0.08), 6, 10, false)
-		var rv := UiKit.vbox(2)
-		row.add_child(rv)
-		var kind_key := "note_impression" if str(note.get("kind", "said")) == "impression" else "note_said"
-		rv.add_child(UiKit.vn_label(Loc.t(kind_key) + "  ·  %d" % (i + 1), 12, UiKit.GOLD, true, HORIZONTAL_ALIGNMENT_LEFT, false))
-		if bool(note.get("unlocked", false)):
-			var txt := str(note.get("en", note.get("zh", ""))) if Loc.lang == "en" else str(note.get("zh", note.get("en", "")))
-			rv.add_child(UiKit.vn_label(txt, 15, Color("#e3d6c2"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
-		else:
-			rv.add_child(UiKit.vn_label(Loc.t("note_locked"), 15, Color(0.957, 0.918, 0.851, 0.4), false, HORIZONTAL_ALIGNMENT_LEFT, false))
-		dv.add_child(row)
+	if state.is_met(cid):
+		sfx.click()
+		characters_selected = cid
+		show_characters(false)
 
 # ------------------------------------------------------------ 设置
 func _settings_back(return_to: String) -> void:
@@ -1363,21 +1217,25 @@ func _settings_back(return_to: String) -> void:
 	else:
 		show_title()
 
+func _toggle_label(on: bool) -> String:
+	if Loc.lang == "en":
+		return "  On" if on else "  Off"
+	return "　开" if on else "　关"
+
 func show_settings(return_to: String = "title") -> void:
 	current_screen = "settings"
 	settings_return = return_to
 	_close_overlays()
 	_set_bg("home" if return_to == "hub" else "title", 1)
 	var holder := _new_panel_screen(TRANSITION_NORMAL, 0.64)
-	var margin := _panel_margin(holder, 130, 16, 130, 14)
+	_side_page(holder, 665)
+	var margin := _panel_margin(holder, 65, 92, 455, 65)
 	var v := UiKit.vbox(10)
 	margin.add_child(v)
 	v.add_child(_panel_header(Loc.t("settings_title"), func(): _settings_back(return_to)))
-	var panel := UiKit.vn_panel(Color(0.078, 0.063, 0.051, 0.72), UiKit.rgba("#d9a441", 0.28), 10, 22, false)
-	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(panel)
-	var pv := UiKit.vbox(9)
-	panel.add_child(pv)
+	v.add_child(UiKit.spacer(Vector2(0,30),false))
+	var pv := UiKit.vbox(21)
+	v.add_child(pv)
 	var settings: Dictionary = state.state["settings"]
 	# 音量
 	var vol_row := UiKit.vbox(2)
@@ -1421,7 +1279,7 @@ func show_settings(return_to: String = "title") -> void:
 	# 静音 / 震动
 	var switches := UiKit.hbox(10)
 	var mute_on := bool(settings.get("mute", false))
-	var mute_btn := UiKit.vn_button(Loc.t("setting_mute") + ("：开" if mute_on else "：关"), mute_on, 0, 40, 17)
+	var mute_btn := UiKit.vn_button(Loc.t("setting_mute") + _toggle_label(mute_on), mute_on, 0, 40, 17)
 	mute_btn.pressed.connect(func():
 		sfx.click()
 		state.set_setting("mute", not mute_on)
@@ -1432,7 +1290,7 @@ func show_settings(return_to: String = "title") -> void:
 	)
 	switches.add_child(mute_btn)
 	var vib_on := bool(settings.get("vibration", true))
-	var vib_btn := UiKit.vn_button(Loc.t("setting_vibration") + ("：开" if vib_on else "：关"), vib_on, 0, 40, 17)
+	var vib_btn := UiKit.vn_button(Loc.t("setting_vibration") + _toggle_label(vib_on), vib_on, 0, 40, 17)
 	vib_btn.pressed.connect(func():
 		sfx.click()
 		state.set_setting("vibration", not vib_on)
@@ -1480,13 +1338,6 @@ func show_settings(return_to: String = "title") -> void:
 		b.pressed.connect(_on_settings_difficulty.bind(id, return_to))
 		diff_row.add_child(b)
 	pv.add_child(diff_row)
-	pv.add_child(UiKit.spacer())
-	var back_b := UiKit.vn_button("← " + Loc.t("back"), false, 160, 40, 16)
-	back_b.pressed.connect(func(): sfx.click(); _settings_back(return_to))
-	var bottom := UiKit.hbox(8)
-	bottom.add_child(UiKit.spacer())
-	bottom.add_child(back_b)
-	pv.add_child(bottom)
 
 func _on_settings_difficulty(id: String, return_to: String) -> void:
 	sfx.click()
@@ -1528,26 +1379,21 @@ func _card_pay_preview(card: Dictionary) -> String:
 
 func _build_venue_card(card: Dictionary) -> PanelContainer:
 	var is_work := str(card.get("kind", "story")) == "work"
-	var col := Color("#c8553d") if is_work else Color("#5f8a86")
-	var panel := UiKit.vn_panel(Color(0.078, 0.063, 0.051, 0.62), UiKit.rgba("#d9a441", 0.2), 8, 12, false)
+	var col := Color("#edb46e") if is_work else Color("#9fc0a9")
+	var panel := UiKit.vn_panel(Color.TRANSPARENT, Color.TRANSPARENT, 0, 3)
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var h := UiKit.hbox(14)
 	panel.add_child(h)
 	var cv := UiKit.vbox(3)
 	cv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(cv)
-	var top := UiKit.hbox(8)
-	top.add_child(UiKit.vn_label(str(card.get("title", "")), 20, Color("#fff6e3"), true, HORIZONTAL_ALIGNMENT_LEFT, false))
-	top.add_child(UiKit.vn_label(str(card.get("title_en", "")), 12, Color(0.957, 0.918, 0.851, 0.5), false, HORIZONTAL_ALIGNMENT_LEFT, false))
-	top.add_child(UiKit.spacer())
-	cv.add_child(top)
+	var title := str(card.get("title_en" if Loc.lang == "en" else "title", ""))
+	var heading := UiKit.vn_label(title, 23, UiKit.WHITE, true)
+	heading.name = "VenueTitle"
+	cv.add_child(heading)
 	var summary := str(card.get("summary_en", card.get("summary", "")) if Loc.lang == "en" else card.get("summary", ""))
-	cv.add_child(UiKit.vn_label(summary, 13, Color("#d9c9b4"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
-	var say_n := 0
-	for b in card.get("beats", []):
-		if str(b.get("type", "")) == "say":
-			say_n += 1
-	var meta := "%d 拍 · %d 句 · 体力 -%d" % [card.get("beats", []).size(), say_n, state.energy_cost_for(card)]
+	cv.add_child(UiKit.vn_label(summary, 15, Color("#d9c9b4"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
+	var meta := ("体力 -%d" if Loc.lang == "zh" else "Energy -%d") % state.energy_cost_for(card)
 	if is_work:
 		meta += " · " + _card_pay_preview(card)
 	cv.add_child(UiKit.vn_label(meta, 12, col.lightened(0.28), false, HORIZONTAL_ALIGNMENT_LEFT, true))
@@ -1563,13 +1409,14 @@ func show_venue(venue_id: String) -> void:
 	_close_overlays()
 	var loc := ContentDB.location(venue_id)
 	_set_bg(venue_id)
-	var holder := _new_panel_screen(TRANSITION_NORMAL, 0.5)
-	var margin := _panel_margin(holder, 28, 12, 28, 12)
+	var holder := _new_screen(true)
+	_side_page(holder, 629)
+	var margin := _panel_margin(holder, 50, 62, 450, 50)
 	var v := UiKit.vbox(8)
 	margin.add_child(v)
 	var loc_name := str(loc.get("name", venue_id)) if Loc.lang == "zh" else str(loc.get("name_en", loc.get("name", venue_id)))
-	var right_txt := "%.1f km · %s · %s %s" % [float(loc.get("distance", 0.0)), _kind_label(str(loc.get("kind", ""))), state.period_name(), state.weekday_label()]
-	v.add_child(_panel_header(loc_name + " · " + str(loc.get("district", "")), func(): show_map(), right_txt))
+	v.add_child(_panel_header(loc_name, func(): show_map(), state.weekday_label() + "   " + state.period_name()))
+	v.add_child(UiKit.spacer(Vector2(0,20),false))
 	var access := state.get_venue_access(venue_id)
 	var present := state.get_present_characters(venue_id)
 	var info_row := UiKit.hbox(12)
@@ -1590,23 +1437,24 @@ func show_venue(venue_id: String) -> void:
 		v.add_child(UiKit.vn_label(work_txt, 13, Color(0.957, 0.918, 0.851, 0.62), false, HORIZONTAL_ALIGNMENT_LEFT, true))
 	var cards := state.get_available_cards(venue_id)
 	if cards.is_empty():
-		var empty_panel := UiKit.vn_panel(Color(0.078, 0.063, 0.051, 0.62), UiKit.rgba("#d9a441", 0.22), 8, 18, false)
-		empty_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		empty_panel.add_child(UiKit.vn_label(Loc.t("no_cards"), 18, Color("#fff6e3"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
-		v.add_child(empty_panel)
+		v.add_child(UiKit.spacer())
+		v.add_child(UiKit.vn_label(Loc.t("no_cards"), 18, Color("#fff6e3"), true))
+		v.add_child(UiKit.spacer())
 	else:
 		var scroll := ScrollContainer.new()
 		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		v.add_child(scroll)
-		var list := UiKit.vbox(8)
+		scroll.follow_focus = true
+		var list := UiKit.vbox(19)
 		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		scroll.add_child(list)
 		for c in cards:
+			list.add_child(UiKit.hsep(Color("#ecc49244")))
 			list.add_child(_build_venue_card(c))
 	if venue_id == "home":
-		var rest_panel := UiKit.vn_panel(Color(0.078, 0.063, 0.051, 0.62), UiKit.rgba("#d9a441", 0.22), 8, 12, false)
+		var rest_panel := UiKit.vn_panel(Color.TRANSPARENT, Color.TRANSPARENT, 0, 2)
 		var rh := UiKit.hbox(12)
 		rest_panel.add_child(rh)
 		var rl := UiKit.vn_label(Loc.t("rest_action"), 14, Color("#e3d6c2"), false, HORIZONTAL_ALIGNMENT_LEFT, true)
@@ -1703,46 +1551,51 @@ func _silhouette_color(char_id: String) -> Color:
 		return Color(str(c.get("color", "#b07a62")))
 	return Color("#b07a62")
 
-func _add_silhouette(layer: Control, char_id: String, color: Color, dimmed: bool, pos: Vector2, sz: Vector2) -> void:
+func _add_silhouette(layer: Control, char_id: String, color: Color, dimmed: bool, pos: Vector2, sz: Vector2, flipped: bool = false) -> void:
 	var sil := CharacterSilhouette.new()
-	sil.set_character(char_id, color, dimmed, false)
+	sil.set_character(char_id, color, dimmed, flipped)
 	sil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(sil)
 	sil.position = pos
 	sil.size = sz
 
-func _scene_silhouette_layer(root: Control, card: Dictionary, beat: Dictionary) -> void:
-	var layer := Control.new()
-	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(layer)
-	UiKit.full_rect(layer)
-	var card_chars: Array = card.get("characters", []).duplicate()
-	var active_id := ""
-	var active_color := Color("#b07a62")
-	if not beat.is_empty() and str(beat.get("speaker", "")) != "narrator" and str(beat.get("speaker", "")) != "":
-		active_id = str(beat.get("speaker", ""))
-		active_color = _speaker_color(beat)
-	var others := []
-	for cid in card_chars:
-		var sid := str(cid)
-		if sid != active_id and sid != "narrator" and not others.has(sid):
-			others.append(sid)
-	if active_id == "":
-		for i in range(mini(2, others.size())):
-			var cid := str(others[i])
-			if i == 0:
-				_add_silhouette(layer, cid, _silhouette_color(cid), true, Vector2(130, 70), Vector2(250, 360))
-			else:
-				_add_silhouette(layer, cid, _silhouette_color(cid), true, Vector2(740, 60), Vector2(260, 372))
-	else:
-		var other_id := ""
-		for cid in others:
-			if str(cid) != active_id:
-				other_id = str(cid)
-				break
-		if other_id != "":
-			_add_silhouette(layer, other_id, _silhouette_color(other_id), true, Vector2(130, 70), Vector2(250, 360))
-		_add_silhouette(layer, active_id, active_color, false, Vector2(730, 48), Vector2(280, 384))
+# Count lines in the rendered dialogue, not button presses or retries.
+func _line_breaks(value: String, limit: int = 44) -> String:
+	if value.length() <= limit:
+		return value
+	var lines := PackedStringArray()
+	var rest := value
+	while rest.length() > limit:
+		var cut := rest.rfind(" ", limit)
+		if cut < 1:
+			cut = limit
+		lines.append(rest.left(cut))
+		rest = rest.substr(cut).strip_edges()
+	lines.append(rest)
+	return "\n".join(lines)
+
+func _framing(beats: Array, index: int) -> int:
+	var lines := 0
+	for i in range(mini(index, beats.size())):
+		for key in ["npc_en","target_en"]:
+			var line := str(beats[i].get(key, ""))
+			if not line.is_empty():
+				lines += _line_breaks(line).count("\n") + 1
+	return int(lines / 7.0) % 3
+
+func _scene_silhouette_layer(root: Control, beat: Dictionary) -> void:
+	var speaker := str(beat.get("speaker", ""))
+	if speaker in ["", "narrator"]:
+		return
+	var pose := bg_art.framing
+	var height := [414.0, 455.0, 414.0]
+	var baseline := 466.0 if scene["venue"] == "cafe" else 511.0
+	if pose == 1:
+		baseline = baseline * 1.13 - 44
+	elif pose == 2:
+		baseline = baseline * 1.24 - 44
+	var x := 697.0 if pose != 2 else 70.0
+	_add_silhouette(root, speaker, _speaker_color(beat), false, Vector2(x, baseline - height[pose]), Vector2(395,height[pose]), pose == 2)
 
 func _record_scene_history(beat: Dictionary, idx: int) -> void:
 	if beat.is_empty():
@@ -1759,50 +1612,50 @@ func _record_scene_history(beat: Dictionary, idx: int) -> void:
 	arr.append({"speaker": _speaker_name(beat), "en": en, "zh": zh})
 	scene["history"] = arr
 
-func _your_line_panel(beat: Dictionary, difficulty: String) -> PanelContainer:
-	var p := PanelContainer.new()
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.add_theme_stylebox_override("panel", UiKit.stylebox(Color(0.169, 0.133, 0.098, 0.72), UiKit.rgba("#d9a441", 0.22), 6, 1, 10, false))
-	var h := UiKit.hbox(10)
-	p.add_child(h)
-	var bar := ColorRect.new()
-	bar.color = UiKit.GOLD
-	bar.custom_minimum_size = Vector2(3, 0)
-	bar.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	h.add_child(bar)
-	var tv := UiKit.vbox(2)
-	tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(tv)
-	tv.add_child(UiKit.vn_label(Loc.t("your_line"), 12, UiKit.GOLD, false, HORIZONTAL_ALIGNMENT_LEFT, false))
-	if difficulty == "read":
-		var te := UiKit.vn_label(str(beat.get("target_en", "")), 21, Color("#fff6e3"), true, HORIZONTAL_ALIGNMENT_LEFT, true)
-		te.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tv.add_child(te)
-		var tz := UiKit.vn_label(str(beat.get("target_zh", "")), 14, Color("#d9c9b4"), false, HORIZONTAL_ALIGNMENT_LEFT, true)
-		tz.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tv.add_child(tz)
-	else:
-		var tm := UiKit.vn_label(str(beat.get("target_zh", "")), 21, Color("#fff6e3"), true, HORIZONTAL_ALIGNMENT_LEFT, true)
-		tm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tv.add_child(tm)
-	return p
+func _caption(v: Control, name_text: String) -> void:
+	var heading := UiKit.hbox(16)
+	heading.add_child(UiKit.vn_label(name_text, 18, UiKit.GOLD, true, HORIZONTAL_ALIGNMENT_LEFT, false))
+	var rule := UiKit.hsep(Color("#edbe8066"))
+	rule.custom_minimum_size.x = 96
+	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	heading.add_child(rule)
+	v.add_child(heading)
+
+func _print_line(v: Control, line: String, translation: String = "", animate: bool = false, compact: bool = false) -> void:
+	var english := line.to_lower() != line.to_upper()
+	var body := _line_breaks(line) if english else line
+	var font_size := 22 if compact else 32
+	if not english and line.length() > 24:
+		body = line.left(23) + "\n" + line.substr(23)
+	var primary := UiKit.vn_label(body, font_size, UiKit.WHITE, true, HORIZONTAL_ALIGNMENT_LEFT, true)
+	primary.add_theme_constant_override("line_spacing", 3)
+	v.add_child(primary)
+	if animate:
+		primary.visible_characters = 0
+		typing_labels.append([primary, body.length()])
+	if translation != "" and translation != line:
+		var sub := UiKit.vn_label(translation, 16 if compact else 18, Color("#e3cdb5"))
+		v.add_child(sub)
+		if animate:
+			sub.visible_characters = 0
+			typing_labels.append([sub, translation.length()])
 
 func _render_answer_input() -> Control:
 	var row := UiKit.hbox(10)
 	var voice_ok := voice.is_available()
 	var use_kb := (not voice_ok) or bool(scene.get("use_keyboard", true))
 	if not use_kb:
-		var mic := UiKit.vn_button(Loc.t("hold_to_speak"), true, 176, 44, 17)
+		row.add_child(UiKit.spacer())
+		var status := UiKit.vn_label("", 16, Color("#f6d5b1"), false, HORIZONTAL_ALIGNMENT_RIGHT, false)
+		status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		mic_status_label = status
+		row.add_child(status)
+		var mic := UiKit.vn_button(Loc.t("hold_to_speak"), false, 116, 44, 17)
 		mic.focus_mode = Control.FOCUS_NONE
 		mic.button_down.connect(_start_voice_hold)
 		mic.button_up.connect(_release_voice_hold)
 		row.add_child(mic)
-		var status := UiKit.vn_label(Loc.t("hold_to_speak") + " · Space", 13, Color("#e5d6bf"), false, HORIZONTAL_ALIGNMENT_LEFT, false)
-		status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		mic_status_label = status
-		row.add_child(status)
-		row.add_child(UiKit.spacer())
 		var kb_btn := UiKit.vn_button(Loc.t("use_keyboard"), false, 110, 34, 13)
 		kb_btn.focus_mode = Control.FOCUS_NONE
 		kb_btn.pressed.connect(func(): scene["use_keyboard"] = true; show_scene(false))
@@ -1827,7 +1680,7 @@ func _render_answer_input() -> Control:
 			row.add_child(vbtn)
 	return row
 
-func _render_judged_block(beat: Dictionary, difficulty: String) -> Control:
+func _render_judged_block() -> Control:
 	var v := UiKit.vbox(6)
 	var result: Dictionary = scene["current_result"]
 	var outcome := str(result.get("outcome", ""))
@@ -1857,12 +1710,12 @@ func _render_judged_block(beat: Dictionary, difficulty: String) -> Control:
 	elif outcome == "unclear":
 		if str(result.get("free_text", "")) != "":
 			extra = "“%s”" % str(result.get("free_text", ""))
-	elif difficulty == "memorize":
-		var t_en := str(beat.get("target_en", ""))
-		var t_zh := str(beat.get("target_zh", ""))
-		extra = t_en + ("  ·  " + t_zh if t_zh != "" else "")
 	if extra != "":
-		v.add_child(UiKit.vn_label(extra, 14, Color("#f3e8d5"), true, HORIZONTAL_ALIGNMENT_LEFT, true))
+		var heard := UiKit.vn_label(extra, 14, Color("#f3e8d5"), true, HORIZONTAL_ALIGNMENT_LEFT, false)
+		heard.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		heard.tooltip_text = extra
+		heard.mouse_filter = Control.MOUSE_FILTER_PASS
+		v.add_child(heard)
 	var row := UiKit.hbox(10)
 	if (outcome == "unclear" or outcome == "wrong" or tier == "fail") and _can_retry():
 		var rb := UiKit.vn_button(_retry_state_text(), false, 190, 34, 13)
@@ -1870,79 +1723,55 @@ func _render_judged_block(beat: Dictionary, difficulty: String) -> Control:
 		rb.pressed.connect(func(): _scene_retry())
 		row.add_child(rb)
 	row.add_child(UiKit.spacer())
-	row.add_child(UiKit.vn_label("▼ " + Loc.t("click_continue"), 12, Color(0.957, 0.918, 0.851, 0.55), false, HORIZONTAL_ALIGNMENT_RIGHT, false))
+	row.add_child(UiKit.vn_label("↓", 12, Color(0.957, 0.918, 0.851, 0.55), false, HORIZONTAL_ALIGNMENT_RIGHT, false))
 	v.add_child(row)
 	return v
 
 func _render_scene_dialog() -> PanelContainer:
-	var panel := UiKit.vn_panel(Color(0.063, 0.051, 0.043, 0.9), UiKit.rgba("#d9a441", 0.36), 10, 16, true)
+	var panel := UiKit.vn_panel(Color.TRANSPARENT, Color.TRANSPARENT, 0, 0)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var v := UiKit.vbox(7)
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var v := UiKit.vbox(6)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.add_child(v)
-	var beats: Array = scene["beats"]
-	var idx := int(scene["idx"])
-	var card: Dictionary = scene["card"]
-	if idx >= beats.size():
-		_render_choice_dialog(v, card)
-		return panel
-	var beat: Dictionary = beats[idx]
-	var is_locked := bool(scene["beat_locked"])
-	var will_type := (not is_locked) and (not bool(scene.get("input_active", false))) and bool(scene.get("beat_just_entered", false))
-	var head := UiKit.hbox(8)
-	var speaker_name := _speaker_name(beat)
-	if speaker_name == "":
-		speaker_name = "旁白" if Loc.lang == "zh" else "Narration"
-	var name_plate := PanelContainer.new()
-	name_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var sname_col := _speaker_color(beat)
-	name_plate.add_theme_stylebox_override("panel", UiKit.stylebox(sname_col.darkened(0.3), Color(0.957, 0.918, 0.851, 0.25), 4, 1, 8, false))
-	name_plate.add_child(UiKit.vn_label(speaker_name, 15, Color("#fff6e3"), false, HORIZONTAL_ALIGNMENT_LEFT, false))
-	head.add_child(name_plate)
-	head.add_child(UiKit.spacer())
-	v.add_child(head)
-	var npc_en := str(beat.get("npc_en", ""))
-	var npc_zh := str(beat.get("npc_zh", ""))
-	if npc_en != "":
-		var le := UiKit.vn_label(npc_en, 24, Color("#fff6e3"), true, HORIZONTAL_ALIGNMENT_LEFT, true)
-		le.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if will_type:
-			le.visible_characters = 0
-			typing_labels.append([le, npc_en.length()])
-		v.add_child(le)
-	if npc_zh != "" and npc_zh != npc_en:
-		var lz := UiKit.vn_label(npc_zh, 15, Color("#d9c9b4"), false, HORIZONTAL_ALIGNMENT_LEFT, true)
-		lz.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if will_type:
-			lz.visible_characters = 0
-			typing_labels.append([lz, npc_zh.length()])
-		v.add_child(lz)
-	var btype := str(beat.get("type", ""))
-	if btype in ["chore", "narrate"]:
-		var hint_row := UiKit.hbox()
-		hint_row.add_child(UiKit.spacer())
-		hint_row.add_child(UiKit.vn_label("▼", 14, Color(0.957, 0.918, 0.851, 0.55), false, HORIZONTAL_ALIGNMENT_RIGHT, false))
-		v.add_child(hint_row)
+	var beat := _current_beat()
+	if beat.is_empty():
+		_render_choice_dialog(v, scene["card"])
 		return panel
 	var difficulty := str(state.state["difficulty"])
-	if not is_locked:
-		if difficulty == "choice":
-			var opts: Array = scene.get("options", [])
-			for i in range(opts.size()):
-				var ob := UiKit.vn_button("%s. %s" % [char(65 + i), str(opts[i])], false, 0, 38, 16)
-				ob.alignment = HORIZONTAL_ALIGNMENT_LEFT
-				ob.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				ob.focus_mode = Control.FOCUS_NONE
-				ob.pressed.connect(_on_say_option.bind(str(opts[i])))
-				v.add_child(ob)
+	var choice: bool = difficulty == "choice" and beat.get("type") == "say"
+	var active: bool = bool(scene["input_active"]) and not choice
+	var locked := bool(scene["beat_locked"])
+	var animate := not locked and not active and bool(scene.get("beat_just_entered", false))
+	if active or locked:
+		_caption(v, Loc.t("your_line"))
+		var zh := str(beat.get("target_zh",""))
+		if difficulty == "memorize" and not locked:
+			_print_line(v, zh)
 		else:
-			v.add_child(_your_line_panel(beat, difficulty))
-			if not bool(scene.get("input_active", false)):
-				v.add_child(UiKit.vn_label(Loc.t("tap_to_speak"), 13, UiKit.GOLD, false, HORIZONTAL_ALIGNMENT_LEFT, false))
-			else:
-				v.add_child(_render_answer_input())
+			_print_line(v, str(beat.get("target_en","")), zh, false, locked)
+		v.add_child(UiKit.spacer())
+		v.add_child(_render_judged_block() if locked else _render_answer_input())
+		return panel
+	var speaker := _speaker_name(beat)
+	if not speaker.is_empty():
+		_caption(v, speaker)
+	var en := str(beat.get("npc_en", ""))
+	var zh := str(beat.get("npc_zh", ""))
+	_print_line(v, en if not en.is_empty() else zh, zh, animate, choice)
+	if choice:
+		v.add_theme_constant_override("separation", 4)
+		for option in scene["options"]:
+			var button := UiKit.vn_button("›   " + str(option), false, 0, 35, 18)
+			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			button.pressed.connect(_on_say_option.bind(str(option)))
+			v.add_child(button)
 	else:
-		v.add_child(_render_judged_block(beat, difficulty))
+		v.add_child(UiKit.spacer())
+		var hint := "↓"
+		if beat.get("type") == "say":
+			hint = Loc.t("tap_to_speak")
+		v.add_child(UiKit.vn_label(hint, 14, Color("#e7cda8"), true, HORIZONTAL_ALIGNMENT_RIGHT, false))
 	return panel
 
 func _render_choice_dialog(v: Control, card: Dictionary) -> void:
@@ -1963,7 +1792,7 @@ func _render_choice_dialog(v: Control, card: Dictionary) -> void:
 		v.add_child(UiKit.vn_label(str(scene.get("choice_result_text", "")), 19, Color("#fff6e3"), true, HORIZONTAL_ALIGNMENT_LEFT, true))
 		var row := UiKit.hbox()
 		row.add_child(UiKit.spacer())
-		row.add_child(UiKit.vn_label("▼ " + Loc.t("click_continue"), 12, Color(0.957, 0.918, 0.851, 0.55), false, HORIZONTAL_ALIGNMENT_RIGHT, false))
+		row.add_child(UiKit.vn_label("↓", 12, Color(0.957, 0.918, 0.851, 0.55), false, HORIZONTAL_ALIGNMENT_RIGHT, false))
 		v.add_child(row)
 	else:
 		var opts: Array = ch0.get("options", [])
@@ -1972,7 +1801,7 @@ func _render_choice_dialog(v: Control, card: Dictionary) -> void:
 			var txt := str(opt.get("text", ""))
 			if Loc.lang == "en" and opt.has("text_en"):
 				txt = str(opt.get("text_en", ""))
-			var b := UiKit.vn_button(txt, i == 0, 0, 38, 16)
+			var b := UiKit.vn_button("›    " + txt, false, 0, 49, 21)
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			b.focus_mode = Control.FOCUS_NONE
@@ -1984,14 +1813,18 @@ func show_scene(fade: bool = true) -> void:
 	has_active_game = true
 	var card: Dictionary = scene["card"]
 	var venue_id := str(scene["venue"])
-	var venue := ContentDB.location(venue_id)
 	var p := int(state.state["period"])
 	_set_bg(venue_id, p if p <= 2 else 2)
 	var beats: Array = scene["beats"]
 	var idx := int(scene["idx"])
 	var cur_beat: Dictionary = {} if idx >= beats.size() else beats[idx]
 	var duration := TRANSITION_EMPHASIS if bool(scene.get("is_story", false)) or idx >= beats.size() - 1 else TRANSITION_NORMAL
-	var root := _new_screen(fade, duration)
+	bg_art.framing = _framing(beats, idx)
+	var change_shot := idx == 0 or bg_art.framing != _framing(beats, idx-1)
+	var root := _new_screen(fade and change_shot, duration)
+	if fade and change_shot:
+		bg_art.modulate = Color("#493939")
+		root.create_tween().tween_property(bg_art,"modulate",Color.WHITE,duration).set_trans(Tween.TRANS_SINE)
 	typing_labels = []
 	answer_input = null
 	dialogue_panel = null
@@ -2004,16 +1837,14 @@ func show_scene(fade: bool = true) -> void:
 	root.add_child(catcher)
 	UiKit.full_rect(catcher)
 	stage_click_catcher = catcher
-	root.add_child(_make_bottom_gradient(0.92))
-	_scene_silhouette_layer(root, card, cur_beat)
+	_scene_silhouette_layer(root, cur_beat)
 	_record_scene_history(cur_beat, idx)
-	var venue_name := str(venue.get("name", venue_id)) if Loc.lang == "zh" else str(venue.get("name_en", venue.get("name", venue_id)))
-	var top_label := UiKit.vn_label("%s · %s" % [venue_name, state.period_name()], 13, Color(0.957, 0.918, 0.851, 0.6), false, HORIZONTAL_ALIGNMENT_LEFT, false)
-	top_label.position = Vector2(28, 18)
-	top_label.size = Vector2(400, 20)
-	root.add_child(top_label)
+	if not bool(scene.get("text_hidden", false)):
+		UiKit.place(root, UiKit.fade(Color("#21171900"), Color("#26191af9")), 0, 382, SCREEN_W, 149)
+		UiKit.place(root, UiKit.fade(Color("#26191af9"), Color("#21191a")), 0, 531, SCREEN_W, 229)
 	var stat_label := UiKit.vn_label("", 13, Color(0.957, 0.918, 0.851, 0.85), false, HORIZONTAL_ALIGNMENT_RIGHT, false)
-	stat_label.position = Vector2(780, 18)
+	stat_label.position = Vector2(696, 484)
+	stat_label.add_theme_color_override("font_color", Color("#ffe5be"))
 	stat_label.size = Vector2(292, 20)
 	stat_label.visible = false
 	root.add_child(stat_label)
@@ -2133,30 +1964,7 @@ func _apply_judged_result(result: Dictionary) -> void:
 	if bool(state.state["settings"].get("vibration", true)):
 		Input.vibrate_handheld(20 if str(result.get("tier", "")) == "clear" else 40)
 	show_scene(false)
-	_spawn_float_feedback(result)
 	_flash_corner_stat()
-
-func _spawn_float_feedback(result: Dictionary) -> void:
-	var tier := str(result.get("tier", "fail"))
-	var outcome := str(result.get("outcome", ""))
-	var text := Judge.tier_display_i18n(tier)
-	var col := Color("#9fd08a") if tier == "clear" else (UiKit.GOLD if tier == "basic" else (Color("#e5a35c") if tier == "fuzzy" else Color("#e57a66")))
-	if outcome == "unclear":
-		text = Loc.t("tier_unclear")
-		col = Color("#e57a66")
-	elif outcome == "wrong":
-		text = Loc.t("tier_wrong")
-		col = Color("#e57a66")
-	if not bool(scene.get("is_story", false)) and int(result.get("pay", 0)) > 0:
-		text += "  +¥%d" % int(result.get("pay", 0))
-	var lbl := UiKit.vn_label(text, 24, col, true, HORIZONTAL_ALIGNMENT_LEFT, false)
-	lbl.z_index = 80
-	lbl.position = Vector2(760, 396)
-	add_child(lbl)
-	var tw := lbl.create_tween().set_parallel(true)
-	tw.tween_property(lbl, "position:y", 350.0, TRANSITION_EMPHASIS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tw.tween_property(lbl, "modulate:a", 0.0, 0.45).set_delay(0.35)
-	tw.finished.connect(lbl.queue_free)
 
 func _flash_corner_stat() -> void:
 	if corner_stat == null or not is_instance_valid(corner_stat):
@@ -2296,6 +2104,18 @@ func _leave_single_result() -> void:
 	else:
 		show_hub()
 
+func _receipt(root: Control, top: int, height: int) -> VBoxContainer:
+	# A narrow slip over the room, with perforated edges and no nested cards.
+	var slip := UiKit.vn_panel(Color("#f9ead1"),Color.TRANSPARENT,0,36,true)
+	UiKit.place(root,slip,71,top,609,height)
+	for edge in [top,top+height-2]:
+		for i in 48:
+			var dash := UiKit.hsep(Color("#a6704baa"))
+			UiKit.place(root,dash,78+i*12.5,edge,7,1)
+	var column := UiKit.vbox(14)
+	slip.add_child(column)
+	return column
+
 func show_single_result() -> void:
 	current_screen = "single_result"
 	has_active_game = true
@@ -2306,17 +2126,12 @@ func show_single_result() -> void:
 	_set_bg(str(sr["venue"]))
 	var root := _new_screen(true, TRANSITION_EMPHASIS if bool(sr["is_story"]) else TRANSITION_NORMAL)
 	root.add_child(_make_bottom_gradient(0.84))
-	var panel := UiKit.vn_panel(Color(0.071, 0.055, 0.047, 0.88), UiKit.rgba("#d9a441", 0.32), 12, 22, false)
-	panel.position = Vector2(110, 120)
-	panel.size = Vector2(880, 520)
-	root.add_child(panel)
-	var pv := UiKit.vbox(9)
-	panel.add_child(pv)
+	var pv := _receipt(root, 123, 514)
 	var venue_name := str(venue.get("name", sr["venue"])) if Loc.lang == "zh" else str(venue.get("name_en", venue.get("name", sr["venue"])))
-	pv.add_child(UiKit.vn_label("%s · %s · %s" % [Loc.t("single_settlement"), venue_name, str(sr.get("worked_period_label", state.period_name()))], 13, UiKit.GOLD, true, HORIZONTAL_ALIGNMENT_LEFT, false))
-	pv.add_child(UiKit.vn_label(str(card.get("title", "")), 32, Color("#fff6e3"), true, HORIZONTAL_ALIGNMENT_LEFT, true))
+	pv.add_child(UiKit.vn_label("%s · %s · %s" % [Loc.t("single_settlement"), venue_name, str(sr.get("worked_period_label", state.period_name()))], 13, Color("#9e4224"), true, HORIZONTAL_ALIGNMENT_LEFT, false))
+	pv.add_child(UiKit.vn_label(str(card.get("title", "")), 32, UiKit.INK, true, HORIZONTAL_ALIGNMENT_LEFT, true))
 	if str(card.get("title_en", "")) != "":
-		pv.add_child(UiKit.vn_label(str(card.get("title_en", "")), 14, Color(0.957, 0.918, 0.851, 0.5), false, HORIZONTAL_ALIGNMENT_LEFT, true))
+		pv.add_child(UiKit.vn_label(str(card.get("title_en", "")), 14, Color("#78523c"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
 	var is_story := bool(sr["is_story"])
 	var total_energy := int(sr["energy_cost"]) + int(sr["retry_energy"])
 	var hourly := 0
@@ -2325,19 +2140,19 @@ func show_single_result() -> void:
 	var stats := UiKit.hbox(10)
 	if is_story:
 		stats.add_child(_stat_block("场景", "剧情 / 练习"))
-		stats.add_child(_stat_block("判定拍数", "%d 拍" % int(sr["say_total"])))
+		stats.add_child(_stat_block("对话", "%d 句" % int(sr["say_total"])))
 		stats.add_child(_stat_block("体力消耗", "%d" % total_energy))
 		stats.add_child(_stat_block("剩余体力", "%d/%d" % [int(state.state["energy"]), int(state.state["energy_max"])]))
 	else:
-		stats.add_child(_stat_block(Loc.t("income"), state.format_money(sr["pay_total"]), UiKit.GOLD))
-		stats.add_child(_stat_block(Loc.t("proficiency"), "+%d" % int(sr["skill_total"]), Color("#b9d9a8")))
+		stats.add_child(_stat_block(Loc.t("income"), state.format_money(sr["pay_total"]), Color("#9e4224")))
+		stats.add_child(_stat_block(Loc.t("proficiency"), "+%d" % int(sr["skill_total"]), Color("#42675a")))
 		stats.add_child(_stat_block("时薪" if Loc.lang == "zh" else "Hourly", state.format_money(hourly) + "/h"))
 		stats.add_child(_stat_block("体力", "%d（剩 %d）" % [total_energy, int(state.state["energy"])]))
 	pv.add_child(stats)
-	pv.add_child(UiKit.hsep(UiKit.rgba("#f4ead9", 0.12)))
-	pv.add_child(UiKit.vn_label(Loc.tf("single_summary", [int(sr["say_total"]), int(sr["pay_total"]), int(sr["skill_total"])]), 17, Color("#e3d6c2"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
-	if bool(state.state["difficulty"] == "choice") and not is_story:
-		pv.add_child(UiKit.vn_label(Loc.t("skill_zero_choice"), 13, Color(0.957, 0.918, 0.851, 0.55), false, HORIZONTAL_ALIGNMENT_LEFT, true))
+	pv.add_child(UiKit.hsep(Color("#8a593e55")))
+	if state.state["difficulty"] == "choice" and not is_story:
+		pv.add_child(UiKit.vn_label(Loc.t("skill_zero_choice"), 13, Color("#78523c"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
+	pv.add_child(UiKit.vn_label(Loc.tf("lines_spoken", [int(sr["say_total"])]), 15, UiKit.INK))
 	var gains: Dictionary = sr["gains"]
 	var gain_texts := []
 	for ch in gains.get("affinity", {}).keys():
@@ -2346,26 +2161,27 @@ func show_single_result() -> void:
 		if d != 0:
 			gain_texts.append("%s %+d" % [c.get("name", ch), d])
 	if not gain_texts.is_empty():
-		pv.add_child(UiKit.vn_label("关系 · " + "，".join(gain_texts), 15, Color("#9fd0c9"), true, HORIZONTAL_ALIGNMENT_LEFT, true))
+		pv.add_child(UiKit.vn_label("关系 · " + "，".join(gain_texts), 15, Color("#346158"), true, HORIZONTAL_ALIGNMENT_LEFT, true))
 	for g in gains.get("grants", []):
 		var up := ContentDB.upgrade(str(g))
-		pv.add_child(UiKit.vn_label("获得 · " + str(up.get("name", g)), 15, Color("#b9d9a8"), true, HORIZONTAL_ALIGNMENT_LEFT, true))
+		pv.add_child(UiKit.vn_label("获得 · " + str(up.get("name", g)), 15, Color("#42675a"), true, HORIZONTAL_ALIGNMENT_LEFT, true))
 	if int(gains.get("energy", 0)) != 0:
-		pv.add_child(UiKit.vn_label("体力 %+d" % int(gains["energy"]), 14, Color("#9fd0c9"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
+		pv.add_child(UiKit.vn_label("体力 %+d" % int(gains["energy"]), 14, Color("#346158"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
 	if int(gains.get("cash_bonus", 0)) != 0:
-		pv.add_child(UiKit.vn_label("额外报酬 ¥%d" % int(gains["cash_bonus"]), 14, Color("#9fd0c9"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
+		pv.add_child(UiKit.vn_label("额外报酬 ¥%d" % int(gains["cash_bonus"]), 14, Color("#346158"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
 	if str(sr.get("choice_result_text", "")) != "":
-		pv.add_child(UiKit.vn_label(str(sr["choice_result_text"]), 16, Color("#f3d9a0"), true, HORIZONTAL_ALIGNMENT_LEFT, true))
+		pv.add_child(UiKit.vn_label(str(sr["choice_result_text"]), 16, Color("#814328"), true, HORIZONTAL_ALIGNMENT_LEFT, true))
 	if int(sr.get("skipped_chores", 0)) > 0:
-		pv.add_child(UiKit.vn_label("点单速记板 · 跳过 %d 个杂务拍" % int(sr["skipped_chores"]), 13, Color(0.957, 0.918, 0.851, 0.55), false, HORIZONTAL_ALIGNMENT_LEFT, true))
+		pv.add_child(UiKit.vn_label("点单速记板 · 跳过 %d 个杂务拍" % int(sr["skipped_chores"]), 13, Color("#78523c"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
 	pv.add_child(UiKit.spacer())
 	var go_row := UiKit.hbox(10)
 	var next_period := int(state.state["period"])
 	var next_txt := "三个时段用完了，进入日结" if next_period > 2 else ("下一个时段 · %s" % state.period_name_for(next_period))
-	var nl := UiKit.vn_label(next_txt, 14, UiKit.GOLD, false, HORIZONTAL_ALIGNMENT_LEFT, false)
+	var nl := UiKit.vn_label(next_txt, 14, Color("#9e4224"), false, HORIZONTAL_ALIGNMENT_LEFT, false)
 	nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	go_row.add_child(nl)
 	var go := UiKit.vn_button(Loc.t("continue"), true, 180, 46, 19)
+	UiKit.style_action(go, true, true)
 	go.pressed.connect(func(): sfx.click(); _leave_single_result())
 	go_row.add_child(go)
 	pv.add_child(go_row)
@@ -2399,23 +2215,19 @@ func show_daily() -> void:
 	_close_overlays()
 	_set_bg("home", 2)
 	var report := state.get_daily_report()
-	var holder := _new_panel_screen(TRANSITION_NORMAL, 0.64)
-	var margin := _panel_margin(holder, 120, 14, 120, 12)
-	var v := UiKit.vbox(8)
-	margin.add_child(v)
-	v.add_child(_panel_header(Loc.t("daily_settlement") + " · " + Loc.tf("day", [int(report["day"])]), func(): toast("日结后进入下一天或交房租。"), "%s · %s" % [Loc.tf("month", [int(report["month"])]), state.weekday_label()]))
-	var panel := UiKit.vn_panel(Color(0.078, 0.063, 0.051, 0.72), UiKit.rgba("#d9a441", 0.28), 10, 20, false)
-	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(panel)
-	var pv := UiKit.vbox(8)
-	panel.add_child(pv)
+	var root := _new_screen(true)
+	var pv := _receipt(root, 104, 552)
+	pv.add_child(UiKit.vn_label(Loc.t("daily_settlement"),18,Color("#91412b"),true))
+	var date := "%s    %s    ·    %s" % [Loc.tf("month", [int(report["month"])]), Loc.tf("day", [int(report["day"])]), state.weekday_label()]
+	pv.add_child(UiKit.vn_label(date,26,UiKit.INK,true))
+	pv.add_child(UiKit.hsep(Color("#8a593e55")))
 	var stats := UiKit.hbox(10)
-	stats.add_child(_stat_block(Loc.t("today_income"), state.format_money(report["income"]), UiKit.GOLD))
+	stats.add_child(_stat_block(Loc.t("today_income"), state.format_money(report["income"]), Color("#9e4224")))
 	stats.add_child(_stat_block(Loc.t("hourly_wage"), state.format_money(report["hourly"]) + "/h"))
 	stats.add_child(_stat_block(Loc.t("orders"), "%d" % int(report["orders"])))
-	stats.add_child(_stat_block("剧情" if Loc.lang == "zh" else "Stories", "%d" % int(report["story_count"])))
+	stats.add_child(_stat_block("工时" if Loc.lang == "zh" else "Duration", "%d min" % int(report["work_minutes"])))
 	pv.add_child(stats)
-	pv.add_child(UiKit.vn_label(Loc.tf("daily_summary", [int(report["income"]), int(report["orders"]), int(report["work_minutes"])]) + " " + Loc.tf("daily_story_summary", [int(report["story_count"])]), 15, Color("#e3d6c2"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
+	pv.add_child(UiKit.hsep(Color("#8a593e55")))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2424,22 +2236,25 @@ func show_daily() -> void:
 	var body := UiKit.vbox(6)
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(body)
-	body.add_child(UiKit.vn_label("熟练度" if Loc.lang == "zh" else "Proficiency", 14, UiKit.GOLD, true, HORIZONTAL_ALIGNMENT_LEFT, false))
+	if int(report["story_count"]) > 0:
+		body.add_child(UiKit.vn_label(Loc.tf("daily_story_summary", [int(report["story_count"])]), 15, UiKit.INK))
+	body.add_child(UiKit.vn_label("熟练度" if Loc.lang == "zh" else "Proficiency", 14, Color("#9e4224"), true, HORIZONTAL_ALIGNMENT_LEFT, false))
 	for ln in _skill_progress_lines():
-		body.add_child(UiKit.vn_label("· " + str(ln), 13, Color("#e3d6c2"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
+		body.add_child(UiKit.vn_label("· " + str(ln), 15, Color("#54382d"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
 	var effects: Array = report["effects"]
 	if not effects.is_empty():
-		body.add_child(UiKit.hsep(UiKit.rgba("#f4ead9", 0.12)))
-		body.add_child(UiKit.vn_label(Loc.t("effects_today"), 14, UiKit.GOLD, true, HORIZONTAL_ALIGNMENT_LEFT, false))
+		body.add_child(UiKit.hsep(Color("#8a593e55")))
+		body.add_child(UiKit.vn_label(Loc.t("effects_today"), 14, Color("#9e4224"), true, HORIZONTAL_ALIGNMENT_LEFT, false))
 		for e in effects:
-			body.add_child(UiKit.vn_label("· " + str(e), 13, Color("#9fd0c9"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
+			body.add_child(UiKit.vn_label("· " + str(e), 15, Color("#346158"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
 	if bool(state.state["in_arrears"]):
-		pv.add_child(UiKit.vn_label(Loc.tf("arrears_warning", [int(state.state["arrears_left"])]), 14, Color("#f0b6a6"), true, HORIZONTAL_ALIGNMENT_LEFT, true))
+		pv.add_child(UiKit.vn_label(Loc.tf("arrears_warning", [int(state.state["arrears_left"])]), 14, Color("#9c3925"), true, HORIZONTAL_ALIGNMENT_LEFT, true))
 	elif int(state.state["day"]) >= 30:
-		pv.add_child(UiKit.vn_label(Loc.t("rent_warning_30"), 14, UiKit.GOLD, true, HORIZONTAL_ALIGNMENT_LEFT, true))
+		pv.add_child(UiKit.vn_label(Loc.t("rent_warning_30"), 14, Color("#9e4224"), true, HORIZONTAL_ALIGNMENT_LEFT, true))
 	var btn_row := UiKit.hbox(10)
 	btn_row.add_child(UiKit.spacer())
 	var go := UiKit.vn_button(_daily_button_text(), true, 220, 46, 19)
+	UiKit.style_action(go, true, true)
 	go.pressed.connect(func(): sfx.click(); _on_daily_continue())
 	btn_row.add_child(go)
 	pv.add_child(btn_row)
@@ -2472,22 +2287,17 @@ func show_rent() -> void:
 	var zhou_aff := int(state.state["affinity"].get("zhou", 0))
 	var root := _new_screen(true, TRANSITION_EMPHASIS)
 	root.add_child(_make_bottom_gradient(0.82))
-	var panel := UiKit.vn_panel(Color(0.071, 0.055, 0.047, 0.9), UiKit.rgba("#d9a441", 0.32), 12, 24, false)
-	panel.position = Vector2(170, 130)
-	panel.size = Vector2(760, 470)
-	root.add_child(panel)
-	var pv := UiKit.vbox(10)
-	panel.add_child(pv)
-	pv.add_child(UiKit.vn_label(Loc.t("rent_title"), 14, UiKit.GOLD, true, HORIZONTAL_ALIGNMENT_LEFT, false))
+	var pv := _receipt(root, 146, 450)
+	pv.add_child(UiKit.vn_label(Loc.t("rent_title"), 14, Color("#9e4224"), true, HORIZONTAL_ALIGNMENT_LEFT, false))
 	var title_row := UiKit.hbox(12)
-	title_row.add_child(UiKit.vn_label("第 %d 个月 · 第 %d 天" % [int(state.state["month"]), int(state.state["day"])], 22, Color("#e3d6c2"), true, HORIZONTAL_ALIGNMENT_LEFT, false))
+	title_row.add_child(UiKit.vn_label("第 %d 个月 · 第 %d 天" % [int(state.state["month"]), int(state.state["day"])], 22, Color("#54382d"), true, HORIZONTAL_ALIGNMENT_LEFT, false))
 	title_row.add_child(UiKit.spacer())
-	title_row.add_child(UiKit.vn_label(state.format_money(rent), 44, Color("#fff6e3"), true, HORIZONTAL_ALIGNMENT_RIGHT, false))
+	title_row.add_child(UiKit.vn_label(state.format_money(rent), 44, UiKit.INK, true, HORIZONTAL_ALIGNMENT_RIGHT, false))
 	pv.add_child(title_row)
-	pv.add_child(UiKit.hsep(UiKit.rgba("#f4ead9", 0.12)))
+	pv.add_child(UiKit.hsep(Color("#8a593e55")))
 	var stats := UiKit.hbox(10)
 	stats.add_child(_stat_block("手上现金", state.format_money(cash)))
-	stats.add_child(_stat_block("差额", state.format_money(shortfall) if shortfall > 0 else "已够", UiKit.GOLD if shortfall > 0 else Color("#b9d9a8")))
+	stats.add_child(_stat_block("差额", state.format_money(shortfall) if shortfall > 0 else "已够", Color("#9e4224") if shortfall > 0 else Color("#42675a")))
 	stats.add_child(_stat_block("周叔好感", "%d/100" % zhou_aff))
 	stats.add_child(_stat_block(Loc.t("rent_buffer"), "%d 天" % buffer))
 	pv.add_child(stats)
@@ -2496,20 +2306,23 @@ func show_rent() -> void:
 		line = Loc.tf("rent_success_line", [rent]) + " 交完房租后，剩下 %s，进入月底结局判定。" % state.format_money(cash - rent)
 	else:
 		line = Loc.tf("rent_fail_line", [shortfall]) + " " + (Loc.tf("buffer_line", [buffer, zhou_aff]) if buffer > 0 else Loc.t("buffer_none"))
-	pv.add_child(UiKit.vn_label(line, 16, Color("#e3d6c2"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
+	pv.add_child(UiKit.vn_label(line, 16, Color("#54382d"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
 	pv.add_child(UiKit.spacer())
 	var btn_row := UiKit.hbox(10)
 	btn_row.add_child(UiKit.spacer())
 	if cash >= rent:
 		var pay_btn := UiKit.vn_button(Loc.t("rent_pay") + " " + state.format_money(rent), true, 240, 48, 19)
+		UiKit.style_action(pay_btn, true, true)
 		pay_btn.pressed.connect(func(): sfx.click(); _on_pay_rent())
 		btn_row.add_child(pay_btn)
 	elif buffer > 0 and not bool(state.state["in_arrears"]):
 		var grace_btn := UiKit.vn_button("进入欠租缓冲（%d 天）" % buffer, true, 260, 48, 18)
+		UiKit.style_action(grace_btn, true, true)
 		grace_btn.pressed.connect(func(): _on_enter_arrears(buffer))
 		btn_row.add_child(grace_btn)
 	else:
 		var bankrupt_btn := UiKit.vn_button("接受破产结局", true, 220, 48, 18)
+		UiKit.style_action(bankrupt_btn, true, true)
 		bankrupt_btn.pressed.connect(func(): _on_accept_bankrupt())
 		btn_row.add_child(bankrupt_btn)
 	pv.add_child(btn_row)
@@ -2548,12 +2361,8 @@ func show_ending(ending: Dictionary, report, is_bankrupt: bool = false) -> void:
 	_set_bg("title", 2)
 	var root := _new_screen(true, TRANSITION_EMPHASIS)
 	root.add_child(_make_bottom_gradient(0.88))
-	var panel := UiKit.vn_panel(Color(0.047, 0.039, 0.031, 0.74), UiKit.rgba("#d9a441", 0.3), 12, 26, false)
-	panel.position = Vector2(150, 76)
-	panel.size = Vector2(800, 608)
-	root.add_child(panel)
-	var pv := UiKit.vbox(9)
-	panel.add_child(pv)
+	_side_page(root,513)
+	var pv := _ledger(root,74,95,519,594,14)
 	pv.add_child(UiKit.vn_label(Loc.t("ending").to_upper() if Loc.lang == "zh" else "ENDING", 13, UiKit.GOLD, true, HORIZONTAL_ALIGNMENT_LEFT, false))
 	pv.add_child(UiKit.vn_label(str(ending.get("title", "")), 42, Color("#fff6e3"), true, HORIZONTAL_ALIGNMENT_LEFT, true))
 	if str(ending.get("title_en", "")) != "":
@@ -2616,28 +2425,25 @@ func show_share_addon(_res: Dictionary) -> void:
 	_set_bg("cafe", 0)
 	var root := _new_screen(true, TRANSITION_NORMAL)
 	root.add_child(_make_bottom_gradient(0.82))
-	var panel := UiKit.vn_panel(Color(0.071, 0.055, 0.047, 0.9), UiKit.rgba("#d9a441", 0.32), 12, 24, false)
-	panel.position = Vector2(190, 160)
-	panel.size = Vector2(720, 420)
-	root.add_child(panel)
-	var pv := UiKit.vbox(10)
-	panel.add_child(pv)
-	pv.add_child(UiKit.vn_label(Loc.t("share_addon_title"), 14, UiKit.GOLD, true, HORIZONTAL_ALIGNMENT_LEFT, false))
-	pv.add_child(UiKit.vn_label("第二个月，房租涨到 ¥1800", 32, Color("#fff6e3"), true, HORIZONTAL_ALIGNMENT_LEFT, true))
-	pv.add_child(UiKit.vn_label("方姐把追加投入的单子放在你面前：咖啡店这个月要补 ¥500 才能继续保住 20% 份额。\n补不上，就按说好的退出份额；退出后你仍然可以在这座城市打工、生活、看第二个月的结局。", 16, Color("#e3d6c2"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
+	var pv := _receipt(root, 118, 524)
+	pv.add_child(UiKit.vn_label(Loc.t("share_addon_title"), 14, Color("#9e4224"), true, HORIZONTAL_ALIGNMENT_LEFT, false))
+	pv.add_child(UiKit.vn_label("第二个月，房租涨到 ¥1800", 32, UiKit.INK, true, HORIZONTAL_ALIGNMENT_LEFT, true))
+	pv.add_child(UiKit.vn_label("方姐把追加投入的单子放在你面前：咖啡店这个月要补 ¥500 才能继续保住 20% 份额。\n补不上，就按说好的退出份额；退出后你仍然可以在这座城市打工、生活、看第二个月的结局。", 16, Color("#54382d"), false, HORIZONTAL_ALIGNMENT_LEFT, true))
 	var stats := UiKit.hbox(10)
 	stats.add_child(_stat_block("手上现金", state.format_money(state.state["cash"])))
-	stats.add_child(_stat_block("追加投入", state.format_money(state.cfg.get("share_addon", 500)), UiKit.GOLD))
+	stats.add_child(_stat_block("追加投入", state.format_money(state.cfg.get("share_addon", 500)), Color("#9e4224")))
 	stats.add_child(_stat_block("本月房租", state.format_money(state.state["rent_due"])))
 	pv.add_child(stats)
 	pv.add_child(UiKit.spacer())
 	var cost := int(state.cfg.get("share_addon", 500))
 	var btn_row := UiKit.hbox(10)
 	var pay_b := UiKit.vn_button(Loc.t("share_addon_pay") if int(state.state["cash"]) >= cost else "现金不足，还差 ¥%d" % (cost - int(state.state["cash"])), true, 280, 46, 17)
+	UiKit.style_action(pay_b, true, true)
 	pay_b.disabled = int(state.state["cash"]) < cost
 	pay_b.pressed.connect(func(): _on_share_choice(true))
 	btn_row.add_child(pay_b)
 	var exit_b := UiKit.vn_button(Loc.t("share_addon_exit"), false, 180, 46, 17)
+	UiKit.style_action(exit_b, false, true)
 	exit_b.pressed.connect(func(): _on_share_choice(false))
 	btn_row.add_child(exit_b)
 	pv.add_child(btn_row)
@@ -2746,6 +2552,16 @@ func _run_demo(name: String) -> void:
 			state.state["energy"] = 100
 			_start_card("cafe_m01")
 			_demo_advance_to_say()
+		"scene_input", "scene_keyboard", "scene_memorize":
+			_demo_prepare("read", 1, 0, 120)
+			if name == "scene_memorize":
+				state.state["difficulty"] = "memorize"
+			_start_card("cafe_m01")
+			_demo_advance_to_say()
+			_activate_input_mode()
+			if name == "scene_keyboard":
+				scene["use_keyboard"] = true
+				show_scene(false)
 		"scene_judged":
 			_demo_prepare("read", 1, 0, 120)
 			state.state["energy"] = 100
@@ -2753,12 +2569,12 @@ func _run_demo(name: String) -> void:
 			_demo_advance_to_say()
 			if not scene.is_empty():
 				_on_say_submit(str(scene["beats"][int(scene["idx"])]["target_en"]))
-		"scene_choice":
+		"scene_choice", "scene_options":
 			_demo_prepare("choice", 1, 0, 120)
 			state.state["energy"] = 100
 			_start_card("cafe_m01")
 			_demo_advance_to_say()
-			if not scene.is_empty():
+			if name != "scene_options" and not scene.is_empty():
 				_on_say_option(str(scene["beats"][int(scene["idx"])]["target_en"]))
 		"daily":
 			_demo_prepare("read", 4, 3, 388)
@@ -2830,6 +2646,8 @@ func _run_demo(name: String) -> void:
 			show_ending(e2, {"month": 2, "rent_paid": 1800, "dividend": 0, "fees": 30, "lapsed": [], "cash_left": 620, "month_income": 2840, "month_spent": 2220}, false)
 		_:
 			show_title()
+	# Export stable text, independent of machine speed and the player's typing setting.
+	_finish_typing()
 	# 等待转场稳定后截图（两档最长 0.8s）
 	await get_tree().process_frame
 	await get_tree().create_timer(1.0).timeout

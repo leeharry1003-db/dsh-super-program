@@ -86,7 +86,7 @@ func _run() -> void:
 	check(_press(main.screen_root, "在这里开始"), "点击槽位“在这里开始”")
 	await process_frame
 	check(main.current_screen == "difficulty", "选槽后进入难度选择")
-	check(_press(main.screen_root, "选这个难度", 1), "点击“朗读预设句”的难度按钮")
+	check(_press(main.screen_root, Loc.t("difficulty_read")), "点击“朗读预设句”的难度按钮")
 	await process_frame
 	check(main.current_screen == "map", "选难度后进入地图选地点")
 	check(main.state.state["difficulty"] == "read", "难度写入状态")
@@ -295,6 +295,10 @@ func _run() -> void:
 		SaveSystem.delete_slot(slot)
 	print("=== UI 流程结果：%d 通过，%d 失败 ===" % [passed, failed])
 	if main != null:
+		# The day-end sound schedules its last tone at +220 ms.
+		await create_timer(0.5).timeout
 		main.queue_free()
 		await process_frame
+	# Give the audio mixer time to release queued click playbacks after teardown.
+	await create_timer(0.25).timeout
 	quit(1 if failed > 0 else 0)
